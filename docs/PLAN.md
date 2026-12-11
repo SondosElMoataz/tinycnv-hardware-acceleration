@@ -46,8 +46,8 @@ task with completed dependencies; verify acceptance before marking it done.
 - P1-M03: [data pipeline](../model/data.py) passes five local-fixture tests for
   disjoint stratified splits, seed reproducibility, RGB scaling, training-only
   augmentation and invalid split sizes. Defaults reserve 5,000 training images
-  for validation; the official test set stays separate. Real-data loading was
-  not run because CIFAR-10 is not downloaded locally. Loader/shuffle/worker RNG
+  for validation; the official test set stays separate. Real-data loading passed
+  in the CPU smoke recorded under P1-M05. Loader/shuffle/worker RNG
   state remains part of P1-M05 training-engine work.
 
 - P1-M04: [W4A4 model](../model/quantized.py) passes four tests covering all
@@ -62,8 +62,33 @@ task with completed dependencies; verify acceptance before marking it done.
   and QAT, worker RNG replay and CLI warm-start from FP32. Brevitas state must
   load before constructing the optimizer because loading recreates quantizer
   parameters. The full suite passes: 30 tests, one upstream named-tensor warning.
-  No real CIFAR-10 training or GPU training/replay has been performed.
+  Real CIFAR-10 CPU smoke passed on 2026-12-11 using the existing
+  `model.smoke` runner: one epoch per model, 32 training/16 validation images,
+  batch size 8, seed 42 and two CPU threads. Both models updated weights and
+  reloaded `best.pt`/`last.pt` with exact logits and validation metrics. FP32
+  weights/BatchNorm transferred exactly to W4A4; disabling quantizers reproduced
+  FP32 logits exactly. Results, versions, split indices and checkpoint hashes:
+  `checkpoints/cifar10-cpu-smoke-20261211/summary.json` (local, ignored).
+  Reproduce with `uv run --locked --extra cpu python -m model.smoke --data-root data --output checkpoints/cifar10-cpu-smoke-repeat --download`
+  using a new output directory. Full training and GPU training/replay remain
+  unverified; P1-M06/P1-M07 remain pending.
 
-Next: P1-M06, FP32 baseline training. Select and record the full-run recipe and
-verify dataset/compute availability first. Full GPU training is outside the
-completed implementation tasks and has not started.
+- P1-M06/P1-M07 execution preparation: [README](../README.md#lightning-ai-studio-p1-m06-and-p1-m07)
+  records Studio setup, dataset preparation, bounded CUDA smoke, FP32/QAT runs,
+  resume, final evaluation and persistent artifact download. FP32 retains the
+  100-epoch recipe; [QAT](../configs/qat.yaml) starts with 30 epochs and LR 0.001.
+  Neither recipe has measured final accuracy. The existing smoke runner now
+  accepts a device; its updated real-CIFAR-10 CPU run passed both models at
+  `checkpoints/studio-prep-cpu-smoke/summary.json` (local, ignored).
+  [Evaluation](../model/evaluate.py) uses saved configurations and all test
+  samples, checks metrics after a second reload, and records checkpoint hash,
+  versions and the 78% comparison. Two fixture tests cover FP32/W4A4 and partial
+  batches. Verification: 32 tests pass, one upstream warning; Ruff, formatting,
+  lockfile and diff checks pass. Locked Linux x86-64 GPU dependency selection
+  passes `uv sync --locked --extra gpu --python-platform x86_64-unknown-linux-gnu --dry-run`.
+  Linux/CUDA runtime and GPU resume remain unverified on the local Windows CPU
+  environment. No full training or final real-test-set evaluation was launched.
+
+Next: run the documented CUDA preflight and smoke in Studio before P1-M06.
+P1-M06/P1-M07 remain pending until their training/evaluation acceptance criteria
+are met; preparation does not establish accuracy or GPU reproducibility.
