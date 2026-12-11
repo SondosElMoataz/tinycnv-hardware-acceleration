@@ -190,18 +190,25 @@ cannot be independently proven from the archive. GPU resume replay is unverified
 
 Inputs are NCHW FP32 RGB in `[0, 1]`, derived from uint8 pixels divided by 255,
 without channel normalization. Metadata records architecture, quantizers and
-class-index order. Load either final reference without training:
+class-index order. From the repository root, load both final references without
+training (Bash):
 
-```python
+```bash
+uv python install 3.12
+uv sync --locked --extra cpu
+uv run --locked --extra cpu python - <<'PY'
 import torch
 from model.tinycnv import TinyCNV
 from model.quantized import QuantTinyCNV
 
-checkpoint = torch.load("artifacts/seed42-v1/w4a4/best.pt", map_location="cpu", weights_only=True)
-model_class = {"TinyCNV": TinyCNV, "QuantTinyCNV": QuantTinyCNV}[checkpoint["model_class"]]
-model = model_class(checkpoint["model_config"])
-model.load_state_dict(checkpoint["model"], strict=True)
-model.eval()
+for name in ("fp32", "w4a4"):
+    checkpoint = torch.load(f"artifacts/seed42-v1/{name}/best.pt", map_location="cpu", weights_only=True)
+    model_class = {"TinyCNV": TinyCNV, "QuantTinyCNV": QuantTinyCNV}[checkpoint["model_class"]]
+    model = model_class(checkpoint["model_config"])
+    model.load_state_dict(checkpoint["model"], strict=True)
+    model.eval()
+    print(name, type(model).__name__, "loaded", "epoch", checkpoint["epoch"])
+PY
 ```
 
 Verify retained checkpoint bytes in a Linux terminal and regenerate curves:
@@ -213,21 +220,33 @@ uv run --locked --extra cpu python -m model.plot_history --history results/seed4
 uv run --locked --extra cpu python -m model.plot_history --history results/seed42-v1/originals/w4a4/history.json --output results/seed42-v1/w4a4-learning-curves.png
 ```
 
-To independently evaluate a retained checkpoint locally (inference only):
+To evaluate both retained checkpoints locally (inference only):
 
 ```bash
 uv run --locked --extra cpu python -m model.data --root data --download
-uv run --locked --extra cpu python -m model.evaluate --device cpu --data-root data --checkpoint artifacts/seed42-v1/w4a4/best.pt --output checkpoints/seed42-v1-w4a4-local-test.json
+for name in fp32 w4a4; do
+  uv run --locked --extra cpu python -m model.evaluate --device cpu --data-root data \
+    --checkpoint "artifacts/seed42-v1/$name/best.pt" \
+    --output "checkpoints/seed42-v1-$name-local-test.json" || break
+done
 ```
 
-Use a fresh output filename for repeats. Device-dependent floating-point losses
+Success means both models load strictly (epochs 89 and 30) and each evaluation
+reports 10,000 samples and `reload_exact: true`. Use fresh output filenames for
+repeats. Device-dependent floating-point losses
 and predictions may differ from original GPU reports. Local CPU re-evaluation
 on all 10,000 images measured [FP32 83.74%](results/seed42-v1/fp32-cpu-test.json)
 and [W4A4 81.57%](results/seed42-v1/w4a4-cpu-test.json); W4A4 differs from CUDA
 by four correctly classified images. Each CPU report reproduced its metrics
 exactly after reload. Original CUDA results remain the reported experiment;
-cross-device numerical equivalence is not claimed. QONNX, integer weights/logits,
-BatchNorm folding and golden vectors remain unassigned export interfaces.
+cross-device numerical equivalence is not claimed.
+
+Outstanding exports have **no assigned owner**: cleaned QONNX, packed integer
+`.hex`/`.mem` weights, scale/bias encoding, BatchNorm folding or thresholds,
+integer-logit rounding/overflow conventions, and per-layer golden vectors.
+Export owners must agree these interfaces with consumers and verify equivalence
+against the retained checkpoint hashes. Reference-model handoff does not complete
+these exports or establish the full QAT run's missing initialization provenance.
 
 ### Lightning AI Studio: P1-M06 and P1-M07
 

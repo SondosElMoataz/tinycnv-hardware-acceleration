@@ -16,7 +16,7 @@ task with completed dependencies; verify acceptance before marking it done.
 | P1-M04 | Brevitas W4A4 model | P1-M02 | Tests cover signed W4 weights, unsigned A4 activations, the 8-bit RGB boundary, quantization limits, gradient flow and checkpoint reload. Training tensors are distinguished from deployment integers. | done |
 | P1-M05 | Training and evaluation engine | P1-M03, P1-M04 | Seed, optimizer and schedule are configurable; synthetic smoke tests cover training, validation-only best-checkpoint selection and resume including optimizer/scheduler/RNG state. Evaluation uses inference mode and sample-weighted accuracy/loss. | done |
 | P1-M06 | FP32 baseline training | P1-M05 | A reproducible run records split, configuration, versions, command, curves and validation-selected checkpoint. Verify dataset/compute prerequisites before the full run. | done |
-| P1-M07 | W4A4 QAT and final evaluation | P1-M06 | Fine-tune the selected FP32 model; select by validation; evaluate all 10,000 test images. Report actual accuracy against the 78% minimum, including unsuccessful runs. Reload reproduces evaluation. | done |
+| P1-M07 | W4A4 QAT and final evaluation | P1-M06 | Fine-tune the selected FP32 model; select by validation; evaluate all 10,000 test images. Report actual accuracy against the 78% minimum, including unsuccessful runs. Reload reproduces evaluation. | blocked |
 | P1-M08 | Model artifact handoff | P1-M07 | Retain final checkpoints, hashes, configuration, preprocessing, quantizer metadata, labels and reproduction commands. Consumers can reload the reference; unassigned exports are not claimed complete. | done |
 
 ## Shared interfaces and scope
@@ -105,7 +105,10 @@ task with completed dependencies; verify acceptance before marking it done.
   retain all epoch measurements. CUDA smoke verifies FP32 transfer; the full
   QAT checkpoint does not record its initialization checkpoint hash, so its
   documented FP32-best lineage cannot be independently established from the
-  bundle. No retraining was performed during import.
+  bundle. Training, validation selection and test evaluation are verified;
+  completion remains blocked only on evidence identifying the FP32 initialization
+  checkpoint (for example, an original invocation record tied to its hash).
+  No retraining is required or authorized to resolve this provenance gap.
 - P1-M08: retained both selected [final references](../artifacts/seed42-v1),
   checkpoint hashes, consumer metadata, label order, architecture/preprocessing,
   numerical contract, training/data configurations, versions and reproduction
@@ -128,6 +131,8 @@ task with completed dependencies; verify acceptance before marking it done.
   Ruff, plotting-script formatting, lockfile and diff checks pass. Learning
   curves were visually checked; no GPU runtime was available locally.
 
-Phase 1 reference training, evaluation and artifact handoff are complete with
-the provenance limits above. Unassigned deployment exports remain outside this
-completed scope.
+Reference artifacts and their loading/evaluation handoff (P1-M08) are complete
+independently of P1-M07's unresolved initialization provenance. FP32 results and
+QAT evaluation are verified; P1-M07 is not marked complete without that evidence.
+Integer/QONNX exports, folding and golden vectors still need assigned owners and
+agreed interfaces; they are not completed by this handoff.
