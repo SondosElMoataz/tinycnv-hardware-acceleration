@@ -1,0 +1,84 @@
+{
+  "archive": {
+    "name": "seed42-v1.tar.gz",
+    "sha256": "0bd7ec6e63f8830aa1f6219030b7474c32575e55709d8fab24aaa503139a1e7a"
+  },
+  "source_revision": "64deef6cbcbb6f4e61283e4f460a9df6a8894a5b",
+  "archive_checkpoint_hashes_verified": {
+    "fp32/best.pt": "1af3f822ac83648b188ba4a473d771ff466ba069e8e6b9a10dddc41955985903",
+    "fp32/last.pt": "2dab950602691e8263bab8894df3a7101f7ee645525bc6b134038faac6d55ae5",
+    "w4a4/best.pt": "88869487bb6a106b74271bff53f2df8e525b97812f1eea9fab96c0dc118e2bed",
+    "w4a4/last.pt": "24864954e4a67fc06104417003cae52dabf10ed5901bdba46f523069884af1f1",
+    "smoke/fp32/best.pt": "67894c2dc2eabb24e1c27003d37393967c4ca8c1b40b81144b0bd8140476ee7d",
+    "smoke/fp32/last.pt": "4b80611848c213932f57fbbf752efc1e943a0b4d1e14b54abc1e0f88a36340a4",
+    "smoke/w4a4/best.pt": "e13bb9967f1374a2ec7b446d23249e4962e1c10ea1894a3474bd8172a0a4ead8",
+    "smoke/w4a4/last.pt": "f88090b0e0afd4a685544682015fbe77655eebc3ab5d418efcfba0f577d91a45"
+  },
+  "labels": [
+    "airplane",
+    "automobile",
+    "bird",
+    "cat",
+    "deer",
+    "dog",
+    "frog",
+    "horse",
+    "ship",
+    "truck"
+  ],
+  "models": {
+    "fp32": {
+      "checkpoint": "artifacts/seed42-v1/fp32/best.pt",
+      "sha256": "1af3f822ac83648b188ba4a473d771ff466ba069e8e6b9a10dddc41955985903",
+      "epochs_completed": 100,
+      "selected_epoch": 89,
+      "best_validation": {
+        "loss": 0.4508486572265625,
+        "accuracy": 0.845,
+        "samples": 5000
+      },
+      "test": {
+        "loss": 0.47786200652122496,
+        "accuracy": 0.8374,
+        "samples": 10000
+      },
+      "versions": {
+        "python": "3.12.13",
+        "torch": "2.7.1+cu126",
+        "torchvision": "0.22.1+cu126",
+        "brevitas": "0.13.4",
+        "numpy": "2.5.5"
+      },
+      "cpu_strict_load_and_logits_reload_exact": true
+    },
+    "w4a4": {
+      "checkpoint": "artifacts/seed42-v1/w4a4/best.pt",
+      "sha256": "88869487bb6a106b74271bff53f2df8e525b97812f1eea9fab96c0dc118e2bed",
+      "epochs_completed": 30,
+      "selected_epoch": 30,
+      "best_validation": {
+        "loss": 0.5192674107551575,
+        "accuracy": 0.8208,
+        "samples": 5000
+      },
+      "test": {
+        "loss": 0.5520685713768005,
+        "accuracy": 0.8153,
+        "samples": 10000
+      },
+      "versions": {
+        "python": "3.12.13",
+        "torch": "2.7.1+cu126",
+        "torchvision": "0.22.1+cu126",
+        "brevitas": "0.13.4",
+        "numpy": "2.5.5"
+      },
+      "cpu_strict_load_and_logits_reload_exact": true
+    }
+  },
+  "provenance_limits": [
+    "Archive contains no source snapshot, dirty-tree patch, lockfile copy, or exact command log; recorded revision is available in Git.",
+    "QAT checkpoint does not embed the initialization checkpoint hash; FP32 best lineage follows documented commands, not a recorded provenance field.",
+    "GPU resume replay was not established by the archive."
+  ]
+}

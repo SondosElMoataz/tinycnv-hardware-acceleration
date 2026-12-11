@@ -1,0 +1,4 @@
+validation_size: 5000
+random_crop_padding: 4
+padding_mode: constant
+horizontal_flip_probability: 0.5

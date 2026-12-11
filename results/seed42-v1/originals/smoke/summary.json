@@ -1,0 +1,143 @@
+{
+  "purpose": "Real-data integration smoke, not an accuracy baseline",
+  "seed": 42,
+  "device": "cuda",
+  "cpu_threads": 2,
+  "train_indices": [
+    30768,
+    4648,
+    6350,
+    45864,
+    34441,
+    27765,
+    17746,
+    7974,
+    36522,
+    10435,
+    19599,
+    3364,
+    21022,
+    2731,
+    40997,
+    25857,
+    40803,
+    6341,
+    30856,
+    17408,
+    32534,
+    19820,
+    40826,
+    46844,
+    8900,
+    15475,
+    32541,
+    19781,
+    4392,
+    13197,
+    2761,
+    18935
+  ],
+  "validation_indices": [
+    45127,
+    11340,
+    29213,
+    39048,
+    28664,
+    33008,
+    35635,
+    5795,
+    20559,
+    6413,
+    30890,
+    33611,
+    1434,
+    15002,
+    49479,
+    18959
+  ],
+  "models": {
+    "fp32": {
+      "epoch": {
+        "epoch": 1,
+        "lr": 0.01,
+        "train": {
+          "loss": 2.296680510044098,
+          "accuracy": 0.15625,
+          "samples": 32
+        },
+        "validation": {
+          "loss": 2.3103435039520264,
+          "accuracy": 0.0,
+          "samples": 16
+        }
+      },
+      "weights_updated": true,
+      "checkpoints": {
+        "best.pt": {
+          "sha256": "67894c2dc2eabb24e1c27003d37393967c4ca8c1b40b81144b0bd8140476ee7d",
+          "validation": {
+            "loss": 2.3103435039520264,
+            "accuracy": 0.0,
+            "samples": 16
+          },
+          "reload_exact": true
+        },
+        "last.pt": {
+          "sha256": "4b80611848c213932f57fbbf752efc1e943a0b4d1e14b54abc1e0f88a36340a4",
+          "validation": {
+            "loss": 2.3103435039520264,
+            "accuracy": 0.0,
+            "samples": 16
+          },
+          "reload_exact": true
+        }
+      }
+    },
+    "w4a4": {
+      "epoch": {
+        "epoch": 1,
+        "lr": 0.001,
+        "train": {
+          "loss": 2.0427953898906708,
+          "accuracy": 0.34375,
+          "samples": 32
+        },
+        "validation": {
+          "loss": 2.3737590312957764,
+          "accuracy": 0.0,
+          "samples": 16
+        }
+      },
+      "weights_updated": true,
+      "checkpoints": {
+        "best.pt": {
+          "sha256": "e13bb9967f1374a2ec7b446d23249e4962e1c10ea1894a3474bd8172a0a4ead8",
+          "validation": {
+            "loss": 2.3737590312957764,
+            "accuracy": 0.0,
+            "samples": 16
+          },
+          "reload_exact": true
+        },
+        "last.pt": {
+          "sha256": "f88090b0e0afd4a685544682015fbe77655eebc3ab5d418efcfba0f577d91a45",
+          "validation": {
+            "loss": 2.3737590312957764,
+            "accuracy": 0.0,
+            "samples": 16
+          },
+          "reload_exact": true
+        }
+      }
+    }
+  },
+  "fp32_transfer_exact": true,
+  "disabled_quantizer_logits_exact": true,
+  "versions": {
+    "python": "3.12.13",
+    "torch": "2.7.1+cu126",
+    "torchvision": "0.22.1+cu126",
+    "brevitas": "0.13.4",
+    "numpy": "2.5.5"
+  }
+}

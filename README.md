@@ -117,7 +117,7 @@ do not download data.
 
 [configs/train.yaml](configs/train.yaml) defines the seed, batch size, worker
 count, optimizer and epoch schedule. SGD/AdamW and cosine/step schedules are
-supported. The default recipe has not been validated for final accuracy.
+supported. Measured results for the seed-42 recipe are recorded below.
 
 Once CIFAR-10 is available, limit an invocation without changing its planned
 learning-rate schedule:
@@ -142,15 +142,100 @@ For QAT, use `--model qat --fp32-checkpoint checkpoints/fp32/best.pt` and supply
 the chosen fine-tuning configuration with `--config`. Resume requires the same
 run directory, configurations, splits, versions and device type. Exact replay
 is tested on CPU, including recreated workers; mid-epoch resume and GPU replay
-are not verified. Full training remains a separate planned task.
+are not verified.
+
+### Measured Phase 1 results and artifact handoff
+
+The imported Lightning AI Studio run `seed42-v1` completed 100 FP32 epochs and
+30 W4A4 QAT epochs on a Tesla T4 (15,360 MiB), seed 42, batch 64. Checkpoints
+were selected by accuracy on 5,000 validation images; final evaluation used all
+10,000 official CIFAR-10 test images. Training drops eight images per epoch to
+keep complete batches. No test data was used by the training engine.
+
+| Model | Selected epoch | Validation accuracy | Test accuracy | Test loss |
+| --- | ---: | ---: | ---: | ---: |
+| FP32 | 89 / 100 | 84.50% | 83.74% | 0.477862 |
+| W4A4 QAT | 30 / 30 | 82.08% | 81.53% | 0.552069 |
+
+W4A4 exceeds the 78% test minimum by 3.53 percentage points, with a 2.21-point
+drop from FP32. These results describe Brevitas fake quantization and FP32
+logits, not native integer execution or deployment equivalence.
+
+- Final references: [FP32 checkpoint](artifacts/seed42-v1/fp32/best.pt),
+  [W4A4 checkpoint](artifacts/seed42-v1/w4a4/best.pt),
+  [SHA-256 manifest](artifacts/seed42-v1/SHA256SUMS), and
+  [consumer metadata](artifacts/seed42-v1/metadata.json).
+- Original evidence: [GPU FP32 evaluation](results/seed42-v1/originals/fp32/test.json),
+  [GPU W4A4 evaluation](results/seed42-v1/originals/w4a4/test.json), configurations,
+  histories, logs, environment and CUDA smoke results under
+  [originals](results/seed42-v1/originals). These files retain their original bytes.
+- Learning curves: [FP32](results/seed42-v1/fp32-learning-curves.png) and
+  [W4A4](results/seed42-v1/w4a4-learning-curves.png). Dotted lines identify the
+  first epoch with maximum validation accuracy; curves are unsmoothed.
+- [Import verification](results/seed42-v1/import-verification.json) records the
+  archive hash, all eight verified checkpoint hashes, selected epochs and labels.
+  Only the two final selected checkpoints are tracked; the original downloaded
+  archive preserves last/smoke checkpoints locally.
+
+Recorded environment: Python 3.12.13, PyTorch 2.7.1+cu126, torchvision
+0.22.1+cu126, Brevitas 0.13.4, NumPy 2.5.5, NVIDIA driver 595.91.07 and
+cuDNN package 9.5.1.17. NVIDIA-SMI reports driver CUDA capability 13.2; the
+PyTorch wheel uses CUDA 12.6. Recorded source revision:
+`64deef6cbcbb6f4e61283e4f460a9df6a8894a5b`. Archived configurations agree with
+the checkpoint configurations. The archive lacks a source snapshot, dirty-tree
+patch and exact command log; the following training commands are reproduction
+instructions, not a recovered invocation log. QAT's initialization checkpoint
+hash is not embedded in its checkpoint, so the documented FP32-best lineage
+cannot be independently proven from the archive. GPU resume replay is unverified.
+
+Inputs are NCHW FP32 RGB in `[0, 1]`, derived from uint8 pixels divided by 255,
+without channel normalization. Metadata records architecture, quantizers and
+class-index order. Load either final reference without training:
+
+```python
+import torch
+from model.tinycnv import TinyCNV
+from model.quantized import QuantTinyCNV
+
+checkpoint = torch.load("artifacts/seed42-v1/w4a4/best.pt", map_location="cpu", weights_only=True)
+model_class = {"TinyCNV": TinyCNV, "QuantTinyCNV": QuantTinyCNV}[checkpoint["model_class"]]
+model = model_class(checkpoint["model_config"])
+model.load_state_dict(checkpoint["model"], strict=True)
+model.eval()
+```
+
+Verify retained checkpoint bytes in a Linux terminal and regenerate curves:
+
+```bash
+(cd artifacts/seed42-v1 && sha256sum -c SHA256SUMS)
+(cd results/seed42-v1 && sha256sum -c originals.sha256)
+uv run --locked --extra cpu python -m model.plot_history --history results/seed42-v1/originals/fp32/history.json --output results/seed42-v1/fp32-learning-curves.png
+uv run --locked --extra cpu python -m model.plot_history --history results/seed42-v1/originals/w4a4/history.json --output results/seed42-v1/w4a4-learning-curves.png
+```
+
+To independently evaluate a retained checkpoint locally (inference only):
+
+```bash
+uv run --locked --extra cpu python -m model.data --root data --download
+uv run --locked --extra cpu python -m model.evaluate --device cpu --data-root data --checkpoint artifacts/seed42-v1/w4a4/best.pt --output checkpoints/seed42-v1-w4a4-local-test.json
+```
+
+Use a fresh output filename for repeats. Device-dependent floating-point losses
+and predictions may differ from original GPU reports. Local CPU re-evaluation
+on all 10,000 images measured [FP32 83.74%](results/seed42-v1/fp32-cpu-test.json)
+and [W4A4 81.57%](results/seed42-v1/w4a4-cpu-test.json); W4A4 differs from CUDA
+by four correctly classified images. Each CPU report reproduced its metrics
+exactly after reload. Original CUDA results remain the reported experiment;
+cross-device numerical equivalence is not claimed. QONNX, integer weights/logits,
+BatchNorm folding and golden vectors remain unassigned export interfaces.
 
 ### Lightning AI Studio: P1-M06 and P1-M07
 
 Use a Linux x86-64 Studio with a CUDA-capable NVIDIA GPU. The locked environment
 selects PyTorch 2.7.1/torchvision 0.22.1 with CUDA 12.6; these versions are listed
 in the [official PyTorch matrix](https://pytorch.org/get-started/previous-versions/).
-Linux CUDA dependency selection has passed a uv dry run. Runtime CUDA execution
-must pass the smoke below on the chosen machine; it has not been tested locally.
+Linux CUDA training, smoke and evaluation are evidenced by the imported T4 run.
+Run the smoke below again on a new machine before starting a new experiment.
 No dependency changes or Lightning training framework are needed. Studio
 [supports uv sync](https://studio.lightning.ai/docs/platform/build/ai-studio/modify-environment/)
 and [persists its home directory](https://lightning.ai/docs/platform/build/ai-studio).
@@ -194,8 +279,9 @@ uv run --locked --extra gpu python -u -m model.train --device cuda --model qat -
 ```
 
 Run the QAT command only after FP32 completes successfully. These are starting
-recipes, not measured accuracy results or a guarantee of 78%. Use validation for
-recipe changes; reserve the official test set for final reporting. Both recipes
+recipes with the measured seed-42 results above, not a guarantee of 78% on every
+run. Use validation for recipe changes; reserve the official test set for final
+reporting. Both recipes
 use seed 42, batch 64 and zero workers for portability. W4A4 runs fake
 quantization with FP32 training tensors. No GPU benchmarking is performed.
 
@@ -242,5 +328,5 @@ locally in PowerShell with `Get-FileHash .\seed42-v1.tar.gz -Algorithm SHA256`.
 Extract with `tar -xzf .\seed42-v1.tar.gz`. The archive contains both best/last
 checkpoints, histories, final metrics, smoke evidence, logs and source snapshot;
 datasets and environments are excluded. Keep it before deleting the Studio.
-Checkpoints and datasets remain excluded from Git; final artifact handoff is
-still P1-M08.
+Intermediate checkpoints and datasets remain excluded from Git. Selected final
+references are retained under `artifacts/seed42-v1` as described above.

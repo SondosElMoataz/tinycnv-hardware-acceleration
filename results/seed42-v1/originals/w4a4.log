@@ -1,0 +1,16 @@
+/teamspace/studios/this_studio/tinycnv-hardware-acceleration/.venv/lib/python3.12/site-packages/torch/_tensor.py:1644: UserWarning: Named tensors and all their associated APIs are an experimental feature and subject to change. Please do not use them for anything important until they are released as stable. (Triggered internally at /pytorch/c10/core/TensorImpl.h:1935.)
+  return super().rename(names)
+{
+  "epoch": 30,
+  "lr": 2.7390523158633003e-06,
+  "train": {
+    "loss": 0.4908674104963224,
+    "accuracy": 0.8275693456614509,
+    "samples": 44992
+  },
+  "validation": {
+    "loss": 0.5192674107551575,
+    "accuracy": 0.8208,
+    "samples": 5000
+  }
+}

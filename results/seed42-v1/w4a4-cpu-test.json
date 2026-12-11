@@ -1,0 +1,22 @@
+{
+  "checkpoint": "E:\\Masters\\architecture\\tinycnv-hardware-acceleration\\artifacts\\seed42-v1\\w4a4\\best.pt",
+  "checkpoint_sha256": "88869487bb6a106b74271bff53f2df8e525b97812f1eea9fab96c0dc118e2bed",
+  "model_class": "QuantTinyCNV",
+  "epoch": 30,
+  "device": "cpu",
+  "batch_size": 64,
+  "test": {
+    "loss": 0.5520823382377624,
+    "accuracy": 0.8157,
+    "samples": 10000
+  },
+  "reload_exact": true,
+  "meets_78_percent": true,
+  "versions": {
+    "python": "3.12.16",
+    "torch": "2.7.1+cpu",
+    "torchvision": "0.22.1+cpu",
+    "brevitas": "0.13.4",
+    "numpy": "2.5.5"
+  }
+}

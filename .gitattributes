@@ -1,0 +1,4 @@
+# Preserve imported experimental evidence byte-for-byte across platforms.
+# GPU console tables contain intentional trailing spaces.
+results/seed42-v1/originals/** -text whitespace=-blank-at-eol
+artifacts/seed42-v1/** -text

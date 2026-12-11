@@ -15,9 +15,9 @@ task with completed dependencies; verify acceptance before marking it done.
 | P1-M03 | CIFAR-10 data pipeline | P1-M02 | Seeded train/validation split is disjoint; augmentation is training-only and preprocessing matches the contract. Local-fixture tests pass; real-data loading is checked when available. Test data is never used for tuning. | done |
 | P1-M04 | Brevitas W4A4 model | P1-M02 | Tests cover signed W4 weights, unsigned A4 activations, the 8-bit RGB boundary, quantization limits, gradient flow and checkpoint reload. Training tensors are distinguished from deployment integers. | done |
 | P1-M05 | Training and evaluation engine | P1-M03, P1-M04 | Seed, optimizer and schedule are configurable; synthetic smoke tests cover training, validation-only best-checkpoint selection and resume including optimizer/scheduler/RNG state. Evaluation uses inference mode and sample-weighted accuracy/loss. | done |
-| P1-M06 | FP32 baseline training | P1-M05 | A reproducible run records split, configuration, versions, command, curves and validation-selected checkpoint. Verify dataset/compute prerequisites before the full run. | pending |
-| P1-M07 | W4A4 QAT and final evaluation | P1-M06 | Fine-tune the selected FP32 model; select by validation; evaluate all 10,000 test images. Report actual accuracy against the 78% minimum, including unsuccessful runs. Reload reproduces evaluation. | pending |
-| P1-M08 | Model artifact handoff | P1-M07 | Retain final checkpoints, hashes, configuration, preprocessing, quantizer metadata, labels and reproduction commands. Consumers can reload the reference; unassigned exports are not claimed complete. | pending |
+| P1-M06 | FP32 baseline training | P1-M05 | A reproducible run records split, configuration, versions, command, curves and validation-selected checkpoint. Verify dataset/compute prerequisites before the full run. | done |
+| P1-M07 | W4A4 QAT and final evaluation | P1-M06 | Fine-tune the selected FP32 model; select by validation; evaluate all 10,000 test images. Report actual accuracy against the 78% minimum, including unsuccessful runs. Reload reproduces evaluation. | done |
+| P1-M08 | Model artifact handoff | P1-M07 | Retain final checkpoints, hashes, configuration, preprocessing, quantizer metadata, labels and reproduction commands. Consumers can reload the reference; unassigned exports are not claimed complete. | done |
 
 ## Shared interfaces and scope
 
@@ -34,12 +34,12 @@ task with completed dependencies; verify acceptance before marking it done.
 ## Progress
 
 - SETUP-01: locked CPU setup, 18 imports, CPU tensor operation, Ruff, skills and
-  documentation checks passed. CUDA training is not yet verified.
+  documentation checks passed. CUDA training is evidenced by the imported T4 run.
 - P1-M01: [model configuration](../configs/model.yaml) and
   [six contract tests](../tests/test_model_contract.py) verified against Brevitas
   0.13.4. All tests, Ruff/format, lockfile, links and task dependencies pass;
   independent review found no actionable issues. PyTorch emits an upstream
-  named-tensor warning. Training and deployment/export equivalence are untested.
+  named-tensor warning. Deployment/export equivalence remains untested.
 - P1-M02: [FP32 reference](../model/tinycnv.py) and six behavioral tests pass,
   including a CPU optimizer step and evaluation-mode BatchNorm checks. Training
   batches require at least two samples because FC1 uses BatchNorm1d.
@@ -47,8 +47,8 @@ task with completed dependencies; verify acceptance before marking it done.
   disjoint stratified splits, seed reproducibility, RGB scaling, training-only
   augmentation and invalid split sizes. Defaults reserve 5,000 training images
   for validation; the official test set stays separate. Real-data loading passed
-  in the CPU smoke recorded under P1-M05. Loader/shuffle/worker RNG
-  state remains part of P1-M05 training-engine work.
+  in the CPU smoke recorded under P1-M05. Full-run split indices were reproduced
+  locally against the imported checkpoints; train and validation are disjoint.
 
 - P1-M04: [W4A4 model](../model/quantized.py) passes four tests covering all
   pixel codes, quantizer ranges, CPU gradients and exact state reload. FP32
@@ -70,14 +70,14 @@ task with completed dependencies; verify acceptance before marking it done.
   FP32 logits exactly. Results, versions, split indices and checkpoint hashes:
   `checkpoints/cifar10-cpu-smoke-20261211/summary.json` (local, ignored).
   Reproduce with `uv run --locked --extra cpu python -m model.smoke --data-root data --output checkpoints/cifar10-cpu-smoke-repeat --download`
-  using a new output directory. Full training and GPU training/replay remain
-  unverified; P1-M06/P1-M07 remain pending.
+  using a new output directory. Full CUDA training is evidenced below; GPU
+  resume replay remains unverified.
 
 - P1-M06/P1-M07 execution preparation: [README](../README.md#lightning-ai-studio-p1-m06-and-p1-m07)
   records Studio setup, dataset preparation, bounded CUDA smoke, FP32/QAT runs,
   resume, final evaluation and persistent artifact download. FP32 retains the
   100-epoch recipe; [QAT](../configs/qat.yaml) starts with 30 epochs and LR 0.001.
-  Neither recipe has measured final accuracy. The existing smoke runner now
+  The existing smoke runner now
   accepts a device; its updated real-CIFAR-10 CPU run passed both models at
   `checkpoints/studio-prep-cpu-smoke/summary.json` (local, ignored).
   [Evaluation](../model/evaluate.py) uses saved configurations and all test
@@ -86,9 +86,48 @@ task with completed dependencies; verify acceptance before marking it done.
   batches. Verification: 32 tests pass, one upstream warning; Ruff, formatting,
   lockfile and diff checks pass. Locked Linux x86-64 GPU dependency selection
   passes `uv sync --locked --extra gpu --python-platform x86_64-unknown-linux-gnu --dry-run`.
-  Linux/CUDA runtime and GPU resume remain unverified on the local Windows CPU
-  environment. No full training or final real-test-set evaluation was launched.
+  CUDA runtime is subsequently evidenced by the imported experiment; GPU resume
+  replay remains unverified.
 
-Next: run the documented CUDA preflight and smoke in Studio before P1-M06.
-P1-M06/P1-M07 remain pending until their training/evaluation acceptance criteria
-are met; preparation does not establish accuracy or GPU reproducibility.
+- P1-M06: imported the completed Lightning Studio `seed42-v1` experiment from
+  source revision `64deef6cbcbb6f4e61283e4f460a9df6a8894a5b`. Tesla T4,
+  Python 3.12.13, PyTorch 2.7.1+cu126, Brevitas 0.13.4; 100 FP32 epochs,
+  seed 42, batch 64. Maximum validation accuracy is 84.50% at epoch 89.
+  [Original test evaluation](../results/seed42-v1/originals/fp32/test.json):
+  83.74%, loss 0.477862, all 10,000 official test images, exact CUDA metric
+  reload. [Learning curves](../results/seed42-v1/fp32-learning-curves.png)
+  are generated directly from the complete archived history.
+- P1-M07: 30 QAT epochs, LR 0.001 and cosine decay. Selected epoch 30 has
+  validation accuracy 82.08%. [Original test evaluation](../results/seed42-v1/originals/w4a4/test.json):
+  81.53%, loss 0.552069, all 10,000 images; exceeds the 78% minimum by 3.53
+  percentage points and trails FP32 by 2.21 points. CUDA evaluation records
+  exact reload. [Learning curves](../results/seed42-v1/w4a4-learning-curves.png)
+  retain all epoch measurements. CUDA smoke verifies FP32 transfer; the full
+  QAT checkpoint does not record its initialization checkpoint hash, so its
+  documented FP32-best lineage cannot be independently established from the
+  bundle. No retraining was performed during import.
+- P1-M08: retained both selected [final references](../artifacts/seed42-v1),
+  checkpoint hashes, consumer metadata, label order, architecture/preprocessing,
+  numerical contract, training/data configurations, versions and reproduction
+  instructions in README. All eight archived best/last/smoke checkpoint hashes
+  match their recorded manifests; selected hashes also match GPU test reports.
+  History/checkpoint configurations, selection epochs and split indices agree.
+  Original reports/logs/configurations remain byte-preserved under
+  [originals](../results/seed42-v1/originals), with a separate hash manifest.
+  The original archive remains local and ignored, retaining last/smoke weights;
+  only final selected checkpoints are tracked. Source files and lockfile match
+  the recorded Git revision after newline normalization, but the bundle lacks
+  a dirty-tree patch, source snapshot and exact invocation log. Reproduction
+  commands are documented, not represented as recovered execution evidence.
+  Both final checkpoints load strictly and reproduce CPU logits exactly.
+  Independent local CPU test evaluations reproduce metrics on reload: FP32
+  83.74%, W4A4 81.57% (four more correct images than CUDA). Original CUDA
+  measurements remain authoritative for this experiment; exact cross-device
+  equivalence and GPU resume replay are not claimed. Export work remains open.
+  Import verification: 32 tests pass with one upstream named-tensor warning;
+  Ruff, plotting-script formatting, lockfile and diff checks pass. Learning
+  curves were visually checked; no GPU runtime was available locally.
+
+Phase 1 reference training, evaluation and artifact handoff are complete with
+the provenance limits above. Unassigned deployment exports remain outside this
+completed scope.

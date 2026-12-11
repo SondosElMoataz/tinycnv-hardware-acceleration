@@ -18,10 +18,13 @@ data/
 datasets/
 checkpoints/
 **/checkpoints/
+# Downloaded experiment bundle; selected references and evidence are retained separately.
+/seed42-v1.tar.gz
 
 # Logs and temporary files
 logs/
 *.log
+!results/seed42-v1/originals/*.log
 tmp/
 temp/
 *.tmp

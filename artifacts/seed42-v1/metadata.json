@@ -1,0 +1,260 @@
+{
+  "experiment": "seed42-v1",
+  "source_revision": "64deef6cbcbb6f4e61283e4f460a9df6a8894a5b",
+  "recorded_revision_source_sha256": {
+    "model/train.py": "4d8d767031825f9bd6d636e51f978f286e6504ee9f063bb3f915262871dda7de",
+    "model/evaluate.py": "08fd161d55ab0ca16b19f7776b9003ddf021d0a771d3929455b3b1a2fb952c47",
+    "model/data.py": "27bd18f5f50a28baa062711857a4ce305d6a8acead900d8f82cefdf6fc266dae",
+    "model/tinycnv.py": "7f2015d196b29e22517886ee5d716aa4b109ee78842eda362ccf31807e5c62cc",
+    "model/quantized.py": "5b12b2862add2a1170fd06aaad52a6952ecb78d47486d13be26e9afdee749465",
+    "pyproject.toml": "2abf1b2b8bc0afe8aac8a8e45fb276b35d72f1c2098bf9f6443a18269f599380",
+    "uv.lock": "d0056ea3d78cdcf784f282eda00299527e72f7c270185a8e3b89c253a8aa8cd5"
+  },
+  "models": {
+    "fp32": {
+      "checkpoint": "artifacts/seed42-v1/fp32/best.pt",
+      "sha256": "1af3f822ac83648b188ba4a473d771ff466ba069e8e6b9a10dddc41955985903",
+      "epochs_completed": 100,
+      "selected_epoch": 89,
+      "best_validation": {
+        "loss": 0.4508486572265625,
+        "accuracy": 0.845,
+        "samples": 5000
+      },
+      "test": {
+        "loss": 0.47786200652122496,
+        "accuracy": 0.8374,
+        "samples": 10000
+      },
+      "versions": {
+        "python": "3.12.13",
+        "torch": "2.7.1+cu126",
+        "torchvision": "0.22.1+cu126",
+        "brevitas": "0.13.4",
+        "numpy": "2.5.5"
+      },
+      "cpu_strict_load_and_logits_reload_exact": true
+    },
+    "w4a4": {
+      "checkpoint": "artifacts/seed42-v1/w4a4/best.pt",
+      "sha256": "88869487bb6a106b74271bff53f2df8e525b97812f1eea9fab96c0dc118e2bed",
+      "epochs_completed": 30,
+      "selected_epoch": 30,
+      "best_validation": {
+        "loss": 0.5192674107551575,
+        "accuracy": 0.8208,
+        "samples": 5000
+      },
+      "test": {
+        "loss": 0.5520685713768005,
+        "accuracy": 0.8153,
+        "samples": 10000
+      },
+      "versions": {
+        "python": "3.12.13",
+        "torch": "2.7.1+cu126",
+        "torchvision": "0.22.1+cu126",
+        "brevitas": "0.13.4",
+        "numpy": "2.5.5"
+      },
+      "cpu_strict_load_and_logits_reload_exact": true
+    }
+  },
+  "labels": [
+    "airplane",
+    "automobile",
+    "bird",
+    "cat",
+    "deer",
+    "dog",
+    "frog",
+    "horse",
+    "ship",
+    "truck"
+  ],
+  "model_config": {
+    "seed": 42,
+    "architecture": {
+      "input_shape": [
+        3,
+        32,
+        32
+      ],
+      "conv_channels": [
+        16,
+        32,
+        64
+      ],
+      "kernel_size": 3,
+      "stride": 1,
+      "padding": 1,
+      "pool_kernel_size": 2,
+      "pool_stride": 2,
+      "block_order": [
+        "conv",
+        "batchnorm",
+        "relu",
+        "maxpool"
+      ],
+      "fc_features": [
+        1024,
+        64,
+        10
+      ],
+      "fc1_order": [
+        "linear",
+        "batchnorm",
+        "relu"
+      ],
+      "flatten_order": "CHW",
+      "bias": false,
+      "batchnorm": {
+        "eps": 1e-05,
+        "momentum": 0.1,
+        "affine": true,
+        "track_running_stats": true
+      }
+    },
+    "input": {
+      "storage_dtype": "uint8",
+      "layout": "NCHW",
+      "channel_order": "RGB",
+      "model_dtype": "float32",
+      "divisor": 255,
+      "channel_normalization": false
+    },
+    "quantization": {
+      "input_bits": 8,
+      "input_scale": "fixed_1_div_255",
+      "weight_bits": 4,
+      "weight_range": [
+        -7,
+        7
+      ],
+      "weight_narrow_range": true,
+      "weight_scale": "per_tensor_max_abs_div_7",
+      "weight_quantizer": "Int8WeightPerTensorFloat",
+      "activation_bits": 4,
+      "activation_range": [
+        0,
+        15
+      ],
+      "activation_scale": "learned_per_tensor_max_div_15",
+      "activation_initial_max": 6.0,
+      "activation_quantizer": "Uint8ActPerTensorFloatMaxInit",
+      "zero_point": 0,
+      "rounding": "nearest_ties_to_even",
+      "rounding_domain": "float32_scaled_values",
+      "clipping": "saturate_to_code_range",
+      "accumulator_bits": 32,
+      "accumulator_scope": "pre_batchnorm_integer_dot_products"
+    },
+    "output": {
+      "training_dtype": "float32",
+      "training_representation": "scaled_real_logits_without_softmax",
+      "deployment_integer_bits": 32,
+      "integer_conversion": "pending_export_interface_agreement"
+    },
+    "export": {
+      "owner": null,
+      "open_decisions": [
+        "qonnx_export_and_cleanup",
+        "integer_weight_packing_and_scale_bias_encoding",
+        "batchnorm_folding_and_threshold_encoding",
+        "integer_logits_conversion_and_overflow_checks",
+        "per_layer_golden_vector_generation"
+      ]
+    }
+  },
+  "data_config": {
+    "validation_size": 5000,
+    "random_crop_padding": 4,
+    "padding_mode": "constant",
+    "horizontal_flip_probability": 0.5
+  },
+  "training_configs": {
+    "fp32": {
+      "seed": 42,
+      "epochs": 100,
+      "batch_size": 64,
+      "num_workers": 0,
+      "optimizer": {
+        "name": "sgd",
+        "lr": 0.01,
+        "momentum": 0.9,
+        "weight_decay": 0.0005
+      },
+      "scheduler": {
+        "name": "cosine",
+        "eta_min": 0.0
+      }
+    },
+    "w4a4": {
+      "seed": 42,
+      "epochs": 30,
+      "batch_size": 64,
+      "num_workers": 0,
+      "optimizer": {
+        "name": "sgd",
+        "lr": 0.001,
+        "momentum": 0.9,
+        "weight_decay": 0.0005
+      },
+      "scheduler": {
+        "name": "cosine",
+        "eta_min": 0.0
+      }
+    }
+  },
+  "input_contract": {
+    "layout": "NCHW",
+    "shape": [
+      "N",
+      3,
+      32,
+      32
+    ],
+    "dtype": "float32",
+    "channel_order": "RGB",
+    "scaling": "uint8 / 255",
+    "channel_normalization": false
+  },
+  "output_contract": "N x 10 FP32 scaled real logits, no softmax; label order is labels",
+  "gpu": {
+    "name": "Tesla T4",
+    "memory_mib": 15360,
+    "driver": "595.91.07",
+    "pytorch_cuda_runtime": "12.6",
+    "cudnn_package": "9.5.1.17"
+  },
+  "cpu_verification": {
+    "strict_state_load": true,
+    "repeat_logits_exact": true,
+    "test_accuracy_matches_gpu": {
+      "fp32": true,
+      "w4a4": false
+    },
+    "test_samples_per_model": 10000,
+    "repeat_test_metrics_exact": true,
+    "split_indices_reproduced": true,
+    "labels_verified_from_cifar10": true,
+    "test": {
+      "fp32": {
+        "loss": 0.4778619980812073,
+        "accuracy": 0.8374,
+        "samples": 10000
+      },
+      "w4a4": {
+        "loss": 0.5520823382377624,
+        "accuracy": 0.8157,
+        "samples": 10000
+      }
+    }
+  },
+  "provenance_limits": [
+    "Archive contains no source snapshot, dirty-tree patch, lockfile copy, or exact command log; recorded revision is available in Git.",
+    "QAT checkpoint does not embed the initialization checkpoint hash; FP32 best lineage follows documented commands, not a recorded provenance field.",
+    "GPU resume replay was not established by the archive."
+  ],
+  "exports": "QONNX, integer packing/logits, BatchNorm folding and golden vectors remain unassigned and unimplemented."
+}

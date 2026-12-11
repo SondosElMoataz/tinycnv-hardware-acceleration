@@ -1,0 +1,16 @@
+[
+  {
+    "epoch": 1,
+    "lr": 0.001,
+    "train": {
+      "loss": 2.0427953898906708,
+      "accuracy": 0.34375,
+      "samples": 32
+    },
+    "validation": {
+      "loss": 2.3737590312957764,
+      "accuracy": 0.0,
+      "samples": 16
+    }
+  }
+]
