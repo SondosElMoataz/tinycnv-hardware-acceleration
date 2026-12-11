@@ -24,6 +24,10 @@ these choices with experimental configurations. Exported artifacts must define
 tensor layouts, flatten order, quantization parameters and weight packing so
 that RTL and FINN can reproduce the reference outputs.
 
+The model workstream's current numerical choices are recorded in
+[configs/model.yaml](../configs/model.yaml). Deployment export encodings and
+folding remain open interface decisions, not verified hardware behavior.
+
 ## Analysis and evaluation
 
 - Analyze all five compute layers: parameters, MACs/FLOPs, compulsory memory

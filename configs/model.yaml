@@ -1,0 +1,65 @@
+seed: 42
+
+architecture:
+  input_shape: [3, 32, 32]
+  conv_channels: [16, 32, 64]
+  kernel_size: 3
+  stride: 1
+  padding: 1
+  pool_kernel_size: 2
+  pool_stride: 2
+  block_order: [conv, batchnorm, relu, maxpool]
+  fc_features: [1024, 64, 10]
+  fc1_order: [linear, batchnorm, relu]
+  flatten_order: CHW
+  bias: false
+  batchnorm:
+    eps: 0.00001
+    momentum: 0.1
+    affine: true
+    track_running_stats: true
+
+input:
+  storage_dtype: uint8
+  layout: NCHW
+  channel_order: RGB
+  model_dtype: float32
+  divisor: 255
+  channel_normalization: false
+
+quantization:
+  input_bits: 8
+  input_scale: fixed_1_div_255
+  weight_bits: 4
+  weight_range: [-7, 7]
+  weight_narrow_range: true
+  weight_scale: per_tensor_max_abs_div_7
+  weight_quantizer: Int8WeightPerTensorFloat
+  activation_bits: 4
+  activation_range: [0, 15]
+  activation_scale: learned_per_tensor_max_div_15
+  activation_initial_max: 6.0
+  activation_quantizer: Uint8ActPerTensorFloatMaxInit
+  zero_point: 0
+  rounding: nearest_ties_to_even
+  rounding_domain: float32_scaled_values
+  clipping: saturate_to_code_range
+  accumulator_bits: 32
+  # This bound does not cover an unassigned folded BatchNorm representation.
+  accumulator_scope: pre_batchnorm_integer_dot_products
+
+output:
+  training_dtype: float32
+  training_representation: scaled_real_logits_without_softmax
+  # Interface target, not a claim that training returns integer tensors.
+  deployment_integer_bits: 32
+  integer_conversion: pending_export_interface_agreement
+
+export:
+  owner: null
+  open_decisions:
+    - qonnx_export_and_cleanup
+    - integer_weight_packing_and_scale_bias_encoding
+    - batchnorm_folding_and_threshold_encoding
+    - integer_logits_conversion_and_overflow_checks
+    - per_layer_golden_vector_generation

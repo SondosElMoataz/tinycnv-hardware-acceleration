@@ -16,6 +16,7 @@ Architecture, numerical constraints and evaluation requirements are summarized i
 [Technical requirements](docs/requirements.md), based on the
 [course specification](CMP627_DNN_Hardware_Acceleration_Project.pdf).
 Development workflow is defined in [AGENTS.md](AGENTS.md).
+Model and quantization settings are defined in [configs/model.yaml](configs/model.yaml).
 
 ## Project Phases
 
@@ -71,6 +72,7 @@ with `uv run` commands.
 ```bash
 uv run --locked --extra cpu python --version
 uv lock --check
+uv run --locked --extra cpu python -m pytest
 ```
 
 After installing the GPU environment, check CUDA availability:
@@ -80,3 +82,9 @@ uv run --locked --extra gpu python -c "import torch; print(torch.cuda.is_availab
 ```
 
 FINN, Timeloop/Accelergy and Vivado are managed in separate environments.
+
+## FP32 Model
+
+`model.tinycnv.TinyCNV` loads the model configuration and accepts FP32 NCHW RGB
+tensors in `[0, 1]`. It returns ten raw logits. Training batches must contain
+at least two samples for FC1 BatchNorm; batch-one inference uses `model.eval()`.

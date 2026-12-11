@@ -7,6 +7,10 @@
   For implementation, resume the first incomplete task whose dependencies are
   complete, unless the user specifies a different scope. Do not implement tasks
   during review or repository-maintenance requests.
+- The assigned scope is model implementation, training and quantization. Do not
+  implement workload/Roofline/Amdahl analysis, GPU benchmarking, Timeloop, RTL or
+  FINN compilation. Coordinate shared artifacts without assuming ownership of
+  model export; export responsibilities remain open until assigned.
 - Verify each task against its acceptance criteria before marking it done.
   Update its status and concise verification evidence in the plan after
   completion. If blocked, record the missing prerequisite without claiming

@@ -1,29 +1,48 @@
 # Execution plan
 
-Current workstream: Phase 1 model development. Implementation has not started.
-Architecture and evaluation constraints are defined in
-[requirements.md](requirements.md); agent workflow is defined in
-[AGENTS.md](../AGENTS.md).
+Assigned workstream: Phase 1 model implementation, training and quantization.
+Read [AGENTS.md](../AGENTS.md) and [requirements.md](requirements.md) before work.
+Status: `pending`, `in_progress`, `blocked`, `done`. Resume the first incomplete
+task with completed dependencies; verify acceptance before marking it done.
 
-Status: `pending`, `in_progress`, `blocked`, `done`. Dependencies refer to task
-IDs. A task is complete only when its acceptance criteria have been verified.
+## Tasks
 
 | ID | Task | Dependencies | Acceptance criteria | Status |
 | --- | --- | --- | --- | --- |
-| SETUP-01 | Finalize repository setup | None | Python 3.12, locked CPU dependencies, imports, skill metadata, internal links and repository consistency checks pass; instructions and plan are shared by both agents. | done |
-| P1-M01 | Define model and numerical contract | SETUP-01 | Configuration specifies the five compute layers, input scaling, biases, W4/A4 ranges and scale policy, rounding/clipping, accumulator and logit precision, tensor/flatten layouts and seed. Unresolved choices are explicit; APIs are checked against installed versions. | pending |
-| P1-M02 | Implement FP32 TinyCNV reference | P1-M01 | Tests verify every layer shape, pooling, 1024-element flatten order and 10 logits for batch sizes 1 and 2; CPU forward/backward and evaluation behavior pass. | pending |
-| P1-M03 | Implement Brevitas W4A4 model | P1-M02 | Tests verify signed W4 weights, unsigned A4 hidden activations, the unsigned 8-bit input contract, quantization boundaries and documented logit behavior; forward/backward checks pass without claiming native integer execution. | pending |
-| P1-M04 | Verify export and integer equivalence | P1-M03 | An untrained smoke artifact exports to QONNX; reference and exported outputs agree under justified tolerances; per-layer integer vectors test rounding, saturation, overflow and BatchNorm folding. The selected FINN environment accepts the graph; unavailable tools leave this task blocked. | pending |
-| P1-M05 | Establish training readiness | P1-M04 | CIFAR-10 transforms/splits, validation-only checkpoint selection, seed, optimizer/schedule and artifact identifiers are configured; a bounded CPU smoke test covers data loading, one training step and checkpoint reload. No full training or benchmark claim is required. | pending |
+| SETUP-01 | Repository and CPU environment | None | Locked Python 3.12 setup, imports, instructions, skills and internal links verified. | done |
+| P1-M01 | Model and numerical contract | SETUP-01 | Versioned configuration defines five layers, shapes/layouts, preprocessing, biases, BatchNorm, quantizer ranges/scales/rounding, accumulator/logit conventions and seed. Tests check course constraints and installed Brevitas behavior; export choices remain explicit. | done |
+| P1-M02 | FP32 reference | P1-M01 | Tests cover layer shapes, pooling, flatten order, 10 logits, batches 1/2, CPU forward/backward and evaluation behavior. | done |
+| P1-M03 | CIFAR-10 data pipeline | P1-M02 | Seeded train/validation split is disjoint; augmentation is training-only and preprocessing matches the contract. Local-fixture tests pass; real-data loading is checked when available. Test data is never used for tuning. | in_progress |
+| P1-M04 | Brevitas W4A4 model | P1-M02 | Tests cover signed W4 weights, unsigned A4 activations, the 8-bit RGB boundary, quantization limits, gradient flow and checkpoint reload. Training tensors are distinguished from deployment integers. | pending |
+| P1-M05 | Training and evaluation engine | P1-M03, P1-M04 | Seed, optimizer and schedule are configurable; synthetic smoke tests cover training, validation-only best-checkpoint selection and resume including optimizer/scheduler/RNG state. Evaluation uses inference mode and sample-weighted accuracy/loss. | pending |
+| P1-M06 | FP32 baseline training | P1-M05 | A reproducible run records split, configuration, versions, command, curves and validation-selected checkpoint. Verify dataset/compute prerequisites before the full run. | pending |
+| P1-M07 | W4A4 QAT and final evaluation | P1-M06 | Fine-tune the selected FP32 model; select by validation; evaluate all 10,000 test images. Report actual accuracy against the 78% minimum, including unsuccessful runs. Reload reproduces evaluation. | pending |
+| P1-M08 | Model artifact handoff | P1-M07 | Retain final checkpoints, hashes, configuration, preprocessing, quantizer metadata, labels and reproduction commands. Consumers can reload the reference; unassigned exports are not claimed complete. | pending |
+
+## Shared interfaces and scope
+
+- This workstream supplies the trained PyTorch/Brevitas reference, checkpoint
+  identity, preprocessing, tensor layouts, numerical conventions and accuracy.
+- QONNX export/cleanup, integer `.hex`/`.mem` weights, per-layer golden vectors
+  and BatchNorm folding have no assigned owner. Packing, scale/bias encoding,
+  rounding equivalence and integer-logit conversion require agreement with
+  consumers before implementation. Export is not a dependency of model training.
+- Workload analysis, Roofline/Amdahl modeling, GPU benchmarking, Timeloop, RTL
+  and FINN compilation are separate workstreams. CUDA may be used for training;
+  do not add hardware performance or power measurements.
 
 ## Progress
 
-- SETUP-01: Python 3.12.16; locked CPU sync, 18 dependency imports, CPU tensor
-  operation, Ruff, both skill validators, internal links, TOML and directory
-  checks passed. No tests exist yet. CUDA execution and FINN compatibility have
-  not been verified. No implementation has been added.
+- SETUP-01: locked CPU setup, 18 imports, CPU tensor operation, Ruff, skills and
+  documentation checks passed. CUDA training is not yet verified.
+- P1-M01: [model configuration](../configs/model.yaml) and
+  [six contract tests](../tests/test_model_contract.py) verified against Brevitas
+  0.13.4. All tests, Ruff/format, lockfile, links and task dependencies pass;
+  independent review found no actionable issues. PyTorch emits an upstream
+  named-tensor warning. Training and deployment/export equivalence are untested.
+- P1-M02: [FP32 reference](../model/tinycnv.py) and six behavioral tests pass,
+  including a CPU optimizer step and evaluation-mode BatchNorm checks. Training
+  batches require at least two samples because FC1 uses BatchNorm1d.
 
-Next implementation task: P1-M01. Full training, workload
-analysis, GPU benchmarking and hardware implementation are outside this initial
-workstream and must be planned when their prerequisites are available.
+Next: complete P1-M03, then P1-M04. Full training requires a reproducible run
+configuration and available data/compute.
