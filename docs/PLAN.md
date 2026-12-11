@@ -12,7 +12,7 @@ task with completed dependencies; verify acceptance before marking it done.
 | SETUP-01 | Repository and CPU environment | None | Locked Python 3.12 setup, imports, instructions, skills and internal links verified. | done |
 | P1-M01 | Model and numerical contract | SETUP-01 | Versioned configuration defines five layers, shapes/layouts, preprocessing, biases, BatchNorm, quantizer ranges/scales/rounding, accumulator/logit conventions and seed. Tests check course constraints and installed Brevitas behavior; export choices remain explicit. | done |
 | P1-M02 | FP32 reference | P1-M01 | Tests cover layer shapes, pooling, flatten order, 10 logits, batches 1/2, CPU forward/backward and evaluation behavior. | done |
-| P1-M03 | CIFAR-10 data pipeline | P1-M02 | Seeded train/validation split is disjoint; augmentation is training-only and preprocessing matches the contract. Local-fixture tests pass; real-data loading is checked when available. Test data is never used for tuning. | in_progress |
+| P1-M03 | CIFAR-10 data pipeline | P1-M02 | Seeded train/validation split is disjoint; augmentation is training-only and preprocessing matches the contract. Local-fixture tests pass; real-data loading is checked when available. Test data is never used for tuning. | done |
 | P1-M04 | Brevitas W4A4 model | P1-M02 | Tests cover signed W4 weights, unsigned A4 activations, the 8-bit RGB boundary, quantization limits, gradient flow and checkpoint reload. Training tensors are distinguished from deployment integers. | pending |
 | P1-M05 | Training and evaluation engine | P1-M03, P1-M04 | Seed, optimizer and schedule are configurable; synthetic smoke tests cover training, validation-only best-checkpoint selection and resume including optimizer/scheduler/RNG state. Evaluation uses inference mode and sample-weighted accuracy/loss. | pending |
 | P1-M06 | FP32 baseline training | P1-M05 | A reproducible run records split, configuration, versions, command, curves and validation-selected checkpoint. Verify dataset/compute prerequisites before the full run. | pending |
@@ -43,6 +43,12 @@ task with completed dependencies; verify acceptance before marking it done.
 - P1-M02: [FP32 reference](../model/tinycnv.py) and six behavioral tests pass,
   including a CPU optimizer step and evaluation-mode BatchNorm checks. Training
   batches require at least two samples because FC1 uses BatchNorm1d.
+- P1-M03: [data pipeline](../model/data.py) passes five local-fixture tests for
+  disjoint stratified splits, seed reproducibility, RGB scaling, training-only
+  augmentation and invalid split sizes. Defaults reserve 5,000 training images
+  for validation; the official test set stays separate. Real-data loading was
+  not run because CIFAR-10 is not downloaded locally. Loader/shuffle/worker RNG
+  state remains part of P1-M05 training-engine work.
 
-Next: complete P1-M03, then P1-M04. Full training requires a reproducible run
+Next: P1-M04, the Brevitas W4A4 model. Full training requires a reproducible run
 configuration and available data/compute.

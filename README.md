@@ -88,3 +88,21 @@ FINN, Timeloop/Accelergy and Vivado are managed in separate environments.
 `model.tinycnv.TinyCNV` loads the model configuration and accepts FP32 NCHW RGB
 tensors in `[0, 1]`. It returns ten raw logits. Training batches must contain
 at least two samples for FC1 BatchNorm; batch-one inference uses `model.eval()`.
+
+## CIFAR-10 Data
+
+`model.data.build_cifar10_datasets` returns training, validation and test datasets.
+[configs/data.yaml](configs/data.yaml) reserves 5,000 official training images
+for stratified validation. The split uses the model seed; augmentation uses the
+caller's PyTorch RNG. Random crops and horizontal flips apply only to training.
+All splits convert RGB pixels to FP32 CHW tensors in `[0, 1]` without channel
+normalization. The official test set is not used to construct the split.
+
+Download and check the dataset explicitly:
+
+```bash
+uv run --locked --extra cpu python -m model.data --root data --download
+```
+
+Omit `--download` to use an existing local dataset. Tests use local fixtures and
+do not download data.
