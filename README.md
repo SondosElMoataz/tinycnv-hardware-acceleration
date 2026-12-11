@@ -112,3 +112,35 @@ uv run --locked --extra cpu python -m model.data --root data --download
 
 Omit `--download` to use an existing local dataset. Tests use local fixtures and
 do not download data.
+
+## Training and Evaluation
+
+[configs/train.yaml](configs/train.yaml) defines the seed, batch size, worker
+count, optimizer and epoch schedule. SGD/AdamW and cosine/step schedules are
+supported. The default recipe has not been validated for final accuracy.
+
+Once CIFAR-10 is available, limit an invocation without changing its planned
+learning-rate schedule:
+
+```bash
+uv run --locked --extra cpu python -m model.train --config configs/train.yaml --output checkpoints/fp32 --max-epochs 1
+```
+
+Resume the same run at an epoch boundary:
+
+```bash
+uv run --locked --extra cpu python -m model.train --config configs/train.yaml --output checkpoints/fp32 --resume checkpoints/fp32/last.pt --max-epochs 1
+```
+
+`best.pt` is selected only by validation accuracy; `last.pt` stores model,
+optimizer, scheduler, configurations, split indices, versions and RNG states.
+`history.json` records per-epoch metrics. Accuracy is a fraction; loss is the
+sample-weighted mean. Training drops incomplete batches for BatchNorm, while
+validation includes every sample. Test data is excluded from model selection.
+
+For QAT, use `--model qat --fp32-checkpoint checkpoints/fp32/best.pt` and supply
+the chosen fine-tuning configuration with `--config`. Resume requires the same
+run directory, configurations, splits, versions and device type. Exact replay
+is tested on CPU, including recreated workers; mid-epoch resume and GPU replay
+are not verified. Full training and final test-set evaluation remain separate
+planned tasks.
