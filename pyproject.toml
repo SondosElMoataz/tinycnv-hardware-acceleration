@@ -1,0 +1,52 @@
+[project]
+name = "tinycnv-hardware-acceleration"
+version = "0.1.0"
+description = "CMP627 TinyCNV hardware acceleration project"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "brevitas>=0.12,<0.14",
+    "numpy",
+    "pandas",
+    "matplotlib",
+    "scikit-learn",
+    "onnx",
+    "onnxscript",
+    "qonnx",
+    "onnxruntime",
+    "nvidia-ml-py",
+    "tqdm",
+    "pyyaml",
+]
+
+[project.optional-dependencies]
+cpu = ["torch==2.7.1", "torchvision==0.22.1"]
+gpu = ["torch==2.7.1", "torchvision==0.22.1"]
+
+[dependency-groups]
+dev = ["pytest", "ruff", "jupyterlab", "ipykernel"]
+
+[tool.uv]
+conflicts = [[{ extra = "cpu" }, { extra = "gpu" }]]
+
+[tool.uv.sources]
+torch = [
+    { index = "pytorch-cpu", extra = "cpu" },
+    { index = "pytorch-cu126", extra = "gpu" },
+]
+torchvision = [
+    { index = "pytorch-cpu", extra = "cpu" },
+    { index = "pytorch-cu126", extra = "gpu" },
+]
+
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
+
+[[tool.uv.index]]
+name = "pytorch-cu126"
+url = "https://download.pytorch.org/whl/cu126"
+explicit = true
+
+[tool.ruff]
+target-version = "py312"

@@ -1,0 +1,70 @@
+# Python environments and caches
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.ipynb_checkpoints/
+.coverage
+htmlcov/
+dist/
+build/
+
+# Downloaded data and intermediate checkpoints; final artifacts stay tracked
+data/
+datasets/
+checkpoints/
+**/checkpoints/
+
+# Logs and temporary files
+logs/
+*.log
+tmp/
+temp/
+*.tmp
+*.bak
+wandb/
+runs/
+
+# Generated hardware workspaces; keep source and exported final reports
+**/.Xil/
+**/.cache/
+**/.ip_user_files/
+**/ip_user_files/
+**/*.runs/
+**/*.sim/
+**/*.gen/
+**/*.cache/
+**/build/
+**/build_*/
+*.jou
+*.str
+*.wdb
+*.vcd
+*.vvp
+*.dcp
+
+# Editors and operating system
+.idea/
+.vscode/
+*.swp
+*.swo
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Secrets and local configuration
+.env
+.env.*
+!.env.example
+.aws/
+secrets/
+*.pem
+*.key
+
+# Reproducibility metadata must remain versioned
+!uv.lock
+!.python-version
