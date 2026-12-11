@@ -89,6 +89,12 @@ FINN, Timeloop/Accelergy and Vivado are managed in separate environments.
 tensors in `[0, 1]`. It returns ten raw logits. Training batches must contain
 at least two samples for FC1 BatchNorm; batch-one inference uses `model.eval()`.
 
+`model.quantized.QuantTinyCNV.from_fp32(reference)` copies FP32 weights and
+BatchNorm state into the W4A4 model. Quantization-aware training uses signed
+4-bit weights, unsigned 4-bit hidden activations and a fixed 8-bit input
+quantizer. Outputs remain FP32 scaled logits; deployment integer conversion and
+model export are not implemented.
+
 ## CIFAR-10 Data
 
 `model.data.build_cifar10_datasets` returns training, validation and test datasets.

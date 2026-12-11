@@ -1,3 +1,4 @@
+from copy import deepcopy
 from itertools import pairwise
 from pathlib import Path
 
@@ -16,9 +17,8 @@ class TinyCNV(nn.Module):
 
     def __init__(self, config=None):
         super().__init__()
-        architecture = (load_model_config() if config is None else config)[
-            "architecture"
-        ]
+        self.config = deepcopy(load_model_config() if config is None else config)
+        architecture = self.config["architecture"]
         batchnorm = architecture["batchnorm"]
         channels = [architecture["input_shape"][0], *architecture["conv_channels"]]
         self.features = nn.Sequential()
