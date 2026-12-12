@@ -23,7 +23,8 @@ def measure(nvml, handle, device, interval_ms):
             utilization = nvml.nvmlDeviceGetUtilizationRates(handle).gpu
             clock = nvml.nvmlDeviceGetClockInfo(handle, nvml.NVML_CLOCK_SM)
             memory = nvml.nvmlDeviceGetMemoryInfo(handle).used / 2**20
-            rows.append((time.perf_counter() - start, nvml.nvmlDeviceGetPowerUsage(handle) / 1000, utilization, clock, memory))
+            temperature = nvml.nvmlDeviceGetTemperature(handle, nvml.NVML_TEMPERATURE_GPU)
+            rows.append((time.perf_counter() - start, nvml.nvmlDeviceGetPowerUsage(handle) / 1000, utilization, clock, memory, temperature))
             if stop.wait(interval_ms / 1000):
                 return rows
 

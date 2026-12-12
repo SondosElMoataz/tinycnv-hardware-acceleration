@@ -12,7 +12,7 @@ from gpu.power import summarize_samples
 
 @contextmanager
 def measure(nvml, handle, device, interval_ms):
-    query = "--query-gpu=timestamp,power.draw,utilization.gpu,clocks.sm,memory.used"
+    query = "--query-gpu=timestamp,power.draw,utilization.gpu,clocks.sm,memory.used,temperature.gpu"
     command = ["nvidia-smi", "-i", nvml.nvmlDeviceGetUUID(handle), query, "--format=csv,noheader,nounits", "-lms", str(interval_ms)]
     result = {}
     with tempfile.TemporaryFile(mode="w+") as log:
@@ -24,8 +24,8 @@ def measure(nvml, handle, device, interval_ms):
         process.wait()
         log.seek(0)
         rows = []
-        for timestamp, watts, util, clock, used in csv.reader(log):
+        for timestamp, watts, util, clock, used, temperature in csv.reader(log):
             t = datetime.strptime(timestamp, "%Y/%m/%d %H:%M:%S.%f").timestamp() - start
             if 0 <= t <= seconds:
-                rows.append((t, float(watts), float(util), float(clock), float(used)))
+                rows.append((t, float(watts), float(util), float(clock), float(used), float(temperature)))
     result.update(summarize_samples(rows, seconds, "nvidia_smi_trapezoid"))

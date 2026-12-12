@@ -11,6 +11,7 @@ timing and power are not native 4-bit execution.
 import argparse
 import hashlib
 import importlib.metadata
+import itertools
 import json
 import math
 import platform
@@ -80,11 +81,24 @@ def summarize(values):
     }
 
 
-def full_batches(images, batch_size, count):
-    """Yield `count` full batches, cycling over the data."""
+def full_batches(images, batch_size, count=None):
+    """Yield `count` full batches (endlessly if None), cycling over the data."""
     available = len(images) // batch_size
-    for index in range(count):
+    for index in itertools.count() if count is None else range(count):
         yield images[(index % available) * batch_size : (index % available + 1) * batch_size]
+
+
+def warm_up(model, images, batch_size, batches, seconds):
+    """Run at least `batches` batches and at least `seconds` of wall time.
+
+    A fixed batch count alone ends in milliseconds at large batch sizes, before
+    clocks and board power reach steady state.
+    """
+    start = time.perf_counter()
+    for count, batch in enumerate(full_batches(images, batch_size)):
+        if count >= batches and time.perf_counter() - start >= seconds:
+            return
+        model(batch)
 
 
 def timed_pass(model, images, labels, batch_size):
@@ -104,9 +118,14 @@ def timed_pass(model, images, labels, batch_size):
     return batch_ms, events[0][0].elapsed_time(events[-1][1]), correct
 
 
+def model_stages(model):
+    """Top-level stages in execution order: the feature extractor's children, then the head."""
+    return [*model.features.named_children(), *((name, module) for name, module in model.named_children() if name != "features")]
+
+
 def profile_layers(model, images, batch_size, batches):
     """Mean CUDA time per batch of each top-level stage."""
-    stages = [*model.features.named_children(), *((name, module) for name, module in model.named_children() if name != "features")]
+    stages = model_stages(model)
     starts, ends, handles, totals = defaultdict(list), defaultdict(list), [], []
 
     def record(events):
@@ -150,8 +169,7 @@ def profile_kernels(model, images, batch_size, batches):
 def benchmark_run(model, images, labels, batch_size, config, measure):
     """`images` are already on the GPU, so timing excludes host-to-device copies."""
     with torch.inference_mode():
-        for batch in full_batches(images, batch_size, config["warmup_batches"]):
-            model(batch)
+        warm_up(model, images, batch_size, config["warmup_batches"], config["warmup_seconds"])
         torch.cuda.synchronize()
         torch.cuda.reset_peak_memory_stats()
         passes = []
@@ -252,6 +270,11 @@ def main():
     }
     args.output.mkdir(parents=True, exist_ok=True)
     output = args.output / "results.json"
+    # Create the CUDA context first, then let clocks fall back to idle, so the
+    # idle window measures neither context creation nor its boosted clocks.
+    torch.zeros(1, device=device)
+    torch.cuda.synchronize(device)
+    time.sleep(config["idle_settle_seconds"])
     with measure() as idle:
         time.sleep(config["idle_power_seconds"])
     results["idle_power"] = {key: value for key, value in idle.items() if key != "trace"}
