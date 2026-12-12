@@ -20,7 +20,11 @@ dependencies = [
 
 [project.optional-dependencies]
 cpu = ["torch==2.7.1", "torchvision==0.22.1"]
-gpu = ["torch==2.7.1", "torchvision==0.22.1"]
+gpu = [
+    "torch==2.7.1",
+    "torchvision==0.22.1",
+    "zeus-ml>=0.11.0.post1",
+]
 
 [dependency-groups]
 dev = ["pytest", "ruff", "jupyterlab", "ipykernel"]

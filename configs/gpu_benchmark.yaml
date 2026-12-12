@@ -1,0 +1,26 @@
+# GPU inference benchmark of the retained seed42-v1 references (gpu/benchmark.py).
+checkpoints:
+  fp32: artifacts/seed42-v1/fp32/best.pt
+  w4a4: artifacts/seed42-v1/w4a4/best.pt
+data_root: data
+device: cuda:0
+batch_sizes: [1, 64]
+# Untimed forward batches before each measured setting.
+warmup_batches: 100
+# Timed passes over all 10,000 test images for each model and batch size.
+repetitions: 3
+# Passes continue past `repetitions` until the timed window reaches this length,
+# because NVML power readings are averaged over about a second.
+min_measurement_seconds: 10
+# Pins true FP32 convolutions/matmuls; Ampere and newer GPUs would otherwise
+# run cuDNN convolutions in TF32.
+allow_tf32: false
+cudnn_benchmark: true
+# Idle board power sampled before the first measurement.
+idle_power_seconds: 3
+power_sample_interval_ms: 50
+# Batches timed with per-layer CUDA events; reported separately because the
+# hooks perturb end-to-end latency.
+layer_profile_batches: 200
+# Batches recorded with torch.profiler to identify the executed CUDA kernels.
+kernel_profile_batches: 20

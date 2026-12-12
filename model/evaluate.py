@@ -14,6 +14,14 @@ from model.tinycnv import TinyCNV
 from model.train import run_epoch, seed_everything
 
 
+def load_model(path, device):
+    """Load a saved TinyCNV or QuantTinyCNV checkpoint in eval mode; returns (model, checkpoint)."""
+    checkpoint = torch.load(path, map_location="cpu", weights_only=True)
+    model = {"TinyCNV": TinyCNV, "QuantTinyCNV": QuantTinyCNV}[checkpoint["model_class"]](checkpoint["model_config"])
+    model.load_state_dict(checkpoint["model"])
+    return model.eval().to(device), checkpoint
+
+
 def main():
     parser = argparse.ArgumentParser(
         description="Evaluate a selected checkpoint on CIFAR-10 test data."
@@ -30,9 +38,6 @@ def main():
         )
     checkpoint = torch.load(args.checkpoint, map_location="cpu", weights_only=True)
     seed_everything(checkpoint["training_config"]["seed"])
-    model_class = {"TinyCNV": TinyCNV, "QuantTinyCNV": QuantTinyCNV}[
-        checkpoint["model_class"]
-    ]
     dataset = build_cifar10_datasets(
         args.data_root,
         config=checkpoint["data_config"],
@@ -41,9 +46,7 @@ def main():
     loader = DataLoader(dataset, batch_size=args.batch_size, shuffle=False)
 
     def evaluate():
-        model = model_class(checkpoint["model_config"])
-        model.load_state_dict(checkpoint["model"])
-        return run_epoch(model.to(args.device), loader, device=args.device)
+        return run_epoch(load_model(args.checkpoint, args.device)[0], loader, device=args.device)
 
     metrics = evaluate()
     if evaluate() != metrics:
