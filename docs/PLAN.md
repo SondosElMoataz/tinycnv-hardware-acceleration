@@ -17,7 +17,7 @@ task with completed dependencies; verify acceptance before marking it done.
 | P1-M04 | Brevitas W4A4 model | P1-M02 | Tests cover signed W4 weights, unsigned A4 activations, the 8-bit RGB boundary, quantization limits, gradient flow and checkpoint reload. Training tensors are distinguished from deployment integers. | done |
 | P1-M05 | Training and evaluation engine | P1-M03, P1-M04 | Seed, optimizer and schedule are configurable; synthetic smoke tests cover training, validation-only best-checkpoint selection and resume including optimizer/scheduler/RNG state. Evaluation uses inference mode and sample-weighted accuracy/loss. | done |
 | P1-M06 | FP32 baseline training | P1-M05 | A reproducible run records split, configuration, versions, command, curves and validation-selected checkpoint. Verify dataset/compute prerequisites before the full run. | done |
-| P1-M07 | W4A4 QAT and final evaluation | P1-M06 | Fine-tune the selected FP32 model; select by validation; evaluate all 10,000 test images. Report actual accuracy against the 78% minimum, including unsuccessful runs. Reload reproduces evaluation. | blocked |
+| P1-M07 | W4A4 QAT and final evaluation | P1-M06 | Fine-tune the selected FP32 model; select by validation; evaluate all 10,000 test images. Report actual accuracy against the 78% minimum, including unsuccessful runs. Reload reproduces evaluation. | done |
 | P1-M08 | Model artifact handoff | P1-M07 | Retain final checkpoints, hashes, configuration, preprocessing, quantizer metadata, labels and reproduction commands. Consumers can reload the reference; unassigned exports are not claimed complete. | done |
 
 ## Shared interfaces and scope
@@ -40,9 +40,8 @@ Inventory: trained models, selected checkpoints, measured results, configuration
 learning curves and reference loading/evaluation are present. No BatchNorm folding,
 integer reference, integer/vector exports or QONNX graph existed before these
 tasks. `analysis/`, `gpu/`, `timeloop/`, `rtl/` and `finn/` contain placeholders;
-their implementation remains with the other workstreams. P1-M07's initialization
-provenance gap does not prevent deriving artifacts from the retained checkpoint.
-H02–H04 stay `pending` with the owners listed above.
+their implementation remains with the other workstreams. H02–H04 stay `pending`
+with the owners listed above.
 
 | ID | Task | Dependencies | Acceptance criteria | Status |
 | --- | --- | --- | --- | --- |
@@ -140,27 +139,27 @@ and accuracy reports are not GPU latency, throughput or power benchmarks.
   81.53%, loss 0.552069, all 10,000 images; exceeds the 78% minimum by 3.53
   percentage points and trails FP32 by 2.21 points. CUDA evaluation records
   exact reload. [Learning curves](../results/seed42-v1/w4a4-learning-curves.png)
-  retain all epoch measurements. CUDA smoke verifies FP32 transfer; the full
-  QAT checkpoint does not record its initialization checkpoint hash, so its
-  documented FP32-best lineage cannot be independently established from the
-  bundle. Training, validation selection and test evaluation are verified;
-  completion remains blocked only on evidence identifying the FP32 initialization
-  checkpoint (for example, an original invocation record tied to its hash).
-  No retraining is required or authorized to resolve this provenance gap.
-  Recovery investigation (2026-12-12): the hash cannot be recovered from
-  existing evidence. The QAT checkpoint stores no source path or hash
-  (`model/train.py` saves none), and the QAT log, archived reports,
-  `environment.txt` and the local archive contain no invocation record.
-  Circumstantial evidence only: in the local archive, FP32 `best.pt`
-  (`1af3f8…`) was last written at 19:09, before FP32 `last.pt` (19:12) and the
-  QAT outputs (19:33), so it was not overwritten during QAT. Weight comparison
-  on CPU places the QAT weights 6.5–16% (relative L2, per layer) from both FP32
-  `best.pt` and `last.pt`, against 210–430% from the smoke FP32 checkpoint.
-  This supports initialization from this run's FP32 training but cannot
-  distinguish `best.pt` from `last.pt`, which differ by only 0.3–2.2%. The
-  remaining options are to accept this documented limitation or to run an
-  authorized replay; the gap does not affect the measured accuracy or the
-  handoff.
+  retain all epoch measurements. CUDA smoke verifies FP32 transfer.
+  Initialization provenance: the QAT checkpoint stores no source path or hash
+  (`model/train.py` saves none). Entry 28 of the Lightning Studio shell history,
+  recovered on 2026-12-12 and not retained in this repository, shows that QAT
+  was started with `--fp32-checkpoint "$RUN/fp32/best.pt"`. The original
+  checksum manifest, [checkpoints.sha256](../results/seed42-v1/originals/checkpoints.sha256),
+  lists `fp32/best.pt` as `1af3f822…5903`. The recovered copy of that manifest
+  is identical to the archived one, and all four listed best/last checkpoints
+  in the local archive, plus both tracked selected checkpoints
+  ([SHA256SUMS](../artifacts/seed42-v1/SHA256SUMS)), match it.
+  This manifest was written after training finished (archive time 20:18), not
+  at QAT start, so it is not a contemporaneous pre-QAT checksum. Linking it to
+  the file QAT read relies on `$RUN/fp32/best.pt` not changing in between.
+  Two facts support that: QAT writes only under `$RUN/w4a4`, and the file's
+  archive modification time (19:09) is before FP32 `last.pt` (19:12) and
+  the QAT outputs (19:33). Weight comparison on CPU is consistent with this:
+  QAT weights are 6.5–16% (relative L2, per layer) from FP32 `best.pt`,
+  against 210–430% from the smoke FP32 checkpoint. On its own, it cannot
+  separate `best.pt` from `last.pt`, which differ by 0.3–2.2%. The recorded
+  command and checksum identify the FP32 initialization checkpoint as
+  `1af3f822…5903`; no retraining was performed.
 - P1-M08: retained both selected [final references](../artifacts/seed42-v1),
   checkpoint hashes, consumer metadata, label order, architecture/preprocessing,
   numerical contract, training/data configurations, versions and reproduction
@@ -183,9 +182,8 @@ and accuracy reports are not GPU latency, throughput or power benchmarks.
   Ruff, plotting-script formatting, lockfile and diff checks pass. Learning
   curves were visually checked; no GPU runtime was available locally.
 
-Reference artifacts and their loading/evaluation handoff (P1-M08) are complete
-independently of P1-M07's unresolved initialization provenance. FP32 results and
-QAT evaluation are verified; P1-M07 is not marked complete without that evidence.
+Reference artifacts and their loading/evaluation handoff (P1-M08) are complete.
+FP32 results, QAT evaluation and QAT initialization provenance are verified.
 Integer/QONNX exports and golden vectors remain pending under H02–H04; final
 hardware encodings still require consumer agreement.
 
@@ -209,6 +207,6 @@ hardware encodings still require consumer agreement.
   `bn-folding.json` exactly, apart from the recorded torch version. 36 tests
   pass; Ruff, format and lockfile checks pass.
 
-Next: none in this workstream beyond the P1-M07 provenance decision. H02–H04
-are pending with their owners. Do not produce hardware goldens or claim integer
-accuracy from H01's per-stage audit.
+The model workstream (SETUP-01, P1-M01–P1-M08, H01) is complete. Next: none in
+this workstream; H02–H04 are pending with their owners. Do not produce hardware
+goldens or claim integer accuracy from H01's per-stage audit.

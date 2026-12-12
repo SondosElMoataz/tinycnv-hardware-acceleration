@@ -185,8 +185,12 @@ PyTorch wheel uses CUDA 12.6. Recorded source revision:
 the checkpoint configurations. The archive lacks a source snapshot, dirty-tree
 patch and exact command log; the following training commands are reproduction
 instructions, not a recovered invocation log. QAT's initialization checkpoint
-hash is not embedded in its checkpoint, so the documented FP32-best lineage
-cannot be independently proven from the archive. GPU resume replay is unverified.
+hash is not embedded in its checkpoint. A recovered Studio shell-history entry
+shows QAT used `--fp32-checkpoint "$RUN/fp32/best.pt"`, and the post-training
+[checksum manifest](results/seed42-v1/originals/checkpoints.sha256) records that
+file as the retained FP32 `best.pt` (`1af3f822…5903`). The manifest was written
+after training, not before QAT; see [PLAN.md](docs/PLAN.md) for the supporting
+evidence. GPU resume replay is unverified.
 
 Inputs are NCHW FP32 RGB in `[0, 1]`, derived from uint8 pixels divided by 255,
 without channel normalization. Metadata records architecture, quantizers and
@@ -245,8 +249,7 @@ BatchNorm folding (H01) is complete. Integer-only network inference, packed
 `.hex`/`.mem` weights, golden vectors and cleaned QONNX remain pending in
 [H02–H04](docs/PLAN.md#model-to-hardware-handoff). They are owned by other team
 members and still need agreement on packing and layout with their consumers.
-Reference-model handoff does not complete these exports or establish the full
-QAT run's missing initialization provenance.
+Reference-model handoff does not complete these exports.
 
 ### BatchNorm folding reference
 
