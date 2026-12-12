@@ -1,4 +1,4 @@
-"""Build activation-only boundary cases from the retained W4A4 checkpoint."""
+"""Build component and full-network simulation fixtures from the retained W4A4 checkpoint."""
 
 import argparse
 import hashlib
@@ -8,8 +8,8 @@ from pathlib import Path
 import torch
 
 from model.data import build_cifar10_datasets
-from model.folding import _accumulate, fold_batchnorm
-from model.quantized import QuantTinyCNV
+from model.export_hw import write_rtl_vectors
+from model.integer_reference import CHECKPOINT, IntegerTinyCNV, load_reference
 
 
 @torch.inference_mode()
@@ -18,15 +18,12 @@ def main():
     parser.add_argument("--data-root", type=Path)
     args = parser.parse_args()
     torch.set_num_threads(2)
-    path = Path("artifacts/seed42-v1/w4a4/best.pt")
     audit = json.loads(Path("results/seed42-v1/bn-folding.json").read_text())
-    if hashlib.sha256(path.read_bytes()).hexdigest() != audit["checkpoint_sha256"]:
+    if hashlib.sha256(CHECKPOINT.read_bytes()).hexdigest() != audit["checkpoint_sha256"]:
         raise ValueError("Checkpoint differs from the folding audit")
-    checkpoint = torch.load(path, map_location="cpu", weights_only=True)
-    model = QuantTinyCNV(checkpoint["model_config"])
-    model.load_state_dict(checkpoint["model"])
-    model.eval()
-    values = None
+    model, checkpoint = load_reference()
+    integer = IntegerTinyCNV(model)
+    trace = None
     if args.data_root:
         dataset = build_cifar10_datasets(
             args.data_root,
@@ -36,23 +33,13 @@ def main():
         indices = audit["validation_indices"]
         if dataset.indices[: len(indices)] != indices:
             raise ValueError("Validation indices differ from the folding audit")
-        pixels = torch.stack([dataset[i][0] for i in range(len(indices))])
-        values = model.input_quant(pixels)
-    f = model.features
-    stages = [
-        ("conv1", f.conv1, f.bn1, f.relu1),
-        ("conv2", f.conv2, f.bn2, f.relu2),
-        ("conv3", f.conv3, f.bn3, f.relu3),
-        ("fc1", model.fc1, model.bn4, model.relu4),
-    ]
-    input_scale = model.input_quant.act_quant.scale()
-    lines = []
-    for name, layer, bn, relu in stages:
-        output_scale = relu.act_quant.scale()
-        fold = fold_batchnorm(
-            layer, bn, input_scale, output_scale, 255 if name == "conv1" else 15
-        )
-        input_scale = output_scale
+        pixels = torch.stack([torch.round(dataset[i][0] * 255).to(torch.uint8) for i in range(len(indices))])
+        trace = write_rtl_vectors(Path("build/rtl"), integer, pixels)
+        inputs = pixels.long()
+
+    lines, pe_lines = [], []
+    names = ("conv1", "conv2", "conv3", "fc1")
+    for name, fold in zip(names, integer.folds, strict=True):
         # Probe both sides of every transition, respecting the channel bounds.
         bounds = fold.bounds
         edges = fold.thresholds.T * fold.directions
@@ -60,30 +47,36 @@ def main():
             [edges - 1, edges, edges + 1, torch.stack([-bounds, bounds * 0, bounds])]
         ).clamp(-bounds, bounds)
         codes = fold.codes(sums)
-        if values is not None:
+        if trace is not None:
+            stage = trace[name]
             if name == "fc1":
-                values = model.flatten(values)
-            inputs = torch.round(values.double() / fold.input_scale).long()
-            accum = _accumulate(inputs, fold.weight_codes)
-            actual = relu(bn(layer(values)))
-            expected = torch.round(actual.double() / fold.output_scale).long()
-            if expected.numel() != audit["stages"][name]["elements"]:
-                raise ValueError(f"Unexpected activation count for {name}")
+                inputs = inputs.flatten(1)
+            else:
+                padded = torch.nn.functional.pad(inputs, (1, 1, 1, 1))
+            # One dot product per channel. Cycle through the audit images.
+            for ch, weights in enumerate(fold.weight_codes):
+                sample = ch % len(inputs)
+                if name == "fc1":
+                    operands = inputs[sample]
+                    target = stage.sums[sample, ch]
+                else:
+                    # Include padded corners and interior positions.
+                    row = ch % stage.sums.size(2)
+                    col = ch % stage.sums.size(3)
+                    operands = padded[sample, :, row : row + 3, col : col + 3]
+                    target = stage.sums[sample, ch, row, col]
+                pe_lines.append(f"{weights.numel()} {target.item()}")
+                pairs = zip(operands.flatten().tolist(), weights.flatten().tolist(), strict=True)
+                pe_lines.extend(f"{x} {w}" for x, w in pairs)
             # Preserve every spatial position, including repeated sums.
-            real_sums = accum.movedim(1, 0).reshape(len(bounds), -1)
-            real_codes = expected.movedim(1, 0).reshape(len(bounds), -1)
-            values = (
-                torch.nn.functional.max_pool2d(actual, 2) if name != "fc1" else actual
-            )
+            real_sums = stage.sums.movedim(1, 0).reshape(len(bounds), -1)
+            real_codes = stage.codes.movedim(1, 0).reshape(len(bounds), -1)
+            inputs = stage.outputs
         total = 0
         for ch, thresholds in enumerate(fold.thresholds.tolist()):
-            cases = sorted(
-                set(zip(sums[:, ch].tolist(), codes[:, ch].tolist(), strict=True))
-            )
-            if values is not None:
-                cases.extend(
-                    zip(real_sums[ch].tolist(), real_codes[ch].tolist(), strict=True)
-                )
+            cases = sorted(set(zip(sums[:, ch].tolist(), codes[:, ch].tolist(), strict=True)))
+            if trace is not None:
+                cases.extend(zip(real_sums[ch].tolist(), real_codes[ch].tolist(), strict=True))
             total += len(cases)
             lines.append(f"{int(fold.directions[ch] < 0)} {len(cases)}")
             lines.append(" ".join(map(str, thresholds)))
@@ -91,6 +84,8 @@ def main():
         print(name, len(bounds), "channels,", total, "cases")
     dest = Path("build/folded_activation.txt")
     dest.parent.mkdir(exist_ok=True)
+    if pe_lines:
+        dest.with_name("pe_vectors.txt").write_text("\n".join(pe_lines) + "\n")
     dest.write_text("\n".join(lines) + "\n")
 
 

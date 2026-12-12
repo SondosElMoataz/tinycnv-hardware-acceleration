@@ -58,7 +58,7 @@ from the fake-quantized training representation.
 
 External dependencies only (no implementation assigned here): workload analysis
 and CUDA benchmarking can consume P1-M08 now; Roofline/Amdahl need workload and
-GPU measurements; RTL needs H02/H03 plus the Timeloop recommendation (TL-05);
+GPU measurements; shared-vector RTL sign-off needs H02/H03 and TL-05;
 FINN compilation needs H04 plus consumer compatibility checks. Week 12 still
 requires the other teams' analysis, GPU results and all-layer RTL verification. Training logs
 and accuracy reports are not GPU latency, throughput or power benchmarks.
@@ -293,3 +293,21 @@ deferred and non-blocking.
   extension; Conv1 needs an 8b x 4b multiply; pooling/thresholding/flatten and
   the FC OS variant are unmodelled; GLB, AccBuf and RF sizes and MainMemory
   placement remain provisional.
+
+## Custom RTL
+
+| ID | Task | Dependencies | Acceptance criteria | Status |
+| --- | --- | --- | --- | --- |
+| RTL-01 | Output-stationary accelerator | H01, TL-05 | Run all five layers with banked memory and compare every sum, activation, pooled output and logit against checkpoint-derived fixtures | done |
+| RTL-02 | Zero gating | RTL-01 | Compare enabled MAC writes and exact outputs with gating off and on | done |
+| RTL-03 | Shared integer vectors | H02, H03 | Replay independently exported layer vectors with the agreed encoding | done |
+| RTL-04 | FPGA implementation | RTL-02, target device agreement | Post-route timing, resources and input-driven SAIF power for both variants | blocked |
+
+[Reproduction](../rtl/README.md#reproduce-verification) and
+[per-image counts](../results/rtl/simulation.csv). Verilator 5.020 matched
+28,746 raw sums and 7,232 feature writes per image on 16 validation images
+in each configuration. Both took 80,974 busy cycles per image. Gating reduced
+enabled accumulator writes by 45.8%. Icarus 12.0 passed the first baseline
+image and component checks. RTL-03: the exported H03 vectors (test images
+0–15) pass with gating off and on, 80,974 cycles per image. Vivado is
+unavailable. No post-route frequency or power is inferred.

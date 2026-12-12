@@ -1,0 +1,12 @@
+rtl/tinycnv_pkg.sv
+rtl/common/register_file.sv
+rtl/common/mac.sv
+rtl/common/dual_port_ram.sv
+rtl/common/maxpool.sv
+rtl/activation.sv
+rtl/pe.sv
+rtl/pe_array.sv
+rtl/global_buffer.sv
+rtl/address_generator.sv
+rtl/controller.sv
+rtl/tinycnv_top.sv

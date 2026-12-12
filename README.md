@@ -36,7 +36,7 @@ Model and quantization settings are defined in [configs/model.yaml](configs/mode
 | `configs/` | Experiment configurations |
 | `tests/` | Functional and numerical verification |
 | `timeloop/` | Architectural modeling and dataflow exploration |
-| `rtl/` | RTL implementation and testbenches |
+| [`rtl/`](rtl/README.md) | SystemVerilog accelerator, host interface and checkpoint-based simulation |
 | `finn/` | FINN compilation and folding configurations |
 | `results/` | Experimental results and figures |
 | `docs/` | Technical documentation |
