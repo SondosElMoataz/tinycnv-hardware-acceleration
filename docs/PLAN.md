@@ -68,6 +68,19 @@ consumer compatibility checks. Week 12 still requires the other teams' analysis,
 GPU results, Timeloop exploration and all-layer RTL verification. Training logs
 and accuracy reports are not GPU latency, throughput or power benchmarks.
 
+## Deferred engineering
+
+Scheduled after Milestone 1 (Week 12). This work is non-blocking: no
+milestone, handoff or other workstream depends on it. Completed tasks and
+historical artifacts under `seed42-v1` stay unchanged. When implemented, extend
+the existing checkpoint, `history.json` and evaluation-report metadata in
+`model/train.py` and `model/evaluate.py`. Do not add a tracking service or a
+separate metadata framework.
+
+| ID | Task | Dependencies | Acceptance criteria | Status |
+| --- | --- | --- | --- | --- |
+| ENG-01 | Experiment tracking, artifact provenance and reproducibility | Milestone 1 | Each training and evaluation run records: an automatic run ID; the SHA-256 of any `--fp32-checkpoint`/`--resume` parent, hashed from the bytes before loading; CLI arguments; hashes of the resolved configurations; the Git commit and dirty state; a dataset split identity (seed, sizes and a split-index hash); and environment metadata (Python, packages, device, CUDA). Training refuses to overwrite a non-empty output directory unless explicitly requested. Resume rejects a mismatched configuration, split or parent. Runs write a checksum manifest of their outputs, and evaluation verifies the checkpoint against the expected hash. Tests cover the metadata, overwrite refusal, resume mismatches and integrity failures without training on real data. | pending |
+
 ## Progress
 
 - SETUP-01: locked CPU setup, 18 imports, CPU tensor operation, Ruff, skills and
@@ -211,5 +224,6 @@ hardware encodings still require consumer agreement.
   pass; Ruff, format and lockfile checks pass.
 
 The model workstream (SETUP-01, P1-M01–P1-M08, H01) is complete. Next: none in
-this workstream; H02–H04 are pending with their owners. Do not produce hardware
-goldens or claim integer accuracy from H01's per-stage audit.
+this workstream before Milestone 1; ENG-01 is deferred and non-blocking. H02–H04
+are pending with their owners. Do not produce hardware goldens or claim integer
+accuracy from H01's per-stage audit.
