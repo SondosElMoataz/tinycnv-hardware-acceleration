@@ -77,6 +77,7 @@ dataflow and tiling. Implementation: [timeloop/](../timeloop/README.md); results
 | TL-03 | WS vs OS on Conv2/Conv3 | TL-02 | Identical bounded searches; cycles, utilization, energy breakdown, accesses and tiling reported; WS/OS ranking tested against coefficient scaling. | done |
 | TL-04 | Unconstrained reference and other layers | TL-03 | Free search on Conv2/Conv3; WS/OS utilization and cycles on Conv1/FC1/FC2. | done |
 | TL-05 | RTL dataflow recommendation | TL-04 | Selected dataflow and per-layer mappings retained in `timeloop/mappings/`, reproducible with `timeloop-model`; open hardware assumptions listed for RTL. | done |
+| TL-06 | OS architecture sweep | TL-05 | Baseline results untouched; array size, port width, GLB capacity and weight residency compared with the 8-bit Conv1 and two-axis FC forms; every run passes `check_workload.py`; findings in `timeloop/README.md`. | done |
 
 ## Deferred engineering
 
@@ -293,6 +294,18 @@ deferred and non-blocking.
   extension; Conv1 needs an 8b x 4b multiply; pooling/thresholding/flatten and
   the FC OS variant are unmodelled; GLB, AccBuf and RF sizes and MainMemory
   placement remain provisional.
+- TL-06 (2026-12-13): 48 searches with `mapper_explore.yaml` into
+  `results/timeloop/experiments/arch_sweep/`; `results/timeloop/search/` and its
+  summaries are unchanged, and `run.sh` now refuses to overwrite a finished run.
+  `make_arch.py` reproduces the baseline arch/ERT (identical `timeloop-model`
+  stats on Conv1, Conv3, FC1). All runs pass `check_workload.py`. The larger
+  search reproduces every baseline WS/OS cycle count, but WS has 7–9% less
+  on-chip energy on Conv2/Conv3 and OS keeps 2.4% network on-chip advantage.
+  8-bit Conv1 takes 13,824 cycles; two-axis FC1 4,352. 8x8 with 16 KiB GLB is
+  the balanced point; 16x16 needs 128-bit ports (hand mappings reach the
+  compute bound the mapper missed); BRAM weight residency cuts energy 66%. Row
+  stationary was run on Conv2 only (24,576 cycles, higher on-chip energy) and
+  not adopted; its other layers were stopped by request.
 
 ## Custom RTL
 

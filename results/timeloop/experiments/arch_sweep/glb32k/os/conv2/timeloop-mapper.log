@@ -1,0 +1,132 @@
+input file: ../../../../../../../timeloop/arch/variants/glb32k/tinycnv.yaml
+input file: ../../../../../../../timeloop/arch/variants/glb32k/ert.yaml
+input file: ../../../../../../../timeloop/prob/conv2.yaml
+input file: ../../../../../../../timeloop/constraints/hardware.yaml
+input file: ../../../../../../../timeloop/constraints/os.yaml
+input file: ../../../../../../../timeloop/mapper/mapper_explore.yaml
+  _______                __                
+ /_  __(_)___ ___  ___  / /___  ____  ____ 
+  / / / / __ `__ \/ _ \/ / __ \/ __ \/ __ \
+ / / / / / / / / /  __/ / /_/ / /_/ / /_/ /
+/_/ /_/_/ /_/ /_/\___/_/\____/\____/ .___/ 
+                                  /_/      
+
+Problem configuration complete.
+Found Accelergy ERT (energy reference table), replacing internal energy model.
+Architecture configuration complete.
+Sparse optimization configuration complete.
+Using threads = 8
+Mapper configuration complete.
+Initializing Index Factorization subspace.
+  Factorization options along problem dimension C = 15
+  Factorization options along problem dimension M = 462
+  Factorization options along problem dimension R = 3
+  Factorization options along problem dimension S = 3
+  Factorization options along problem dimension N = 1
+  Factorization options along problem dimension P = 210
+  Factorization options along problem dimension Q = 210
+Mapspace Dimension [IndexFactorization] Size: 2750517000
+Mapspace Dimension [LoopPermutation] Size: 3252016064102400000
+Mapspace Dimension [Spatial] Size: 1
+Mapspace Dimension [DatatypeBypass] Size: 4
+Mapspace split! Per-split Mapping Dimension [IndexFactorization] Size: 343814625 Residue: 0
+Mapspace construction complete.
+Search configuration complete.
+[  0] Utilization = 0.12 | pJ/Compute =    2.460 | L5[WIO] P2 M2 - L4[WIO] M2 P4 - L3[O] Q2 P2 M4Y Q2X - L2[O] C16 M2 - L1[] Q2 - L0[] Q2 S3 R3 
+[  0] Utilization = 0.12 | pJ/Compute =    2.193 | L5[WIO] P2 M2 - L4[WIO] M2 P4 - L3[O] Q2 P2 M4Y Q2X - L2[O] C16 M2 - L1[W] Q2 - L0[] Q2 S3 R3 
+[  0] Utilization = 0.12 | pJ/Compute =    2.137 | L5[WIO] P2 M2 - L4[WIO] M2 P4 - L3[O] Q2 P2 M4Y Q2X - L2[O] C16 M2 - L1[W] Q2 - L0[I] Q2 S3 R3 
+[  1] Utilization = 0.12 | pJ/Compute =    2.460 | L5[WIO] P2 M2 - L4[WIO] M2 P4 - L3[O] Q2 P2 M4Y Q2X - L2[O] C2 M2 - L1[] Q2 - L0[] Q2 S3 R3 C8 
+[  6] Utilization = 0.12 | pJ/Compute =    2.522 | L5[WIO] P2 M2 - L4[WIO] P4 M2 - L3[O] P2 Q2 M4Y Q2X - L2[O] M2 C8 - L1[] C2 Q2 - L0[] Q2 S3 R3 
+[  6] Utilization = 0.12 | pJ/Compute =    2.467 | L5[WIO] P2 M2 - L4[WIO] P4 M2 - L3[O] P2 Q2 M4Y Q2X - L2[O] M2 C8 - L1[] C2 Q2 - L0[I] Q2 S3 R3 
+[  7] Utilization = 0.12 | pJ/Compute =    2.460 | L5[WIO] P2 M2 - L4[WIO] M2 P4 - L3[O] Q2 P2 M4Y Q2X - L2[O] C4 M2 - L1[] Q2 - L0[] Q2 S3 R3 C4 
+[  5] Utilization = 0.12 | pJ/Compute =    2.460 | L5[WIO] P2 M2 - L4[WIO] M2 P4 - L3[O] Q2 P2 M4Y Q2X - L2[O] C8 M2 - L1[] Q2 - L0[] Q2 S3 R3 C2 
+[  3] Utilization = 0.12 | pJ/Compute =    2.522 | L5[WIO] P2 M2 - L4[WIO] P4 M2 - L3[O] P2 Q2 M4Y Q2X - L2[O] M2 C2 - L1[] C8 Q2 - L0[] Q2 S3 R3 
+[  3] Utilization = 0.12 | pJ/Compute =    2.467 | L5[WIO] P2 M2 - L4[WIO] P4 M2 - L3[O] P2 Q2 M4Y Q2X - L2[O] M2 C2 - L1[] C8 Q2 - L0[I] Q2 S3 R3 
+[  2] Utilization = 0.12 | pJ/Compute =    2.522 | L5[WIO] P2 M2 - L4[WIO] P4 M2 - L3[O] P2 Q2 M4Y Q2X - L2[O] M2 C2 - L1[] C2 Q2 - L0[] Q2 S3 R3 C4 
+[  4] Utilization = 0.12 | pJ/Compute =    2.522 | L5[WIO] P2 M2 - L4[WIO] P4 M2 - L3[O] P2 Q2 M4Y Q2X - L2[O] M2 C2 - L1[] C4 Q2 - L0[] Q2 S3 R3 C2 
+[  6] Utilization = 0.12 | pJ/Compute =    2.460 | L5[WIO] M2 P2 - L4[WIO] M2 P4 - L3[O] Q2 P2 M4Y Q2X - L2[O] M2 C8 - L1[] C2 Q2 - L0[] Q2 S3 R3 
+[  6] Utilization = 0.12 | pJ/Compute =    2.405 | L5[WIO] M2 P2 - L4[WIO] M2 P4 - L3[O] Q2 P2 M4Y Q2X - L2[O] M2 C8 - L1[] C2 Q2 - L0[I] Q2 S3 R3 
+[  3] Utilization = 0.12 | pJ/Compute =    2.460 | L5[WIO] M2 P2 - L4[WIO] M2 P4 - L3[O] Q2 P2 M4Y Q2X - L2[O] M2 C2 - L1[] C8 Q2 - L0[] Q2 S3 R3 
+[  3] Utilization = 0.12 | pJ/Compute =    2.405 | L5[WIO] M2 P2 - L4[WIO] M2 P4 - L3[O] Q2 P2 M4Y Q2X - L2[O] M2 C2 - L1[] C8 Q2 - L0[I] Q2 S3 R3 
+[  4] Utilization = 0.12 | pJ/Compute =    2.460 | L5[WIO] M2 P2 - L4[WIO] M2 P4 - L3[O] Q2 P2 M4Y Q2X - L2[O] M2 C2 - L1[] C4 Q2 - L0[] Q2 S3 R3 C2 
+[  2] Utilization = 0.12 | pJ/Compute =    2.460 | L5[WIO] M2 P2 - L4[WIO] M2 P4 - L3[O] Q2 P2 M4Y Q2X - L2[O] M2 C2 - L1[] C2 Q2 - L0[] Q2 S3 R3 C4 
+[  7] Utilization = 0.25 | pJ/Compute =    2.056 | L5[WIO] P2 Q4 - L4[WIO] Q1 - L3[O] M2 P4 M4Y P2X Q2X - L2[O] M2 Q2 R3 C8 - L1[] C2 - L0[] S3 M2 
+[  7] Utilization = 0.25 | pJ/Compute =    2.000 | L5[WIO] P2 Q4 - L4[WIO] Q1 - L3[O] M2 P4 M4Y P2X Q2X - L2[O] M2 Q2 R3 C8 - L1[] C2 - L0[I] S3 M2 
+[  7] Utilization = 0.25 | pJ/Compute =    1.994 | L5[WIO] Q4 P2 - L4[WIO] Q1 - L3[O] M2 P4 M4Y P2X Q2X - L2[O] R3 C8 M2 Q2 - L1[W] C2 - L0[I] S3 M2 
+[  6] Utilization = 0.25 | pJ/Compute =    2.056 | L5[WIO] P2 Q4 - L4[WIO] Q1 - L3[O] M2 P4 M4Y P2X Q2X - L2[O] M2 Q2 R3 C8 - L1[] Q1 - L0[] S3 M2 C2 
+[  6] Utilization = 0.25 | pJ/Compute =    2.000 | L5[WIO] P2 Q4 - L4[WIO] Q1 - L3[O] M2 P4 M4Y P2X Q2X - L2[O] M2 Q2 R3 C8 - L1[] Q1 - L0[I] S3 M2 C2 
+[  6] Utilization = 0.25 | pJ/Compute =    1.955 | L5[WIO] Q4 P2 - L4[WIO] Q1 - L3[O] M2 P4 M4Y P2X Q2X - L2[O] R3 C8 M2 Q2 - L1[W] Q1 - L0[I] S3 M2 C2 
+[  3] Utilization = 0.25 | pJ/Compute =    2.056 | L5[WIO] P2 Q4 - L4[WIO] Q1 - L3[O] M2 P4 M4Y P2X Q2X - L2[O] M2 R3 C2 Q2 - L1[] C2 - L0[] S3 M2 C4 
+[  3] Utilization = 0.25 | pJ/Compute =    2.000 | L5[WIO] P2 Q4 - L4[WIO] Q1 - L3[O] M2 P4 M4Y P2X Q2X - L2[O] M2 R3 C2 Q2 - L1[] C2 - L0[I] S3 M2 C4 
+[  6] Utilization = 0.25 | pJ/Compute =    1.941 | L5[WIO] P2 Q4 - L4[WIO] Q1 - L3[O] M2 P4 M4Y P2X Q2X - L2[O] Q2 C8 R3 M2 - L1[] Q1 - L0[I] S3 M2 C2 
+[  0] Utilization = 0.25 | pJ/Compute =    2.105 | L5[WIO] Q4 P2 - L4[WIO] Q1 - L3[O] M2 P4 M4Y P2X Q2X - L2[O] R3 Q2 M2 - L1[] C4 - L0[] S3 M2 C4 
+[  0] Utilization = 0.25 | pJ/Compute =    2.050 | L5[WIO] Q4 P2 - L4[WIO] Q1 - L3[O] M2 P4 M4Y P2X Q2X - L2[O] R3 Q2 M2 - L1[] C4 - L0[I] S3 M2 C4 
+[  0] Utilization = 0.25 | pJ/Compute =    2.000 | L5[WIO] P2 Q4 - L4[WIO] Q1 - L3[O] M2 P4 M4Y P2X Q2X - L2[O] R3 M2 Q2 - L1[] C4 - L0[I] S3 M2 C4 
+[  4] Utilization = 0.25 | pJ/Compute =    2.056 | L5[WIO] P2 Q4 - L4[WIO] Q1 - L3[O] M2 P4 M4Y P2X Q2X - L2[O] M2 R3 C2 Q2 - L1[] C8 - L0[] S3 M2 
+[  4] Utilization = 0.25 | pJ/Compute =    2.000 | L5[WIO] P2 Q4 - L4[WIO] Q1 - L3[O] M2 P4 M4Y P2X Q2X - L2[O] M2 R3 C2 Q2 - L1[] C8 - L0[I] S3 M2 
+[  2] Utilization = 0.25 | pJ/Compute =    2.056 | L5[WIO] P2 Q4 - L4[WIO] Q1 - L3[O] M2 P4 M4Y P2X Q2X - L2[O] R3 Q2 M2 C2 - L1[] Q1 - L0[] S3 M2 C8 
+[  1] Utilization = 0.25 | pJ/Compute =    2.056 | L5[WIO] P2 Q4 - L4[WIO] Q1 - L3[O] M2 P4 M4Y P2X Q2X - L2[O] R3 Q2 M2 C16 - L1[] Q1 - L0[] S3 M2 
+[  1] Utilization = 0.25 | pJ/Compute =    2.000 | L5[WIO] P2 Q4 - L4[WIO] Q1 - L3[O] M2 P4 M4Y P2X Q2X - L2[O] R3 Q2 M2 C16 - L1[] Q1 - L0[I] S3 M2 
+[  7] Utilization = 0.25 | pJ/Compute =    1.893 | L5[WIO] Q2 - L4[WIO] M2 P2 - L3[O] M2 P4 Q2 M8Y P2X - L2[O] S3 R3 Q2 - L1[W] C2 - L0[] Q2 C8 
+[  1] Utilization = 0.25 | pJ/Compute =    1.955 | L5[WIO] Q4 P2 - L4[WIO] Q1 - L3[O] M2 P4 M4Y P2X Q2X - L2[O] R3 C16 M2 Q2 - L1[W] Q1 - L0[I] S3 M2 
+[  5] Utilization = 0.25 | pJ/Compute =    2.105 | L5[WIO] Q4 P2 - L4[WIO] Q1 - L3[O] M2 P4 M4Y P2X Q2X - L2[O] R3 C2 M2 Q2 - L1[] C4 - L0[] S3 M2 C2 
+[  5] Utilization = 0.25 | pJ/Compute =    2.050 | L5[WIO] Q4 P2 - L4[WIO] Q1 - L3[O] M2 P4 M4Y P2X Q2X - L2[O] R3 C2 M2 Q2 - L1[] C4 - L0[I] S3 M2 C2 
+[  5] Utilization = 0.25 | pJ/Compute =    2.000 | L5[WIO] P2 Q4 - L4[WIO] Q1 - L3[O] M2 P4 M4Y P2X Q2X - L2[O] Q2 M2 R3 C2 - L1[] C4 - L0[I] S3 M2 C2 
+[  6] Utilization = 0.25 | pJ/Compute =    1.893 | L5[WIO] Q2 - L4[WIO] M2 P2 - L3[O] M2 P4 Q2 M8Y P2X - L2[O] S3 R3 Q2 - L1[W] C16 - L0[] Q2 
+[  5] Utilization = 0.25 | pJ/Compute =    1.993 | L5[WIO] Q2 - L4[WIO] M2 P2 - L3[O] M2 Q2 P4 M8Y P2X - L2[O] Q2 R3 S3 - L1[W] Q1 - L0[] Q2 C16 
+[  5] Utilization = 0.25 | pJ/Compute =    1.893 | L5[WIO] Q2 - L4[WIO] M2 P2 - L3[O] M2 P4 Q2 M8Y P2X - L2[O] S3 R3 Q2 - L1[W] Q1 - L0[] Q2 C16 
+[  7] Utilization = 1.00 | pJ/Compute =    1.821 | L5[WIO] P2 - L4[WIO] Q2 P2 - L3[O] M2 M8Y P2X Q4X - L2[O] P2 Q2 C8 - L1[] R3 C2 M2 - L0[] S3 
+[  7] Utilization = 1.00 | pJ/Compute =    1.816 | L5[WIO] P2 - L4[WIO] Q2 P2 - L3[O] M2 M8Y P2X Q4X - L2[O] P2 Q2 C8 - L1[] R3 C2 M2 - L0[I] S3 
+[  6] Utilization = 1.00 | pJ/Compute =    1.821 | L5[WIO] P2 - L4[WIO] Q2 P2 - L3[O] M2 M8Y P2X Q4X - L2[O] P2 C8 Q2 - L1[] R3 M2 - L0[] S3 C2 
+[  6] Utilization = 1.00 | pJ/Compute =    1.816 | L5[WIO] P2 - L4[WIO] Q2 P2 - L3[O] M2 M8Y P2X Q4X - L2[O] P2 C8 Q2 - L1[] R3 M2 - L0[I] S3 C2 
+[  6] Utilization = 1.00 | pJ/Compute =    1.805 | L5[WIO] P2 - L4[WIO] Q2 P2 - L3[O] M2 M8Y P2X Q4X - L2[O] C8 Q2 P2 - L1[] R3 M2 - L0[I] S3 C2 
+[  0] Utilization = 1.00 | pJ/Compute =    1.821 | L5[WIO] P2 - L4[WIO] Q2 P2 - L3[O] M2 M8Y P2X Q4X - L2[O] Q2 P2 - L1[] C4 M2 R3 - L0[] S3 C4 
+[  0] Utilization = 1.00 | pJ/Compute =    1.816 | L5[WIO] P2 - L4[WIO] P2 Q2 - L3[O] M2 M8Y P2X Q4X - L2[O] Q2 P2 - L1[] R3 C4 M2 - L0[I] S3 C4 
+[  4] Utilization = 1.00 | pJ/Compute =    1.821 | L5[WIO] P2 - L4[WIO] P2 Q2 - L3[O] M2 M8Y P2X Q4X - L2[O] Q2 P2 C2 - L1[] C8 M2 R3 - L0[] S3 
+[  4] Utilization = 1.00 | pJ/Compute =    1.816 | L5[WIO] P2 - L4[WIO] P2 Q2 - L3[O] M2 M8Y P2X Q4X - L2[O] P2 C2 Q2 - L1[] C8 R3 M2 - L0[I] S3 
+[  1] Utilization = 1.00 | pJ/Compute =    1.821 | L5[WIO] P2 - L4[WIO] P2 Q2 - L3[O] M2 M8Y P2X Q4X - L2[O] Q2 C16 P2 - L1[] M2 R3 - L0[] S3 
+[  1] Utilization = 1.00 | pJ/Compute =    1.816 | L5[WIO] P2 - L4[WIO] Q2 P2 - L3[O] M2 M8Y P2X Q4X - L2[O] C16 P2 Q2 - L1[] R3 M2 - L0[I] S3 
+[  1] Utilization = 1.00 | pJ/Compute =    1.805 | L5[WIO] P2 - L4[WIO] Q2 P2 - L3[O] M2 M8Y P2X Q4X - L2[O] Q2 C16 P2 - L1[] R3 M2 - L0[I] S3 
+[  5] Utilization = 1.00 | pJ/Compute =    1.821 | L5[WIO] P2 - L4[WIO] Q2 P2 - L3[O] M2 M8Y P2X Q4X - L2[O] Q2 P2 C2 - L1[] R3 C4 M2 - L0[] S3 C2 
+[  5] Utilization = 1.00 | pJ/Compute =    1.816 | L5[WIO] P2 - L4[WIO] Q2 P2 - L3[O] M2 M8Y P2X Q4X - L2[O] Q2 P2 C2 - L1[] R3 C4 M2 - L0[I] S3 C2 
+[  3] Utilization = 1.00 | pJ/Compute =    1.821 | L5[WIO] P2 - L4[WIO] Q2 P2 - L3[O] M2 M8Y P2X Q4X - L2[O] P2 Q2 C2 - L1[] R3 C2 M2 - L0[] S3 C4 
+[  3] Utilization = 1.00 | pJ/Compute =    1.816 | L5[WIO] P2 - L4[WIO] Q2 P2 - L3[O] M2 M8Y P2X Q4X - L2[O] P2 Q2 C2 - L1[] R3 C2 M2 - L0[I] S3 C4 
+[  2] Utilization = 1.00 | pJ/Compute =    1.821 | L5[WIO] P2 - L4[WIO] Q2 P2 - L3[O] M2 M8Y P2X Q4X - L2[O] P2 C2 Q2 - L1[] R3 M2 - L0[] S3 C8 
+[  6] Utilization = 1.00 | pJ/Compute =    1.805 | L5[WIO] Q2 - L4[WIO] P2 - L3[O] M2 Q2 M8Y P2X Q4X - L2[O] S3 C8 P2 - L1[] M2 P2 - L0[] R3 C2 
+[  6] Utilization = 1.00 | pJ/Compute =    1.767 | L5[WIO] Q2 - L4[WIO] P2 - L3[O] M2 Q2 M8Y P2X Q4X - L2[O] S3 C8 P2 - L1[W] M2 P2 - L0[] R3 C2 
+[  7] Utilization = 1.00 | pJ/Compute =    1.814 | L5[WIO] Q2 - L4[WIO] P2 - L3[O] Q2 M2 M8Y P2X Q4X - L2[O] S3 P2 C8 - L1[W] C2 P2 M2 - L0[I] R3 
+[  7] Utilization = 1.00 | pJ/Compute =    1.785 | L5[WIO] Q2 - L4[WIO] P2 - L3[O] Q2 M2 M8Y P2X Q4X - L2[O] S3 C8 P2 - L1[W] C2 P2 M2 - L0[] R3 
+[  7] Utilization = 1.00 | pJ/Compute =    1.780 | L5[WIO] Q2 - L4[WIO] P2 - L3[O] Q2 M2 M8Y P2X Q4X - L2[O] S3 C8 P2 - L1[W] C2 P2 M2 - L0[I] R3 
+[  7] Utilization = 1.00 | pJ/Compute =    1.767 | L5[WIO] Q2 - L4[WIO] P2 - L3[O] M2 Q2 M8Y P2X Q4X - L2[O] S3 C8 P2 - L1[W] M2 P2 C2 - L0[] R3 
+[  1] Utilization = 1.00 | pJ/Compute =    1.805 | L5[WIO] Q2 - L4[WIO] P2 - L3[O] M2 Q2 M8Y P2X Q4X - L2[O] P2 S3 C16 - L1[] P2 M2 - L0[] R3 
+[  1] Utilization = 1.00 | pJ/Compute =    1.800 | L5[WIO] Q2 - L4[WIO] P2 - L3[O] M2 Q2 M8Y P2X Q4X - L2[O] P2 S3 C16 - L1[W] P2 M2 - L0[] R3 
+[  1] Utilization = 1.00 | pJ/Compute =    1.796 | L5[WIO] Q2 - L4[WIO] P2 - L3[O] M2 Q2 M8Y P2X Q4X - L2[O] P2 S3 C16 - L1[W] P2 M2 - L0[I] R3 
+[  1] Utilization = 1.00 | pJ/Compute =    1.785 | L5[WIO] Q2 - L4[WIO] P2 - L3[O] Q2 M2 M8Y P2X Q4X - L2[O] C16 S3 P2 - L1[W] P2 M2 - L0[] R3 
+[  1] Utilization = 1.00 | pJ/Compute =    1.780 | L5[WIO] Q2 - L4[WIO] P2 - L3[O] Q2 M2 M8Y P2X Q4X - L2[O] C16 S3 P2 - L1[W] P2 M2 - L0[I] R3 
+[  0] Utilization = 1.00 | pJ/Compute =    1.805 | L5[WIO] Q2 - L4[WIO] P2 - L3[O] M2 Q2 M8Y P2X Q4X - L2[O] P2 S3 - L1[] P2 M2 C4 - L0[] R3 C4 
+[  0] Utilization = 1.00 | pJ/Compute =    1.800 | L5[WIO] Q2 - L4[WIO] P2 - L3[O] M2 Q2 M8Y P2X Q4X - L2[O] S3 P2 - L1[] P2 C4 M2 - L0[I] R3 C4 
+[  6] STATEMENT: 10000 valid mappings found, terminating search.
+[  7] STATEMENT: 10000 valid mappings found, terminating search.
+[  4] Utilization = 1.00 | pJ/Compute =    1.805 | L5[WIO] Q2 - L4[WIO] P2 - L3[O] M2 Q2 M8Y P2X Q4X - L2[O] S3 P2 C2 - L1[] C8 M2 P2 - L0[] R3 
+[  4] Utilization = 1.00 | pJ/Compute =    1.800 | L5[WIO] Q2 - L4[WIO] P2 - L3[O] M2 Q2 M8Y P2X Q4X - L2[O] C2 P2 S3 - L1[] P2 C8 M2 - L0[I] R3 
+[  0] Utilization = 1.00 | pJ/Compute =    1.790 | L5[WIO] M4 - L4[WIO] P2 - L3[O] P2 M8Y P2X Q4X - L2[O] Q2 C8 - L1[] Q1 - L0[] Q2 P2 S3 R3 C2 
+[  0] STATEMENT: 10000 valid mappings found, terminating search.
+[  5] Utilization = 1.00 | pJ/Compute =    1.805 | L5[WIO] Q2 - L4[WIO] P2 - L3[O] M2 Q2 M8Y P2X Q4X - L2[O] C2 P2 S3 - L1[] P2 C4 M2 - L0[] R3 C2 
+[  5] Utilization = 1.00 | pJ/Compute =    1.800 | L5[WIO] Q2 - L4[WIO] P2 - L3[O] M2 Q2 M8Y P2X Q4X - L2[O] C2 P2 S3 - L1[] P2 C4 M2 - L0[I] R3 C2 
+[  1] Utilization = 1.00 | pJ/Compute =    1.778 | L5[WIO] M4 - L4[WIO] P2 - L3[O] P2 M8Y P2X Q4X - L2[O] Q2 C8 - L1[] C2 - L0[I] Q2 P2 S3 R3 
+[  2] Utilization = 1.00 | pJ/Compute =    1.805 | L5[WIO] Q2 - L4[WIO] P2 - L3[O] M2 Q2 M8Y P2X Q4X - L2[O] S3 P2 C2 - L1[] P2 M2 - L0[] R3 C8 
+[  3] Utilization = 1.00 | pJ/Compute =    1.805 | L5[WIO] Q2 - L4[WIO] P2 - L3[O] M2 Q2 M8Y P2X Q4X - L2[O] S3 P2 C2 - L1[] C2 P2 M2 - L0[] R3 C4 
+[  3] Utilization = 1.00 | pJ/Compute =    1.800 | L5[WIO] Q2 - L4[WIO] P2 - L3[O] M2 Q2 M8Y P2X Q4X - L2[O] S3 P2 C2 - L1[] C2 P2 M2 - L0[I] R3 C4 
+[  1] STATEMENT: 10000 valid mappings found, terminating search.
+[  4] Utilization = 1.00 | pJ/Compute =    1.790 | L5[WIO] M4 - L4[WIO] P2 - L3[O] P2 M8Y P2X Q4X - L2[O] Q2 C4 - L1[] C4 - L0[] Q2 P2 S3 R3 
+[  4] Utilization = 1.00 | pJ/Compute =    1.778 | L5[WIO] M4 - L4[WIO] P2 - L3[O] P2 M8Y P2X Q4X - L2[O] Q2 C4 - L1[] C4 - L0[I] Q2 P2 S3 R3 
+[  4] STATEMENT: 10000 valid mappings found, terminating search.
+[  2] Utilization = 1.00 | pJ/Compute =    1.790 | L5[WIO] M4 - L4[WIO] P2 - L3[O] P2 M8Y P2X Q4X - L2[O] Q2 C4 - L1[] Q1 - L0[] Q2 P2 S3 R3 C4 
+[  5] STATEMENT: 10000 valid mappings found, terminating search.
+[  3] Utilization = 1.00 | pJ/Compute =    1.790 | L5[WIO] M4 - L4[WIO] P2 - L3[O] P2 M8Y P2X Q4X - L2[O] Q2 C4 - L1[] C2 - L0[] Q2 P2 S3 R3 C2 
+[  3] STATEMENT: 10000 valid mappings found, terminating search.
+[  2] STATEMENT: 10000 valid mappings found, terminating search.
+
+
+Summary stats for best mapping found by mapper:
+  Utilization = 1.00 | pJ/Compute =    1.767
