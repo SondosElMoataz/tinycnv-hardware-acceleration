@@ -1,4 +1,9 @@
+# sha256sum -c rejects CRLF entries, so checksum manifests always check out as LF.
+*.sha256 text eol=lf
+SHA256SUMS text eol=lf
+
 # Preserve imported experimental evidence byte-for-byte across platforms.
+# These later rules override the manifest rules above inside evidence folders.
 # GPU console tables contain intentional trailing spaces.
 results/seed42-v1/originals/** -text whitespace=-blank-at-eol
 artifacts/seed42-v1/** -text

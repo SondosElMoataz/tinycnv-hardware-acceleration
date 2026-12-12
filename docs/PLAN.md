@@ -141,9 +141,12 @@ and accuracy reports are not GPU latency, throughput or power benchmarks.
   exact reload. [Learning curves](../results/seed42-v1/w4a4-learning-curves.png)
   retain all epoch measurements. CUDA smoke verifies FP32 transfer.
   Initialization provenance: the QAT checkpoint stores no source path or hash
-  (`model/train.py` saves none). Entry 28 of the Lightning Studio shell history,
-  recovered on 2026-12-12 and not retained in this repository, shows that QAT
-  was started with `--fp32-checkpoint "$RUN/fp32/best.pt"`. The original
+  (`model/train.py` saves none). The recovered Studio shell-history excerpt
+  [training-commands.txt](../results/seed42-v1/originals/training-commands.txt)
+  (five entries from 24–36, recovered 2026-12-12, listed in `originals.sha256`) shows QAT
+  was started in entry 28 with `--fp32-checkpoint "$RUN/fp32/best.pt"`. Entry 36
+  generated the checksum manifest after evaluation. The excerpt omits the other
+  history entries, so it cannot rule out commands between them. The original
   checksum manifest, [checkpoints.sha256](../results/seed42-v1/originals/checkpoints.sha256),
   lists `fp32/best.pt` as `1af3f822…5903`. The recovered copy of that manifest
   is identical to the archived one, and all four listed best/last checkpoints

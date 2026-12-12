@@ -185,7 +185,8 @@ PyTorch wheel uses CUDA 12.6. Recorded source revision:
 the checkpoint configurations. The archive lacks a source snapshot, dirty-tree
 patch and exact command log; the following training commands are reproduction
 instructions, not a recovered invocation log. QAT's initialization checkpoint
-hash is not embedded in its checkpoint. A recovered Studio shell-history entry
+hash is not embedded in its checkpoint. A recovered Studio shell-history excerpt,
+[training-commands.txt](results/seed42-v1/originals/training-commands.txt),
 shows QAT used `--fp32-checkpoint "$RUN/fp32/best.pt"`, and the post-training
 [checksum manifest](results/seed42-v1/originals/checkpoints.sha256) records that
 file as the retained FP32 `best.pt` (`1af3f822…5903`). The manifest was written
