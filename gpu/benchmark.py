@@ -31,13 +31,13 @@ from torch import nn
 from torch.profiler import ProfilerActivity, profile
 from tqdm import tqdm
 
-from gpu import nvidia_smi, nvidia_tools, zeus
+from gpu import nvidia_smi, nvidia_tools
 from gpu.plot import CONV_LAYERS, FC_LAYERS, plot_results
 from model.data import build_cifar10_datasets
 from model.evaluate import load_model
 
 ROOT = Path(__file__).resolve().parents[1]
-POWER_METHODS = {"nvml": nvidia_tools.measure, "smi": nvidia_smi.measure, "zeus": zeus.measure}
+POWER_METHODS = {"nvml": nvidia_tools.measure, "smi": nvidia_smi.measure}
 PACKAGES = ("torch", "torchvision", "brevitas", "numpy", "nvidia-ml-py")
 # Ops count only conv/FC MACs: BN folds into weights or thresholds at inference,
 # ReLU/pooling/quantizers are cheap elementwise steps (~2% of TinyCNV's work).

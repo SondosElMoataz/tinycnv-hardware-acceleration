@@ -189,7 +189,7 @@ def plot_results(results, output_dir):
 
     with plt.rc_context(STYLE):
         save(plot_latency_throughput(results, runs, gpu), "latency_throughput.png")
-        # Zeus records no power trace, only window energy.
+        # A method without a power trace is shown as mean power per batch size.
         if all(run["power"].get("trace") for run in runs):
             save(plot_power_traces(results, runs, gpu, idle_w), "power_trace.png")
         else:

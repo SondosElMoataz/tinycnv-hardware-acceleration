@@ -1,11 +1,7 @@
-import sys
-from types import SimpleNamespace
-from unittest.mock import Mock
 
 import pytest
 import torch
 
-from gpu import zeus
 from gpu.benchmark import count_macs, summarize
 from gpu.plot import plot_results
 from gpu.power import summarize_samples
@@ -85,18 +81,3 @@ def test_smi_summary_uses_elapsed_time():
     result = summarize_samples(rows, 1, "nvidia_smi_trapezoid")
     assert result["energy_j"] == pytest.approx(23.75)
     assert result["mean_w"] == pytest.approx(23.75)
-
-
-def test_zeus_uses_selected_device_energy(monkeypatch):
-    monitor = Mock()
-    monitor.end_window.return_value = SimpleNamespace(gpu_energy={1: 35}, time=2)
-    factory = Mock(return_value=monitor)
-    monkeypatch.setitem(
-        sys.modules, "zeus.monitor", SimpleNamespace(ZeusMonitor=factory)
-    )
-    monkeypatch.setattr(zeus, "version", lambda name: "test")
-    with zeus.measure(None, None, SimpleNamespace(index=1), 50) as power:
-        monitor.begin_window.assert_called_once_with("benchmark")
-    factory.assert_called_once_with(gpu_indices=[1], cpu_indices=[])
-    assert power["energy_j"] == 35
-    assert power["mean_w"] == 17.5
