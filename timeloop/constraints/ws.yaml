@@ -1,0 +1,12 @@
+# Weight-stationary dataflow (WS).
+# The array is C (Y, reduced down each column) x M (X, one input broadcast across a row).
+# Each PE holds one weight while the output positions P, Q stream past it. Partial sums leave
+# the PE every cycle and accumulate in AccBuf; PsumRF is unused.
+mapspace_constraints:
+  targets:
+  - {target: AccBuf, type: spatial, factors: R=1 S=1 N=1 P=1 Q=1, permutation: M C R S N P Q, split: 1}
+  - {target: PsumRF, type: bypass, bypass: [Outputs]}
+  - {target: PsumRF, type: temporal, factors: C=1 M=1 R=1 S=1 N=1 P=1 Q=1}
+  - {target: WeightRF, type: bypass, keep: [Weights]}
+  - {target: WeightRF, type: temporal, factors: C=1 M=1 R=1 S=1}
+  - {target: InputRF, type: temporal, factors: C=1 M=1 R=1 S=1 N=1 P=1 Q=1}

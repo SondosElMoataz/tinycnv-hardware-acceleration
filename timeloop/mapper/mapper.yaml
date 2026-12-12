@@ -1,0 +1,13 @@
+# The same bounded search is used for every dataflow: 4 threads (one per core). Timeloop v3 divides
+# search-size among threads, so each stops at 2500 valid mappings (10000 in total) or after 1000
+# consecutive non-improving ones.
+mapper:
+  algorithm: random-pruned
+  optimization-metrics: [edp]
+  num-threads: 4
+  timeout: 20000            # consecutive invalid mappings before a thread stops
+  search-size: 10000
+  victory-condition: 1000
+  max-permutations-per-if-visit: 16
+  live-status: false
+  diagnostics: false

@@ -1,0 +1,55 @@
+# Relative energy reference table (ERT). Passing it to Timeloop disables the Accelergy call.
+#
+# Unit: 1 = one 16-bit read from a ~0.5 KB register file. Values are normalised, not pJ:
+# use them only to rank dataflows on the same hardware. Absolute FPGA power comes from Vivado (.saif).
+# Basis: Eyeriss normalised costs at 16 bit (Chen et al., ISCA 2016): RF 1, array network 2,
+# global buffer 6, DRAM 200, MAC 1.
+# On-chip storage: E = (bits per access / 16) x base x sqrt(capacity / reference capacity), with
+#   RF base 1 at 0.5 KB and SRAM base 6 at 108 KB (the Eyeriss GLB). A flat RF cost overcharged the
+#   18-byte PsumRF by 5x and biased results against output-stationary mappings (superseded runs not retained).
+# Assumptions to verify:
+#   - Linear bit scaling and sqrt capacity scaling are ASIC SRAM trends. FPGA BRAM has a fixed
+#     per-primitive access cost; small RFs map to LUTRAM or flip-flops.
+#   - MAC (16 bit = 1): multiplier 0.75 scaled by (4x4)/(16x16), adder 0.25 scaled by 18/16
+#     -> 0.047 + 0.281 = 0.33.
+#   - Read, write and update cost the same.
+#   - Network energy is not in this table; scripts/summarize.py computes it per data space.
+ERT:
+  version: 0.3
+  tables:
+  - name: system.MainMemory            # 64-bit access: 200/16 per bit
+    actions:
+    - {name: read, energy: 800}
+    - {name: write, energy: 800}
+    - {name: idle, energy: 0}
+  - name: system.accelerator.GLB       # 64-bit access, 16 KiB
+    actions:
+    - {name: read, energy: 9.24}
+    - {name: write, energy: 9.24}
+    - {name: idle, energy: 0}
+  - name: system.accelerator.AccBuf    # 144-bit access, 4.5 KiB
+    actions:
+    - {name: read, energy: 11.02}
+    - {name: write, energy: 11.02}
+    - {name: idle, energy: 0}
+  - name: system.accelerator.PE[0..63].PsumRF    # 18-bit access, 18 B
+    actions:
+    - {name: read, energy: 0.211}
+    - {name: write, energy: 0.211}
+    - {name: idle, energy: 0}
+  - name: system.accelerator.PE[0..63].WeightRF  # 4-bit access, 8 B
+    actions:
+    - {name: read, energy: 0.031}
+    - {name: write, energy: 0.031}
+    - {name: idle, energy: 0}
+  - name: system.accelerator.PE[0..63].InputRF   # 4-bit access, 8 B
+    actions:
+    - {name: read, energy: 0.031}
+    - {name: write, energy: 0.031}
+    - {name: idle, energy: 0}
+  - name: system.accelerator.PE[0..63].MAC
+    actions:
+    - {name: mac_random, energy: 0.33}
+    - {name: mac_reused, energy: 0.33}
+    - {name: mac_gated, energy: 0}
+    - {name: idle, energy: 0}

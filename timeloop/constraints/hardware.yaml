@@ -1,0 +1,15 @@
+# Hardware rules shared by every dataflow. They follow from the physical design, not from a dataflow choice.
+architecture_constraints:
+  targets:
+  # Each buffer stores only the data it is built for. GLB is the only path between MainMemory
+  # and the array, so both keep every data space.
+  - {target: MainMemory, type: bypass, keep: [Weights, Inputs, Outputs]}
+  - {target: GLB, type: bypass, keep: [Weights, Inputs, Outputs]}
+  - {target: AccBuf, type: bypass, keep: [Outputs], bypass: [Weights, Inputs]}
+  - {target: PsumRF, type: bypass, bypass: [Weights, Inputs]}
+  - {target: WeightRF, type: bypass, bypass: [Inputs, Outputs]}
+  - {target: InputRF, type: bypass, bypass: [Weights, Outputs]}
+  # GLB and MainMemory hold 4-bit codes, so a partial sum can never spill to them: every
+  # reduction loop (C, R, S) must complete at AccBuf or below.
+  - {target: GLB, type: temporal, factors: C=1 R=1 S=1}
+  - {target: MainMemory, type: temporal, factors: C=1 R=1 S=1}

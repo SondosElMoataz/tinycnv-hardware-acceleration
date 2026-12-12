@@ -1,0 +1,68 @@
+input file: timeloop/arch/tinycnv.yaml
+input file: timeloop/arch/ert.yaml
+input file: timeloop/prob/fc1.yaml
+input file: timeloop/constraints/hardware.yaml
+input file: timeloop/constraints/os.yaml
+input file: timeloop/mapper/mapper.yaml
+  _______                __                
+ /_  __(_)___ ___  ___  / /___  ____  ____ 
+  / / / / __ `__ \/ _ \/ / __ \/ __ \/ __ \
+ / / / / / / / / /  __/ / /_/ / /_/ / /_/ /
+/_/ /_/_/ /_/ /_/\___/_/\____/\____/ .___/ 
+                                  /_/      
+
+Problem configuration complete.
+Found Accelergy ERT (energy reference table), replacing internal energy model.
+Architecture configuration complete.
+Sparse optimization configuration complete.
+Using threads = 4
+Mapper configuration complete.
+Initializing Index Factorization subspace.
+  Factorization options along problem dimension C = 66
+  Factorization options along problem dimension M = 924
+  Factorization options along problem dimension R = 1
+  Factorization options along problem dimension S = 1
+  Factorization options along problem dimension N = 1
+  Factorization options along problem dimension P = 1
+  Factorization options along problem dimension Q = 1
+Mapspace Dimension [IndexFactorization] Size: 60984
+Mapspace Dimension [LoopPermutation] Size: 3252016064102400000
+Mapspace Dimension [Spatial] Size: 1
+Mapspace Dimension [DatatypeBypass] Size: 4
+Mapspace split! Per-split Mapping Dimension [IndexFactorization] Size: 15246 Residue: 0
+Mapspace construction complete.
+Search configuration complete.
+[  2] Utilization = 0.02 | pJ/Compute =   53.325 | L5[WIO] M16 - L4[WIO] M2 - L3[O] Q1 - L2[O] C128 - L1[] M2 - L0[] C8 
+[  0] Utilization = 0.02 | pJ/Compute =   53.325 | L5[WIO] M16 - L4[WIO] M2 - L3[O] Q1 - L2[O] C8 - L1[] M2 C64 - L0[] C2 
+[  3] Utilization = 0.02 | pJ/Compute =   53.325 | L5[WIO] M16 - L4[WIO] M2 - L3[O] Q1 - L2[O] C128 - L1[] M2 C2 - L0[] C4 
+[  1] Utilization = 0.02 | pJ/Compute =   53.325 | L5[WIO] M16 - L4[WIO] M2 - L3[O] Q1 - L2[O] C8 - L1[] M2 C32 - L0[] C4 
+[  2] Utilization = 0.02 | pJ/Compute =   53.083 | L5[WIO] M16 - L4[WIO] M2 - L3[O] Q1 - L2[O] C128 - L1[] M2 - L0[I] C8 
+[  2] Utilization = 0.03 | pJ/Compute =   53.412 | L5[WIO] M4 - L4[WIO] Q1 - L3[O] M2 M2Y - L2[O] C16 - L1[] M2 C16 - L0[] M2 C4 
+[  0] Utilization = 0.03 | pJ/Compute =   53.412 | L5[WIO] M4 - L4[WIO] Q1 - L3[O] M2 M2Y - L2[O] C16 - L1[] M2 C4 - L0[] M2 C16 
+[  1] Utilization = 0.03 | pJ/Compute =   53.412 | L5[WIO] M4 - L4[WIO] Q1 - L3[O] M2 M2Y - L2[O] C16 - L1[] M2 C8 - L0[] M2 C8 
+[  2] Utilization = 0.03 | pJ/Compute =   53.314 | L5[WIO] M4 - L4[WIO] Q1 - L3[O] M2 M2Y - L2[O] C16 - L1[] M2 C16 - L0[I] M2 C4 
+[  0] Utilization = 0.03 | pJ/Compute =   53.314 | L5[WIO] M4 - L4[WIO] Q1 - L3[O] M2 M2Y - L2[O] C16 - L1[] M2 C4 - L0[I] M2 C16 
+[  1] Utilization = 0.03 | pJ/Compute =   53.314 | L5[WIO] M4 - L4[WIO] Q1 - L3[O] M2 M2Y - L2[O] C16 - L1[] M2 C8 - L0[I] M2 C8 
+[  3] Utilization = 0.03 | pJ/Compute =   53.412 | L5[WIO] M4 - L4[WIO] Q1 - L3[O] M2 M2Y - L2[O] C16 - L1[] M2 C64 - L0[] M2 
+[  3] Utilization = 0.03 | pJ/Compute =   53.314 | L5[WIO] M4 - L4[WIO] Q1 - L3[O] M2 M2Y - L2[O] C16 - L1[] M2 C64 - L0[I] M2 
+[  2] Utilization = 0.06 | pJ/Compute =   53.371 | L5[WIO] M4 - L4[WIO] M4 - L3[O] Q1 M4Y - L2[O] C32 - L1[] Q1 - L0[] C32 
+[  3] Utilization = 0.06 | pJ/Compute =   53.371 | L5[WIO] M4 - L4[WIO] M4 - L3[O] Q1 M4Y - L2[O] C32 - L1[] C2 - L0[] C16 
+[  0] Utilization = 0.06 | pJ/Compute =   53.371 | L5[WIO] M4 - L4[WIO] M4 - L3[O] Q1 M4Y - L2[O] C64 - L1[] C8 - L0[] C2 
+[  1] Utilization = 0.06 | pJ/Compute =   53.371 | L5[WIO] M4 - L4[WIO] M4 - L3[O] Q1 M4Y - L2[O] C64 - L1[] C16 - L0[] Q1 
+[  2] Utilization = 0.06 | pJ/Compute =   53.346 | L5[WIO] M4 - L4[WIO] Q1 - L3[O] Q1 M4Y - L2[O] C4 - L1[] M2 C32 - L0[I] M2 C8 
+[  2] Utilization = 0.06 | pJ/Compute =   53.302 | L5[WIO] M4 - L4[WIO] Q1 - L3[O] Q1 M4Y - L2[O] C4 - L1[] C32 M2 - L0[I] M2 C8 
+[  0] Utilization = 0.06 | pJ/Compute =   53.302 | L5[WIO] M4 - L4[WIO] Q1 - L3[O] Q1 M4Y - L2[O] C4 - L1[] C16 M2 - L0[I] M2 C16 
+[  1] Utilization = 0.06 | pJ/Compute =   53.302 | L5[WIO] M4 - L4[WIO] Q1 - L3[O] Q1 M4Y - L2[O] C4 - L1[] C64 M2 - L0[I] M2 C4 
+[  3] Utilization = 0.06 | pJ/Compute =   53.302 | L5[WIO] M4 - L4[WIO] Q1 - L3[O] Q1 M4Y - L2[O] C256 - L1[] M2 - L0[I] M2 C4 
+[  2] Utilization = 0.12 | pJ/Compute =   53.507 | L5[WIO] M4 - L4[WIO] Q1 - L3[O] Q1 M8Y - L2[O] C4 M2 - L1[] C8 - L0[] C32 
+[  0] Utilization = 0.12 | pJ/Compute =   53.507 | L5[WIO] M4 - L4[WIO] Q1 - L3[O] Q1 M8Y - L2[O] C4 M2 - L1[] C4 - L0[] C64 
+[  1] Utilization = 0.12 | pJ/Compute =   53.507 | L5[WIO] M4 - L4[WIO] Q1 - L3[O] Q1 M8Y - L2[O] C4 M2 - L1[] C256 - L0[] Q1 
+[  3] Utilization = 0.12 | pJ/Compute =   53.507 | L5[WIO] M4 - L4[WIO] Q1 - L3[O] Q1 M8Y - L2[O] C4 M2 - L1[] C128 - L0[] C2 
+[  1] STATEMENT: 2500 valid mappings found, terminating search.
+[  3] STATEMENT: 2500 valid mappings found, terminating search.
+[  0] STATEMENT: 1000 suboptimal mappings found since the last upgrade, terminating search.
+[  2] STATEMENT: 1000 suboptimal mappings found since the last upgrade, terminating search.
+
+
+Summary stats for best mapping found by mapper:
+  Utilization = 0.12 | pJ/Compute =   53.507

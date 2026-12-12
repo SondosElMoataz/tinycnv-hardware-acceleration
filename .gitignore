@@ -25,6 +25,7 @@ checkpoints/
 logs/
 *.log
 !results/seed42-v1/originals/*.log
+!results/timeloop/search/*/*/timeloop-mapper.log
 tmp/
 temp/
 *.tmp

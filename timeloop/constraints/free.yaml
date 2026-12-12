@@ -1,0 +1,3 @@
+# Unconstrained reference: only hardware.yaml applies; the mapper chooses the spatial and temporal schedule.
+mapspace_constraints:
+  targets: []

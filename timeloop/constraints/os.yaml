@@ -1,0 +1,9 @@
+# Output-stationary dataflow (OS).
+# The array is M (Y) x output column Q or row P (X). Each PE accumulates its outputs over the full
+# C x R x S reduction in PsumRF, so there is no spatial reduction and each finished output is
+# drained once to AccBuf. Weights are multicast along X and inputs along Y.
+mapspace_constraints:
+  targets:
+  - {target: AccBuf, type: spatial, factors: C=1 R=1 S=1 N=1, permutation: Q P M C R S N, split: 2}
+  - {target: AccBuf, type: temporal, factors: C=1 R=1 S=1}
+  - {target: PsumRF, type: bypass, keep: [Outputs]}
