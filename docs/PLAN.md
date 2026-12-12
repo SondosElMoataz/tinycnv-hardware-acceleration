@@ -1,7 +1,7 @@
 # Execution plan
 
-Assigned workstream: model implementation, training, quantization and
-checkpoint-derived model-to-hardware artifacts.
+Assigned workstream: model implementation, FP32 training and Brevitas W4A4
+QAT. H01 was completed here; H02–H04 are owned by other team members.
 Read [AGENTS.md](../AGENTS.md) and [requirements.md](requirements.md) before work.
 Status: `pending`, `in_progress`, `blocked`, `done`. Resume the first incomplete
 task with completed dependencies; verify acceptance before marking it done.
@@ -24,9 +24,12 @@ task with completed dependencies; verify acceptance before marking it done.
 
 - This workstream supplies the trained PyTorch/Brevitas reference, checkpoint
   identity, preprocessing, tensor layouts, numerical conventions and accuracy.
-- The model workstream now owns BatchNorm folding, the integer reference and
-  checkpoint-derived weight/vector/QONNX export preparation. Consumer interface
-  agreement is still required; exports do not imply RTL or FINN compilation.
+- Agreed team responsibilities: BatchNorm folding, the integer-only reference,
+  `.hex`/`.mem` export and golden vectors (H01–H03) belong to the
+  workload/export member, who also owns the RTL Global Buffer and testbenches.
+  QONNX export (H04, Week 14) belongs to the GPU/Timeloop member. H01 was
+  implemented in this workstream and is handed over as the folding reference.
+  Do not implement H02–H04 here unless they are explicitly reassigned.
 - Workload analysis, Roofline/Amdahl modeling, GPU benchmarking, Timeloop, RTL
   and FINN compilation are separate workstreams. CUDA may be used for training;
   do not add hardware performance or power measurements.
@@ -39,6 +42,7 @@ integer reference, integer/vector exports or QONNX graph existed before these
 tasks. `analysis/`, `gpu/`, `timeloop/`, `rtl/` and `finn/` contain placeholders;
 their implementation remains with the other workstreams. P1-M07's initialization
 provenance gap does not prevent deriving artifacts from the retained checkpoint.
+H02–H04 stay `pending` with the owners listed above.
 
 | ID | Task | Dependencies | Acceptance criteria | Status |
 | --- | --- | --- | --- | --- |
@@ -143,6 +147,20 @@ and accuracy reports are not GPU latency, throughput or power benchmarks.
   completion remains blocked only on evidence identifying the FP32 initialization
   checkpoint (for example, an original invocation record tied to its hash).
   No retraining is required or authorized to resolve this provenance gap.
+  Recovery investigation (2026-12-12): the hash cannot be recovered from
+  existing evidence. The QAT checkpoint stores no source path or hash
+  (`model/train.py` saves none), and the QAT log, archived reports,
+  `environment.txt` and the local archive contain no invocation record.
+  Circumstantial evidence only: in the local archive, FP32 `best.pt`
+  (`1af3f8…`) was last written at 19:09, before FP32 `last.pt` (19:12) and the
+  QAT outputs (19:33), so it was not overwritten during QAT. Weight comparison
+  on CPU places the QAT weights 6.5–16% (relative L2, per layer) from both FP32
+  `best.pt` and `last.pt`, against 210–430% from the smoke FP32 checkpoint.
+  This supports initialization from this run's FP32 training but cannot
+  distinguish `best.pt` from `last.pt`, which differ by only 0.3–2.2%. The
+  remaining options are to accept this documented limitation or to run an
+  authorized replay; the gap does not affect the measured accuracy or the
+  handoff.
 - P1-M08: retained both selected [final references](../artifacts/seed42-v1),
   checkpoint hashes, consumer metadata, label order, architecture/preprocessing,
   numerical contract, training/data configurations, versions and reproduction
@@ -186,5 +204,11 @@ hardware encodings still require consumer agreement.
   upstream warning; Ruff, format, lockfile and diff checks pass. Both final
   checkpoint hashes and original `configs/model.yaml` are unchanged.
 
-Next: H02, integer-only network propagation and measured comparison. Do not
-produce hardware goldens or claim integer accuracy from H01's per-stage audit.
+- Handoff check (2026-12-12): `SHA256SUMS` verifies both final checkpoints and
+  metadata. The H01 audit reproduced on CPU matches the retained
+  `bn-folding.json` exactly, apart from the recorded torch version. 36 tests
+  pass; Ruff, format and lockfile checks pass.
+
+Next: none in this workstream beyond the P1-M07 provenance decision. H02–H04
+are pending with their owners. Do not produce hardware goldens or claim integer
+accuracy from H01's per-stage audit.

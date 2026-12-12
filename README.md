@@ -241,12 +241,12 @@ by four correctly classified images. Each CPU report reproduced its metrics
 exactly after reload. Original CUDA results remain the reported experiment;
 cross-device numerical equivalence is not claimed.
 
-The model workstream prepares checkpoint-derived integer/vector/QONNX artifacts;
-consumer packing/layout agreement is still needed. Integer-only network inference,
-packed `.hex`/`.mem` weights, golden vectors and cleaned QONNX remain pending in
-[H02–H04](docs/PLAN.md#model-to-hardware-handoff). RTL and FINN compilation remain
-other workstreams. Reference-model handoff does not complete these exports or
-establish the full QAT run's missing initialization provenance.
+BatchNorm folding (H01) is complete. Integer-only network inference, packed
+`.hex`/`.mem` weights, golden vectors and cleaned QONNX remain pending in
+[H02–H04](docs/PLAN.md#model-to-hardware-handoff). They are owned by other team
+members and still need agreement on packing and layout with their consumers.
+Reference-model handoff does not complete these exports or establish the full
+QAT run's missing initialization provenance.
 
 ### BatchNorm folding reference
 
