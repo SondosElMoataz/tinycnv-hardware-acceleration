@@ -1,0 +1,14 @@
+# Exploration search for the design-space sweeps (scripts/sweep.sh). Same algorithm and metric as
+# mapper.yaml, 8 threads and an 8x larger, 4x more patient search: mapper.yaml settings left Conv1 with
+# 8-bit inputs at 0.50 utilization and FC1 (neurons on both axes) at 8,192 cycles, where this search
+# reaches 1.00 and the 4,352-cycle bandwidth bound. Each thread stops at 10000 valid mappings.
+mapper:
+  algorithm: random-pruned
+  optimization-metrics: [edp]
+  num-threads: 8
+  timeout: 20000            # consecutive invalid mappings before a thread stops
+  search-size: 80000
+  victory-condition: 4000
+  max-permutations-per-if-visit: 16
+  live-status: false
+  diagnostics: false

@@ -1,0 +1,17 @@
+# Row-stationary dataflow (RS), after Eyeriss (Chen et al., ISCA 2016), on the same hardware as WS and OS.
+# Each PE runs 1-D row convolutions: the whole filter row S stays in WeightRF, a sliding input window in
+# InputRF and a strip of the partial-sum row in PsumRF, so all three data types are kept local.
+# Array: filter rows R (all of them, R=0) and input channels C on Y, reduced vertically into AccBuf;
+# output rows P and filters M on X. With R = 3 an 8-row array holds two R x C groups (6 of 8 rows).
+# Differences from Eyeriss that this hardware imposes (documented in timeloop/README.md):
+#   - PsumRF holds 8 partial sums, so a psum row is strip-mined (Eyeriss: 24 psums, 224 filter weights).
+#   - Timeloop v3 multicasts only along rows and columns of the mesh, not along Eyeriss's diagonals, so
+#     input reuse between PEs is understated; RS input traffic is an upper bound.
+mapspace_constraints:
+  targets:
+  - {target: AccBuf, type: spatial, factors: R=0 S=1 Q=1 N=1, permutation: P M R C S Q N, split: 2}
+  - {target: AccBuf, type: temporal, factors: S=1}
+  - {target: InputRF, type: temporal, factors: S=0}
+  - {target: PsumRF, type: bypass, keep: [Outputs]}
+  - {target: WeightRF, type: bypass, keep: [Weights]}
+  - {target: InputRF, type: bypass, keep: [Inputs]}
