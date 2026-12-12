@@ -1,7 +1,8 @@
 # Execution plan
 
-Assigned workstream: model implementation, FP32 training and Brevitas W4A4
-QAT. H01 was completed here; H02–H04 are owned by other team members.
+Assigned workstreams: model implementation, FP32 training and Brevitas W4A4
+QAT; Timeloop/Accelergy dataflow exploration (TL tasks). H01 was completed here;
+H02–H04 are owned by other team members.
 Read [AGENTS.md](../AGENTS.md) and [requirements.md](requirements.md) before work.
 Status: `pending`, `in_progress`, `blocked`, `done`. Resume the first incomplete
 task with completed dependencies; verify acceptance before marking it done.
@@ -30,8 +31,8 @@ task with completed dependencies; verify acceptance before marking it done.
   QONNX export (H04, Week 14) belongs to the GPU/Timeloop member. H01 was
   implemented in this workstream and is handed over as the folding reference.
   Do not implement H02–H04 here unless they are explicitly reassigned.
-- Workload analysis, Roofline/Amdahl modeling, GPU benchmarking, Timeloop, RTL
-  and FINN compilation are separate workstreams. CUDA may be used for training;
+- Workload analysis, Roofline/Amdahl modeling, GPU benchmarking, RTL and FINN
+  compilation are separate workstreams; Timeloop exploration is tracked below. CUDA may be used for training;
   do not add hardware performance or power measurements.
 
 ## Model-to-hardware handoff
@@ -39,7 +40,7 @@ task with completed dependencies; verify acceptance before marking it done.
 Inventory: trained models, selected checkpoints, measured results, configurations,
 learning curves and reference loading/evaluation are present. No BatchNorm folding,
 integer reference, integer/vector exports or QONNX graph existed before these
-tasks. `analysis/`, `gpu/`, `timeloop/`, `rtl/` and `finn/` contain placeholders;
+tasks. `analysis/`, `gpu/`, `rtl/` and `finn/` contain placeholders;
 their implementation remains with the other workstreams. H02–H04 stay `pending`
 with the owners listed above.
 
@@ -62,11 +63,25 @@ from the fake-quantized training representation.
 
 External dependencies only (no implementation assigned here): workload analysis
 and CUDA benchmarking can consume P1-M08 now; Roofline/Amdahl need workload and
-GPU measurements; Timeloop needs workload shapes and agreed integer widths; RTL
-needs H02/H03 plus its own Timeloop decisions; FINN compilation needs H04 plus
-consumer compatibility checks. Week 12 still requires the other teams' analysis,
-GPU results, Timeloop exploration and all-layer RTL verification. Training logs
+GPU measurements; RTL needs H02/H03 plus the Timeloop recommendation (TL-05);
+FINN compilation needs H04 plus consumer compatibility checks. Week 12 still
+requires the other teams' analysis, GPU results and all-layer RTL verification. Training logs
 and accuracy reports are not GPU latency, throughput or power benchmarks.
+
+## Timeloop dataflow exploration
+
+Course Step 2.1: model the proposed PE array, register files and global buffer in
+Timeloop, and compare at least two dataflows on Conv2/Conv3 to justify the RTL
+dataflow and tiling. Implementation: [timeloop/](../timeloop/README.md); results:
+[results/timeloop](../results/timeloop/summary.md). Timeloop v3.0.3 with a relative ERT.
+
+| ID | Task | Dependencies | Acceptance criteria | Status |
+| --- | --- | --- | --- | --- |
+| TL-01 | Environment and workload | Course specification | Existing v3 install runs a reference smoke test; layer files match spec shapes, MACs and tensor sizes in both the checker and Timeloop outputs. | done |
+| TL-02 | Hardware and energy model | TL-01 | 8x8 array, PE RFs, GLB, AccBuf and MainMemory with W4/A4/18-bit widths; physical rules separate from dataflows; v3 syntax; documented relative ERT checked for dataflow bias. | done |
+| TL-03 | WS vs OS on Conv2/Conv3 | TL-02 | Identical bounded searches; cycles, utilization, energy breakdown, accesses and tiling reported; WS/OS ranking tested against coefficient scaling. | done |
+| TL-04 | Unconstrained reference and other layers | TL-03 | Free search on Conv2/Conv3; WS/OS utilization and cycles on Conv1/FC1/FC2. | done |
+| TL-05 | RTL dataflow recommendation | TL-04 | Selected dataflow and per-layer mappings retained in `timeloop/mappings/`, reproducible with `timeloop-model`; open hardware assumptions listed for RTL. | done |
 
 ## Deferred engineering
 
@@ -227,3 +242,43 @@ The model workstream (SETUP-01, P1-M01–P1-M08, H01) is complete. Next: none in
 this workstream before Milestone 1; ENG-01 is deferred and non-blocking. H02–H04
 are pending with their owners. Do not produce hardware goldens or claim integer
 accuracy from H01's per-stage audit.
+
+- TL-01: the existing Timeloop v3.0.3 install needed only `LD_LIBRARY_PATH` set to
+  its build directory (the binaries have no RPATH); no rebuild. Reference smoke runs
+  reproduced the stored assignment and Eyeriss-like results exactly.
+  `check_workload.py` matches all five layer files and the 12 retained runs to the
+  course shapes (2,867,840 MACs).
+- TL-02: physical parameters, hardware rules and dataflows are in separate files.
+  Two biases were found in the energy model and corrected. v3 prices
+  spatial-reduction adders at 0 and gives each network a single word width:
+  `summarize.py` recosts array traffic per data space with 18-bit partial sums,
+  and adds no adder energy because both dataflows perform one add per MAC. A
+  flat RF cost overcharged OS by about 5x on PsumRF accesses; the ERT now
+  scales storage energy by sqrt(capacity). The superseded runs are not retained.
+- TL-03/TL-04: four threads, one run at a time, 10,000 valid mappings per search
+  (v3 divides this to 2,500 per thread) or 1,000 non-improving. Conv2/Conv3: WS
+  and OS both take 18,432 cycles at 1.00 utilization; energy differs by 0–5%,
+  and the ranking reverses under 0.25x/4x scaling of the RF or AccBuf
+  coefficients. Conv1: OS 6,912 vs WS 18,432 cycles. FC1: WS 4,352 vs OS 8,192
+  cycles; both are bound by GLB weight bandwidth (4,096-cycle floor). Network:
+  OS 52,096 vs WS 59,693 cycles, with 12% less on-chip energy. The bounded free
+  search did not converge (worse EDP than WS/OS), so it is reported as an energy
+  reference only.
+- TL-05: recommend OS for the RTL, with FC layers allowed to use M on both array
+  axes. All 10 retained mappings reproduce their search results exactly under
+  `timeloop-model`. Open items (see `timeloop/README.md`): buffer sizes, on-chip
+  weight residency, Conv1 8-bit input width. The OS mapping for FC with M on
+  columns has not been run. The relative ERT ranks dataflows; it does not predict
+  FPGA power.
+- Integration check (2026-12-12): transferred files match the standalone source.
+  `check_workload.py` passes all layers and runs; `summarize.py` regenerates
+  `summary.csv`/`summary.md` byte-identically; all 10 retained mappings equal the
+  search outputs. Shapes match `configs/model.yaml`. The H01 bounds (maximum
+  107,520, FC1) fit the 18-bit signed accumulator; the earlier README figures
+  assumed |W| <= 8, and the per-thread search size was misstated. Neither
+  changes a result.
+- RTL dependencies: 18-bit accumulators are valid only while folded BatchNorm
+  remains a threshold comparison on the raw sum; 32-bit FC2 logits need sign
+  extension; Conv1 needs an 8b x 4b multiply; pooling/thresholding/flatten and
+  the FC OS variant are unmodelled; GLB, AccBuf and RF sizes and MainMemory
+  placement remain provisional.

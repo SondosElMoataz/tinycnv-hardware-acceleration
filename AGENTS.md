@@ -7,10 +7,11 @@
   For implementation, resume the first incomplete task whose dependencies are
   complete, unless the user specifies a different scope. Do not implement tasks
   during review or repository-maintenance requests.
-- The assigned scope is model implementation, training and quantization. Do not
-  implement workload/Roofline/Amdahl analysis, GPU benchmarking, Timeloop, RTL or
-  FINN compilation. Coordinate shared artifacts without assuming ownership of
-  model export; export responsibilities remain open until assigned.
+- The assigned scopes are model implementation, training and quantization, and
+  Timeloop/Accelergy dataflow exploration (`timeloop/`, `results/timeloop/`). Do
+  not implement workload/Roofline/Amdahl analysis, GPU benchmarking, RTL or FINN
+  compilation. Coordinate shared artifacts without assuming ownership of model
+  export; export responsibilities remain open until assigned.
 - Verify each task against its acceptance criteria before marking it done.
   Update its status and concise verification evidence in the plan after
   completion. If blocked, record the missing prerequisite without claiming
@@ -55,6 +56,11 @@
   `uv.lock`; do not use pip or add requirements files. Select exactly one of
   `--extra cpu` and `--extra gpu` for sync/run commands. Do not edit lockfiles
   manually or change dependencies for unrelated cleanup.
+- Use Timeloop v3.0.3 and Accelergy 0.3 syntax (`version: 0.3`); do not introduce
+  v4 keys. Keep physical parameters in `timeloop/arch/`, hardware rules in
+  `timeloop/constraints/hardware.yaml` and dataflow definitions in separate
+  constraint files. ERT energies are relative units for ranking dataflows, not
+  power estimates.
 - Keep FINN, Timeloop/Accelergy and Vivado environments separate. Retain final
   artifacts, configurations and results; exclude datasets, intermediate
   checkpoints, secrets and generated builds. Record numerical conventions,

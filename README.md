@@ -373,3 +373,30 @@ checkpoints, histories, final metrics, smoke evidence, logs and source snapshot;
 datasets and environments are excluded. Keep it before deleting the Studio.
 Intermediate checkpoints and datasets remain excluded from Git. Selected final
 references are retained under `artifacts/seed42-v1` as described above.
+
+## Timeloop Dataflow Exploration
+
+[timeloop/](timeloop/README.md) models the proposed 8x8 W4A4 array (PE register
+files, 16 KiB GLB, 18-bit accumulator buffer) in Timeloop v3.0.3 and compares
+weight-stationary (WS) and output-stationary (OS) dataflows with identical bounded
+mapper searches. Energy uses a relative energy table: it ranks dataflows on the
+same hardware and is not an FPGA power estimate.
+
+| Layer | WS cycles | OS cycles | WS energy/MAC | OS energy/MAC |
+| --- | ---: | ---: | ---: | ---: |
+| Conv1 | 18,432 | 6,912 | 3.88 | 3.36 |
+| Conv2 | 18,432 | 18,432 | 1.78 | 1.77 |
+| Conv3 | 18,432 | 18,432 | 2.23 | 2.12 |
+| FC1 | 4,352 | 8,192 | 54.0 | 53.5 |
+| FC2 | 45 | 128 | 60.0 | 59.1 |
+| Network | 59,693 | 52,096 | | |
+
+Conv2/Conv3 do not separate the dataflows: both reach the ideal 18,432 cycles,
+and their 0–5% energy difference reverses when the register-file or accumulator
+buffer energy is scaled by 0.25x or 4x. OS is recommended for the RTL: it takes
+13% fewer cycles across the network (driven by Conv1) and 12% less on-chip energy.
+The RTL should also let FC layers map M across the array columns; that variant
+has not been evaluated. Full tables are in
+[results/timeloop/summary.md](results/timeloop/summary.md). Assumptions the RTL
+must confirm (buffer sizes, weight residency, Conv1 8-bit inputs, 32-bit logit
+output) are listed in the [Timeloop README](timeloop/README.md#results).
