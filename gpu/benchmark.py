@@ -28,6 +28,7 @@ import torch
 import yaml
 from torch import nn
 from torch.profiler import ProfilerActivity, profile
+from tqdm import tqdm
 
 from gpu import nvidia_smi, nvidia_tools, zeus
 from gpu.plot import CONV_LAYERS, FC_LAYERS, plot_results
@@ -154,10 +155,11 @@ def benchmark_run(model, images, labels, batch_size, config, measure):
         torch.cuda.synchronize()
         torch.cuda.reset_peak_memory_stats()
         passes = []
-        with measure() as power:
+        with measure() as power, tqdm(desc="timed passes", unit="pass", leave=False) as progress:
             # Extra passes keep the power window long enough for NVML averaging.
             while len(passes) < config["repetitions"] or sum(p[1] for p in passes) / 1000 < config["min_measurement_seconds"]:
                 passes.append(timed_pass(model, images, labels, batch_size))
+                progress.update()
         memory = {"max_allocated_mib": torch.cuda.max_memory_allocated() / 2**20, "max_reserved_mib": torch.cuda.max_memory_reserved() / 2**20}
         layers = profile_layers(model, images, batch_size, config["layer_profile_batches"])
         kernels = profile_kernels(model, images, batch_size, config["kernel_profile_batches"])
@@ -257,20 +259,24 @@ def main():
     # All checkpoints share the CIFAR-10 test split; take its preprocessing from the first.
     checkpoint = next(iter(models.values()))[2]
     dataset = build_cifar10_datasets(ROOT / config["data_root"], config=checkpoint["data_config"], seed=checkpoint["training_config"]["seed"])["test"]
-    images = torch.stack([image for image, _ in dataset]).to(device)
+    images = torch.stack([image for image, _ in tqdm(dataset, desc="loading test set")]).to(device)
     labels = torch.tensor(dataset.targets)
+    progress = tqdm(total=len(models) * len(config["batch_sizes"]), unit="setting")
     for name, (path, model, checkpoint) in models.items():
         sha256 = hashlib.sha256(path.read_bytes()).hexdigest()
         for batch_size in config["batch_sizes"]:
+            progress.set_description(f"{name} batch {batch_size}")
             run = benchmark_run(model, images, labels, batch_size, config, measure)
             run = {"model": name, "model_class": checkpoint["model_class"], "checkpoint": str(path), "checkpoint_sha256": sha256, **run}
             results["runs"].append(run)
             # Written after every setting so an interrupted session keeps its results.
             output.write_text(json.dumps(results, indent=2) + "\n", encoding="utf-8")
-            print(
+            progress.write(
                 f"{name} batch {batch_size}: accuracy {run['accuracy']:.4f}, {run['latency_ms_per_image']['median']:.4f} ms/image, "
                 f"{run['throughput_fps']['mean']:.0f} FPS, {run['power']['mean_w']:.1f} W"
             )
+            progress.update()
+    progress.close()
     nvml.nvmlShutdown()
     for path in plot_results(results, args.output / "plots"):
         print(path)
