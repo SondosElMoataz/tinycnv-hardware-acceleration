@@ -5,8 +5,11 @@ checkpoints:
 data_root: data
 device: cuda:0
 batch_sizes: [1, 64]
-# Untimed forward batches before each measured setting.
+# Untimed forward batches before each measured setting; warm-up continues until
+# both the batch count and the duration are reached, so clocks and board power
+# are at steady state when timing starts.
 warmup_batches: 100
+warmup_seconds: 5
 # Timed passes over all 10,000 test images for each model and batch size.
 repetitions: 3
 # Passes continue past `repetitions` until the timed window reaches this length,
@@ -16,7 +19,9 @@ min_measurement_seconds: 10
 # run cuDNN convolutions in TF32.
 allow_tf32: false
 cudnn_benchmark: true
-# Idle board power sampled before the first measurement.
+# Idle board power sampled before the first measurement, after creating the CUDA
+# context and waiting for clocks to drop back to idle.
+idle_settle_seconds: 15
 idle_power_seconds: 3
 power_sample_interval_ms: 50
 # Batches timed with per-layer CUDA events; reported separately because the

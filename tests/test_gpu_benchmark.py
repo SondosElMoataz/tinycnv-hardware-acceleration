@@ -81,7 +81,7 @@ def test_shared_inference_loads_saved_model(tmp_path):
 
 
 def test_smi_summary_uses_elapsed_time():
-    rows = [(t, w, 20, 1000, 300) for t, w in [(0, 10), (0.25, 20), (0.75, 30)]]
+    rows = [(t, w, 20, 1000, 300, 50) for t, w in [(0, 10), (0.25, 20), (0.75, 30)]]
     result = summarize_samples(rows, 1, "nvidia_smi_trapezoid")
     assert result["energy_j"] == pytest.approx(23.75)
     assert result["mean_w"] == pytest.approx(23.75)
