@@ -26,6 +26,8 @@ logs/
 *.log
 !results/seed42-v1/originals/*.log
 !results/timeloop/search/*/*/timeloop-mapper.log
+!results/timeloop/experiments/*/*/*/*/timeloop-mapper.log
+*.oaves.csv
 tmp/
 temp/
 *.tmp
@@ -51,7 +53,19 @@ runs/
 *.vvp
 *.dcp
 
+# LaTeX intermediates and packaged deliverables; the .tex source and final PDF stay tracked
+*.aux
+*.fdb_latexmk
+*.fls
+*.lof
+*.lot
+*.out
+*.toc
+*.synctex.gz
+/tinycnv-first-milestone.zip
+
 # Editors and operating system
+*:Zone.Identifier
 .idea/
 .vscode/
 *.swp
