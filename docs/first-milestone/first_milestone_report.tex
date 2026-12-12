@@ -1,0 +1,556 @@
+% First milestone report — CMP627 TinyCNV hardware acceleration project.
+% Build from this directory: latexmk -pdf first_milestone_report.tex
+
+\documentclass[11pt,a4paper]{article}
+
+% --- Preamble ---
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{geometry}
+\usepackage{enumitem}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{xcolor}
+\usepackage{booktabs}
+\usepackage{hyperref}
+\usepackage{cleveref}
+\usepackage{bookmark}
+\usepackage{titlesec}
+\usepackage{changepage}
+\usepackage[most]{tcolorbox}
+\usepackage{fontawesome5}
+\usepackage{tikz}
+\usetikzlibrary{positioning, arrows.meta, calc, fit}
+
+% Page layout
+\geometry{margin=1in, right=1.25in}
+
+% --- Headings ---
+\titlespacing*{\section}{0pt}{3.5ex plus 1ex minus .2ex}{2.3ex plus .2ex}
+\titlespacing*{\subsection}{0pt}{2.75ex plus .5ex minus .2ex}{1.5ex plus .2ex}
+\titlespacing*{\subsubsection}{0pt}{2.25ex plus .5ex minus .2ex}{1ex plus .2ex}
+
+\newcommand{\headingOne}[1]{\section{#1}}
+\newcommand{\headingTwo}[1]{\subsection{#1}}
+\newcommand{\headingOneStar}[1]{\section*{#1}}
+
+% --- Section content margin ---
+\newenvironment{sectioncontent}{\begin{adjustwidth}{1.5em}{1em}}{\end{adjustwidth}}
+\newenvironment{sectionbody}{\begin{adjustwidth}{1.5em}{0pt}}{\end{adjustwidth}}
+
+% --- GitHub-style note: blue left bar, small text ---
+\definecolor{notecolor}{HTML}{0969DA}
+\newtcolorbox{note}{enhanced, breakable, frame hidden, sharp corners,
+    colback=white, borderline west={3pt}{0pt}{notecolor},
+    left=8pt, right=0pt, top=2pt, bottom=2pt, before upper=\small,
+    before skip=8pt, after skip=8pt}
+\newcommand{\notelabel}{{\color{notecolor}\faInfoCircle\ \textbf{Note}}\par\smallskip}
+
+% --- Placeholder for work not yet done ---
+\newcommand{\TODO}[1][]{\textcolor{red}{\textbf{[TODO]}}\if\relax\detokenize{#1}\relax\else\ \textcolor{red}{#1}\fi}
+
+\graphicspath{{assets/}{../../results/}}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=blue,
+    citecolor=blue,
+    urlcolor=blue,
+    bookmarksnumbered=true,
+}
+
+% --- Document ---
+\begin{document}
+
+% --- Header ---
+\noindent
+\begin{minipage}[c]{0.15\textwidth}
+    \includegraphics[width=\linewidth]{CUFE_1.png}
+\end{minipage}
+\hfill
+\begin{minipage}[c]{0.65\textwidth}
+    \centering
+    {\Large\textbf{CMP627: HW Accelerators}}\\[4pt]
+    {\large\textbf{Phase 1 Milestone}}\\[4pt]
+    Under Supervision of\\
+    \textbf{Dr.\ Mostafa Abdul-Aziz}\\
+    \textbf{Dr.\ Dina Tantawy}\\[4pt]
+    E2E Hardware Acceleration of \\
+    A Quantized Deep Neural Network\\[4pt]
+    \today
+\end{minipage}
+\hfill
+\begin{minipage}[c]{0.15\textwidth}
+    \raggedleft
+    \includegraphics[width=\linewidth]{CUFE_2.png}
+\end{minipage}
+
+\vspace{1em}
+\begin{center}
+\begin{tabular}{l}
+\textbf{Name} \\
+\hline
+Aliaa Gheis \\
+Sondos ElMoataz \\
+Hossam Nabil \\
+\end{tabular}
+\end{center}
+\vspace{0.5em}
+\noindent\rule{\linewidth}{0.4pt}
+\vspace{0.5em}
+
+% --- Outline ---
+\headingOneStar{Outline}
+\addcontentsline{toc}{section}{Outline}
+\begin{itemize}[leftmargin=*]
+    \item \hyperref[sec:model]{1. Model Training and W4A4 Quantization}
+    \item \hyperref[sec:workload]{2. Analytical Workload and Roofline}
+    \item \hyperref[sec:gpu]{3. GPU Baseline Benchmark}
+    \item \hyperref[sec:timeloop]{4. Timeloop Dataflow Exploration}
+    \item \hyperref[sec:rtl]{5. Custom RTL Accelerator and Verification}
+\end{itemize}
+
+\listoffigures
+
+\newpage
+
+% ==========================================================
+% 1. Model
+% ==========================================================
+\headingOne{Model Training and W4A4 Quantization}
+\label{sec:model}
+\begin{sectioncontent}
+
+\headingTwo{Experiment}
+The FP32 model (seed 42) was fine-tuned with Brevitas W4A4 QAT; checkpoints
+were selected on a held-out validation split. All platforms use this single
+checkpoint (\texttt{artifacts/seed42-v1}). BatchNorm is folded into
+per-channel integer thresholds for the integer-only reference and exports.
+
+\headingTwo{Results}
+\begin{center}
+\begin{tabular}{lrrl}
+\toprule
+Model & Selected epoch & Top-1 test accuracy & Test images \\
+\midrule
+FP32 & 89 & 83.74\% & 10{,}000 \\
+Brevitas W4A4 & 30 & 81.57\% & 10{,}000 \\
+Integer-only reference & --- & 81.62\% & 10{,}000 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{figure}[h]
+    \centering
+    \begin{subfigure}{0.49\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{seed42-v1/fp32-learning-curves.png}
+        \caption{FP32 training}
+    \end{subfigure}\hfill
+    \begin{subfigure}{0.49\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{seed42-v1/w4a4-learning-curves.png}
+        \caption{W4A4 QAT fine-tuning}
+    \end{subfigure}
+    \caption{Training and validation curves}
+    \label{fig:curves}
+\end{figure}
+
+\headingTwo{Conclusion}
+W4A4 costs 2.2 points of accuracy and stays above the 78\% target. The
+integer-only reference matches Brevitas on 9{,}978 of 10{,}000 test
+predictions, so it serves as the golden model for the RTL weights, thresholds
+and vectors (\texttt{artifacts/seed42-v1/hw}) and the QONNX graph
+(\texttt{artifacts/seed42-v1/qonnx}).
+
+\end{sectioncontent}
+
+\newpage
+% ==========================================================
+% 2. Workload
+% ==========================================================
+\headingOne{Analytical Workload and Roofline}
+\label{sec:workload}
+\begin{sectioncontent}
+
+\headingTwo{Experiment}
+\TODO[Describe the analytical method: per-layer parameters, MACs/FLOPs,
+compulsory memory traffic and operational intensity under FP32 and
+W4A4/INT8, and the Tesla T4 Roofline ceilings used.]
+
+\headingTwo{Results}
+\begin{center}
+\begin{tabular}{lrrrrr}
+\toprule
+Layer & Params & MACs & Traffic (B) & FP32 (op/B) & W4A4 (op/B) \\
+\midrule
+Conv1 & \TODO & \TODO & \TODO & \TODO & \TODO \\
+Conv2 & \TODO & \TODO & \TODO & \TODO & \TODO \\
+Conv3 & \TODO & \TODO & \TODO & \TODO & \TODO \\
+FC1   & \TODO & \TODO & \TODO & \TODO & \TODO \\
+FC2   & \TODO & \TODO & \TODO & \TODO & \TODO \\
+\midrule
+Total & \TODO & \TODO & \TODO & \TODO & \TODO \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{figure}[h]
+    \centering
+    \fbox{\parbox[c][5cm][c]{0.7\linewidth}{\centering\TODO[Roofline figure]}}
+    \caption{TinyCNV layers on the Tesla T4 Roofline}
+    \label{fig:roofline}
+\end{figure}
+
+\headingTwo{Conclusion}
+\TODO[Which layers are memory- or compute-bound, and what this implies for
+the accelerator.]
+
+\end{sectioncontent}
+
+\clearpage
+% ==========================================================
+% 3. GPU
+% ==========================================================
+\headingOne{GPU Baseline Benchmark}
+\label{sec:gpu}
+\begin{sectioncontent}
+
+\headingTwo{Experiment}
+Full CIFAR-10 test set on an NVIDIA Tesla T4 (PyTorch 2.7.1, CUDA 12.6) at
+batch 1 and 64. Latency uses CUDA events; power is board-level NVML (idle
+27.7\,W).
+
+\begin{note}
+\notelabel
+W4A4 runs as Brevitas fake quantization in floating point, so its GPU
+timings reflect quantizer overhead, not low-bit arithmetic.
+\end{note}
+
+\headingTwo{Results}
+Latency is the median per image; throughput is the mean of full passes.
+
+\begin{center}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{llrrrrr}
+\toprule
+Model & Batch & Accuracy & Latency (ms/img) & Throughput (FPS) & Power (W) & Energy (mJ/img) \\
+\midrule
+FP32 & 1  & 83.74\% & 0.533 & 1{,}627  & 28.7 & 17.81 \\
+FP32 & 64 & 83.74\% & 0.011 & 77{,}853 & 51.6 & 0.67 \\
+W4A4 & 1  & 81.63\% & 10.01 & 97       & 30.8 & 318.34 \\
+W4A4 & 64 & 81.53\% & 0.158 & 6{,}157  & 34.7 & 5.64 \\
+\bottomrule
+\end{tabular}}
+\end{center}
+
+\begin{figure}[h]
+    \centering
+    \includegraphics[width=\linewidth]{gpu/nvml/plots/latency_throughput.png}
+    \caption{GPU latency per image and throughput (log scale)}
+    \label{fig:gpu_latency}
+\end{figure}
+
+\begin{figure}[h]
+    \centering
+    \includegraphics[width=\linewidth]{gpu/nvml/plots/layer_breakdown.png}
+    \caption{Forward time by layer from per-module CUDA events}
+    \label{fig:gpu_layers}
+\end{figure}
+
+\begin{figure}[h]
+    \centering
+    \includegraphics[width=\linewidth]{gpu/nvml/plots/power_trace.png}
+    \caption{GPU board power during the timed passes}
+    \label{fig:gpu_power}
+\end{figure}
+
+\headingTwo{Amdahl's Law}
+If a fraction $f$ of the forward time is accelerated by a factor $s$ and the
+rest is unchanged, the overall speed-up is
+\begin{equation}
+    S(s) = \frac{1}{(1-f) + \dfrac{f}{s}},
+    \qquad
+    S_{\max} = \lim_{s\to\infty} S(s) = \frac{1}{1-f}.
+    \label{eq:amdahl}
+\end{equation}
+We take $f$ from the per-layer CUDA-event profile (\Cref{fig:gpu_layers}),
+as the share of forward time spent in Conv2D ($f_{\text{conv}}$) or in
+Conv2D and FC ($f_{\text{conv+fc}}$):
+\begin{equation}
+    f_{\text{conv}} = \frac{\sum_{\ell \in \{\text{conv1..3}\}} t_\ell}{t_{\text{forward}}},
+    \qquad
+    f_{\text{conv+fc}} = \frac{\sum_{\ell \in \{\text{conv1..3},\,\text{fc1,2}\}} t_\ell}{t_{\text{forward}}}.
+\end{equation}
+
+\begin{center}
+\begin{tabular}{llrrrr}
+\toprule
+Model & Batch & $f_{\text{conv}}$ & $S_{\max}$ & $f_{\text{conv+fc}}$ & $S_{\max}$ \\
+\midrule
+FP32 & 1  & 0.168 & $1.20\times$ & 0.263 & $1.36\times$ \\
+FP32 & 64 & 0.193 & $1.24\times$ & 0.286 & $1.40\times$ \\
+W4A4 & 1  & 0.377 & $1.61\times$ & 0.629 & $2.69\times$ \\
+W4A4 & 64 & 0.384 & $1.62\times$ & 0.633 & $2.72\times$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+For example, FP32 at batch 1 gives $S_{\max} = 1/(1-0.168) = 1.20\times$:
+even an infinitely fast convolution engine saves at most 17\% of the time.
+
+\headingTwo{Conclusion}
+Batching raises FP32 throughput $48\times$ and cuts energy per image
+$26\times$. Convolution and FC layers take only 26--29\% of FP32 forward
+time; the rest is BatchNorm, ReLU, pooling and launch gaps. By
+\Cref{eq:amdahl}, accelerating Conv2D alone caps the FP32 speed-up at
+$1.20$--$1.24\times$, so the accelerator must also cover the element-wise
+layers (fused BatchNorm, ReLU and pooling).
+
+\end{sectioncontent}
+
+\clearpage
+% ==========================================================
+% 4. Timeloop
+% ==========================================================
+\headingOne{Timeloop Dataflow Exploration}
+\label{sec:timeloop}
+\begin{sectioncontent}
+
+\headingTwo{Experiment}
+We modeled an $8\times8$ PE array with per-PE register files, an
+accumulation buffer, a shared global buffer and main memory in Timeloop
+v3.0.3 / Accelergy 0.3, and compared weight-stationary (WS) and
+output-stationary (OS) dataflows on all five layers.
+
+\begin{note}
+\notelabel
+Energies use relative ERT units (1 = one 16-bit RF read) and rank dataflows
+only; they are not power estimates.
+\end{note}
+
+\headingTwo{Results}
+\begin{center}
+\begin{tabular}{llrrr}
+\toprule
+Layer & Dataflow & Cycles & Utilization & Energy/MAC \\
+\midrule
+Conv2 & WS & 18{,}432 & 1.00 & 1.777 \\
+Conv2 & OS & 18{,}432 & 1.00 & 1.770 \\
+Conv3 & WS & 18{,}432 & 1.00 & 2.233 \\
+Conv3 & OS & 18{,}432 & 1.00 & 2.124 \\
+\midrule
+Network & WS & 59{,}693 & --- & 10.02\,M total \\
+Network & OS & 52{,}096 & --- & 9.63\,M total \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+On Conv2 and Conv3 both dataflows reach full utilization and their energy is
+within 5\%; a larger mapper search later gave WS 7--9\% less on-chip energy
+there, so these two layers do not separate the dataflows. Over the network OS needs 13\%
+fewer cycles, mainly because it keeps Conv1 (three input channels) at full
+utilization while WS reaches 38\%. Scaling each energy class by $0.25\times$
+or $4\times$ favours WS on Conv2 and Conv3 only if RF accesses are much more
+expensive, or accumulation-buffer accesses much cheaper, than modeled.
+
+\headingTwo{Architecture Exploration}
+Around the OS design we varied the array size, memory-port width, global
+buffer capacity and weight residency, with Conv1 modeled at its real 8-bit
+input (two 4-bit passes) and FC output neurons mapped on both array axes.
+
+\begin{center}
+\begin{tabular}{lrrr}
+\toprule
+Configuration & Network cycles & EDP vs.\ $8\times8$ & Total energy \\
+\midrule
+$8\times8$, 16\,KiB GLB, 64-bit ports & 55{,}104 & 1.00 & 10.11\,M \\
+$4\times4$ & 211{,}264 & 3.81 & 10.05\,M \\
+$16\times16$, 64-bit ports & 29{,}760 & 0.55 & 10.38\,M \\
+$8\times8$, 8\,KiB GLB & 58{,}944 & 1.05 & 9.92\,M \\
+$8\times8$, 32\,KiB GLB & 54{,}976 & 1.02 & 10.29\,M \\
+$8\times8$, weights in on-chip BRAM & 55{,}104 & 0.34 & 3.43\,M \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The $8\times8$ array with a 16\,KiB GLB is the balanced point: $4\times4$ is
+3.8$\times$ worse in EDP, and $16\times16$ is limited by memory bandwidth
+unless the ports are widened to 128 bits. Mapping FC output neurons on both
+array axes brings FC1 from 8{,}192 to 4{,}352 cycles under OS. Keeping the
+44\,KiB of 4-bit weights in on-chip BRAM cuts the modeled energy by 66\%,
+more than any dataflow or array choice.
+
+\begin{note}
+\notelabel
+Row stationary, the Eyeriss dataflow from the lectures, was not adopted. Its
+gain comes from reducing traffic above the PE, which is only 14--21\% of the
+energy per MAC on our convolution layers once weights are on chip, and a
+$3\times3$ filter fills only 6 of the 8 array rows. On Conv2 it took 24{,}576
+cycles (0.75 utilization) against 18{,}432 for OS, with higher on-chip energy,
+and it would need an inter-PE partial-sum chain.
+\end{note}
+
+\headingTwo{Conclusion}
+We selected OS with eight output channels by eight output pixels as the RTL
+dataflow, and recommend mapping FC output neurons on both array axes and keeping
+weights resident in BRAM. Full tables are in the \texttt{summary.md} files under
+\texttt{results/timeloop/}.
+
+\end{sectioncontent}
+
+% ==========================================================
+% 5. RTL
+% ==========================================================
+\headingOne{Custom RTL Accelerator and Verification}
+\label{sec:rtl}
+\begin{sectioncontent}
+
+\headingTwo{Experiment}
+The SystemVerilog accelerator (\texttt{rtl/}) runs all five layers
+sequentially on one $8\times8$ output-stationary PE array
+(\Cref{fig:rtl_top,fig:rtl_pe}).
+
+\tikzset{
+    blk/.style={draw, rounded corners=2pt, fill=#1, align=center,
+                font=\footnotesize, inner sep=4pt},
+    blk/.default=white,
+    pe/.style={draw, fill=blue!12, minimum size=5mm, inner sep=0pt,
+               font=\tiny},
+    arr/.style={-{Stealth[length=2mm]}, semithick},
+    lbl/.style={font=\scriptsize, inner sep=1pt},
+}
+
+\begin{figure}[h]
+\centering
+\begin{tikzpicture}[node distance=6mm and 10mm]
+    % 8x8 PE array
+    \foreach \r in {0,...,7} {
+        \foreach \c in {0,...,7} {
+            \node[pe] (pe-\r-\c) at (0.62*\c, -0.62*\r) {};
+        }
+    }
+    \node[draw, dashed, inner sep=4pt, fit=(pe-0-0)(pe-7-7)] (array) {};
+
+    % Weight bus (rows) and input bus (columns)
+    \coordinate (wbus) at ($(pe-0-0.west)+(-1.1,0)$);
+    \coordinate (abus) at ($(pe-0-0.north)+(0,1.0)$);
+    \draw[very thick] (wbus) -- (wbus |- pe-7-0.west);
+    \draw[very thick] (abus) -- (abus -| pe-0-7.north);
+    \foreach \r in {0,...,7} {
+        \draw[arr] (wbus |- pe-\r-0.west) --
+            node[lbl, above, pos=0.4] {W\r} (pe-\r-0.west);
+    }
+    \foreach \c in {0,...,7} {
+        \draw[arr] (abus -| pe-0-\c.north) --
+            node[lbl, right, pos=0.45] {A\c} (pe-0-\c.north);
+    }
+
+    % Memories
+    \node[blk=orange!12, left=17mm of wbus |- array.center] (wmem)
+        {W4 weights\\$11{,}254\times32$\,b};
+    \node[blk=green!12, above=8mm of abus -| array.north] (gb)
+        {Global buffer: RGB8 / A4 features\\2 pages $\times$ 8 banks};
+    \draw[arr] (wmem.east) -- node[lbl, above] {8 weights}
+        (wmem.east -| wbus);
+    \draw[arr] (gb.south) -- node[lbl, right] {8 inputs}
+        (gb.south |- abus);
+
+    % Post-processing
+    \node[blk=gray!12, below=8mm of array] (act)
+        {Folded BN + ReLU\\unsigned A4 output};
+    \node[blk=gray!12, below=6mm of act] (pool) {$2\times2$ MaxPool};
+    \draw[arr] (array.south) -- node[lbl, right] {signed 32-bit sum} (act);
+    \draw[arr] (act) -- (pool);
+    \node[lbl, left=12mm of act, align=right] (thr)
+        {15 thresholds\\direction bit};
+    \draw[arr] (thr) -- (act);
+
+    % Write-back loop to the global buffer
+    \coordinate (loop) at ($(array.east)+(1.6,0)$);
+    \draw[arr] (pool.east) -| (loop) |- (gb.east);
+    \draw[arr] (act.east) -- node[lbl, above] {FC1}
+        (act.east -| loop);
+    \node[lbl, right=1pt of loop, align=left] {next-layer\\page};
+
+    % FC2 output
+    \draw[arr] ($(array.south)+(-0.35,-0.25)$) -- ++(-2.8,0)
+        node[lbl, left] {FC2 logits};
+\end{tikzpicture}
+\caption{Accelerator datapath ($8\times8$ PE array): Conv1--3 and FC1 drain through BN/ReLU
+(and pooling for convolutions) into the other buffer page; FC2 outputs logits}
+\label{fig:rtl_top}
+\end{figure}
+
+\begin{figure}[h]
+\centering
+\begin{tikzpicture}[node distance=7mm and 9mm]
+    \node[blk=orange!12] (iso) {Isolation};
+    \node[blk, circle, inner sep=1pt, right=of iso] (mul) {$\times$};
+    \node[blk, circle, inner sep=1pt, right=of mul] (add) {$+$};
+    \node[blk=blue!12, right=of add] (rf)
+        {Partial-sum RF\\$8\times$ signed 18\,b};
+    \draw[arr] ($(iso.west)+(-1.4,0)$) node[lbl, left] {row weight} -- (iso);
+    \draw[arr] (iso) -- (mul);
+    \draw[arr] (mul) -- (add);
+    \draw[arr] (add) -- (rf);
+    \draw[arr] (rf.south) -- ++(0,-0.45) -| (add.south);
+    \draw[arr] ($(rf.north)+(0,0.7)$) node[lbl, above] {slot$_i$} -- (rf.north);
+    \draw[arr] (rf.east) -- ++(1.0,0) node[lbl, right, align=left]
+        {sign extension\\on drain};
+    % Column input feeds the multiplier and the zero detector
+    \coordinate (col) at ($(mul.north)+(0,1.0)$);
+    \node[lbl, above] at (col) {column input};
+    \draw[arr] (col) -- (mul.north);
+    \coordinate (zd) at ($(col)+(0,-0.35)$);
+    \draw[arr, dashed] (zd) -| (iso.north);
+    \node[lbl, left] at (iso.north |- zd) {zero detect (\texttt{ZERO\_GATING=1})};
+\end{tikzpicture}
+\caption{Processing element: one MAC updates one partial-sum slot per cycle;
+a zero activation isolates the multiplier and inhibits the write (Track A)}
+\label{fig:rtl_pe}
+\end{figure}
+
+The system testbench loads only the image, weights and thresholds, then
+checks every intermediate sum, activation code, pooled output and logit by
+index against the integer-only reference (Verilator 5.020).
+
+\headingTwo{Results}
+\begin{itemize}[leftmargin=*]
+    \item 16 held-out validation images and the 16 exported test-set golden
+    vectors pass bit-exactly with gating on and off.
+    \item Each inference takes 80{,}974 busy cycles (52{,}096 issue,
+    28{,}746 drain, 132 clear/flush).
+    \item Over 16 images, zero gating cut enabled accumulator writes by
+    45.8\% (45.9\,M $\rightarrow$ 24.9\,M) with identical outputs.
+\end{itemize}
+
+\begin{center}
+\begin{tabular}{lcc}
+\toprule
+Post-route metric (\texttt{xczu9eg-ffvb1156-2-e}) & Gating off & Gating on \\
+\midrule
+Fmax (MHz), WNS $\geq 0$ & \TODO & \TODO \\
+Latency (ms/img) & \TODO & \TODO \\
+Throughput (FPS) & \TODO & \TODO \\
+LUTs / FFs (\%) & \TODO & \TODO \\
+BRAM / DSPs (\%) & \TODO & \TODO \\
+Power, SAIF-annotated (W) & \TODO & \TODO \\
+Energy (mJ/img) & \TODO & \TODO \\
+Bit-accurate test accuracy (\%) & \TODO & \TODO \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\headingTwo{Conclusion}
+The RTL is functionally correct, and its issue cycles match the 52{,}096
+predicted by Timeloop for OS. The gating result is a switching-activity
+reduction only. \TODO[Vivado implementation and SAIF capture are scripted
+but not yet run; conclude on timing, resources and the power effect of
+gating once the reports exist.]
+
+\end{sectioncontent}
+
+\end{document}
