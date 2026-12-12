@@ -1,0 +1,67 @@
+{
+  "checkpoint_sha256": "88869487bb6a106b74271bff53f2df8e525b97812f1eea9fab96c0dc118e2bed",
+  "samples": 16,
+  "validation_indices": [
+    45127,
+    11340,
+    29213,
+    39048,
+    28664,
+    33008,
+    35635,
+    5795,
+    20559,
+    6413,
+    30890,
+    33611,
+    1434,
+    15002,
+    49479,
+    18959
+  ],
+  "device": "cpu",
+  "torch_version": "2.7.1+cpu",
+  "affine_tolerance": {
+    "rtol": 5e-05,
+    "atol": 2e-05
+  },
+  "scope": "Independent BN stages on Brevitas inputs, not integer-only network inference",
+  "stages": {
+    "conv1": {
+      "elements": 262144,
+      "activation_code_mismatches": 0,
+      "max_activation_code_error": 0,
+      "max_bn_absolute_error": 2.3913020479326974e-06,
+      "accumulator_bound_max": 28815,
+      "negative_slopes": 0,
+      "zero_slopes": 0
+    },
+    "conv2": {
+      "elements": 131072,
+      "activation_code_mismatches": 0,
+      "max_activation_code_error": 0,
+      "max_bn_absolute_error": 2.305014646708514e-06,
+      "accumulator_bound_max": 4350,
+      "negative_slopes": 0,
+      "zero_slopes": 0
+    },
+    "conv3": {
+      "elements": 65536,
+      "activation_code_mismatches": 0,
+      "max_activation_code_error": 0,
+      "max_bn_absolute_error": 1.766098358446655e-06,
+      "accumulator_bound_max": 9300,
+      "negative_slopes": 0,
+      "zero_slopes": 0
+    },
+    "fc1": {
+      "elements": 1024,
+      "activation_code_mismatches": 0,
+      "max_activation_code_error": 0,
+      "max_bn_absolute_error": 8.715654373769866e-07,
+      "accumulator_bound_max": 31980,
+      "negative_slopes": 0,
+      "zero_slopes": 0
+    }
+  }
+}

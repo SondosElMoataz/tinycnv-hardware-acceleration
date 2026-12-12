@@ -1,6 +1,7 @@
 # Execution plan
 
-Assigned workstream: Phase 1 model implementation, training and quantization.
+Assigned workstream: model implementation, training, quantization and
+checkpoint-derived model-to-hardware artifacts.
 Read [AGENTS.md](../AGENTS.md) and [requirements.md](requirements.md) before work.
 Status: `pending`, `in_progress`, `blocked`, `done`. Resume the first incomplete
 task with completed dependencies; verify acceptance before marking it done.
@@ -23,13 +24,46 @@ task with completed dependencies; verify acceptance before marking it done.
 
 - This workstream supplies the trained PyTorch/Brevitas reference, checkpoint
   identity, preprocessing, tensor layouts, numerical conventions and accuracy.
-- QONNX export/cleanup, integer `.hex`/`.mem` weights, per-layer golden vectors
-  and BatchNorm folding have no assigned owner. Packing, scale/bias encoding,
-  rounding equivalence and integer-logit conversion require agreement with
-  consumers before implementation. Export is not a dependency of model training.
+- The model workstream now owns BatchNorm folding, the integer reference and
+  checkpoint-derived weight/vector/QONNX export preparation. Consumer interface
+  agreement is still required; exports do not imply RTL or FINN compilation.
 - Workload analysis, Roofline/Amdahl modeling, GPU benchmarking, Timeloop, RTL
   and FINN compilation are separate workstreams. CUDA may be used for training;
   do not add hardware performance or power measurements.
+
+## Model-to-hardware handoff
+
+Inventory: trained models, selected checkpoints, measured results, configurations,
+learning curves and reference loading/evaluation are present. No BatchNorm folding,
+integer reference, integer/vector exports or QONNX graph existed before these
+tasks. `analysis/`, `gpu/`, `timeloop/`, `rtl/` and `finn/` contain placeholders;
+their implementation remains with the other workstreams. P1-M07's initialization
+provenance gap does not prevent deriving artifacts from the retained checkpoint.
+
+| ID | Task | Dependencies | Acceptance criteria | Status |
+| --- | --- | --- | --- | --- |
+| H01 | Integer arithmetic contract and BatchNorm folding | P1-M08 | Preserve W4 codes/checkpoint; fold four inference BatchNorms into signed per-channel affine coefficients and integer activation thresholds. Specify rounding, saturation, negative/zero slopes and accumulator bounds; test ties and compare real-checkpoint stages on CPU, recording disagreements rather than assuming equivalence. | done |
+| H02 | Integer-only TinyCNV reference | H01 | Integer RGB, padding, five integer MAC layers, threshold/ReLU, pooling and CHW flatten; signed 32-bit logits with explicit scale and overflow checks. Layer traces and held-out evaluation compare integer codes/logits/predictions to Brevitas, report every discrepancy and actual accuracy. No retraining. | pending |
+| H03 | Integer weights, thresholds and golden vectors | H02; RTL interface agreement | Export signed W4 `.hex`/`.mem`, thresholds/bias, scales, labels and layer vectors for fixed real CIFAR-10 indices; define packing/order/endianness, shape, dtype and boundaries. Round-trip decode and exact integer-reference comparison; include checkpoint/file hashes and commands. | pending |
+| H04 | QONNX export and cleanup | H01; FINN consumer interface agreement | Export the same checkpoint using installed supported Brevitas/QONNX APIs; preserve quantization/layouts, validate graph and sample outputs before/after cleanup. Record versions, hashes and differences from H02; no FINN build. | pending |
+
+Cross-workstream interfaces to agree before H03/H04: OIHW/OI weight order, NCHW
+activation order and CHW flatten; nibble placement, word size and endianness;
+threshold direction/tie comparison, coefficient/storage widths and overflow;
+FC2 integer-logit scale; pre/post-activation and pre/post-pool vector boundaries;
+QONNX tensor layouts, quantization operators and FINN-supported graph transforms.
+H01 defines a CPU reference representation, not a finalized bus or memory format.
+Original `configs/model.yaml`, trained checkpoints and imported evidence remain
+unchanged. Integer behavior and accuracy require H02 validation, not inference
+from the fake-quantized training representation.
+
+External dependencies only (no implementation assigned here): workload analysis
+and CUDA benchmarking can consume P1-M08 now; Roofline/Amdahl need workload and
+GPU measurements; Timeloop needs workload shapes and agreed integer widths; RTL
+needs H02/H03 plus its own Timeloop decisions; FINN compilation needs H04 plus
+consumer compatibility checks. Week 12 still requires the other teams' analysis,
+GPU results, Timeloop exploration and all-layer RTL verification. Training logs
+and accuracy reports are not GPU latency, throughput or power benchmarks.
 
 ## Progress
 
@@ -134,5 +168,23 @@ task with completed dependencies; verify acceptance before marking it done.
 Reference artifacts and their loading/evaluation handoff (P1-M08) are complete
 independently of P1-M07's unresolved initialization provenance. FP32 results and
 QAT evaluation are verified; P1-M07 is not marked complete without that evidence.
-Integer/QONNX exports, folding and golden vectors still need assigned owners and
-agreed interfaces; they are not completed by this handoff.
+Integer/QONNX exports and golden vectors remain pending under H02–H04; final
+hardware encodings still require consumer agreement.
+
+- H01: [folding compiler and audit](../model/folding.py) and the
+  [arithmetic contract](requirements.md#batchnorm-folding-reference-h01) preserve
+  the trained W4 codes and freeze the four BatchNorms into signed affine terms
+  and integer activation thresholds. Binary-rational threshold compilation
+  handles nearest-even ties, zero/negative slopes and saturation without
+  re-quantizing weights. [CPU audit](../results/seed42-v1/bn-folding.json) of the
+  retained checkpoint on 16 fixed CIFAR-10 validation images covers 459,776
+  activation codes with zero mismatches; maximum pre-activation error is
+  2.3914e-6. Each stage receives original Brevitas inputs, so full-network
+  integer equivalence and accuracy remain H02, not a completed claim.
+  Four new tests cover rational rounding, signed/constant folds, invalid inputs,
+  bounds and unchanged checkpoint state. Verification: 36 tests pass with one
+  upstream warning; Ruff, format, lockfile and diff checks pass. Both final
+  checkpoint hashes and original `configs/model.yaml` are unchanged.
+
+Next: H02, integer-only network propagation and measured comparison. Do not
+produce hardware goldens or claim integer accuracy from H01's per-stage audit.

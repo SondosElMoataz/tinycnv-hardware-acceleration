@@ -241,12 +241,32 @@ by four correctly classified images. Each CPU report reproduced its metrics
 exactly after reload. Original CUDA results remain the reported experiment;
 cross-device numerical equivalence is not claimed.
 
-Outstanding exports have **no assigned owner**: cleaned QONNX, packed integer
-`.hex`/`.mem` weights, scale/bias encoding, BatchNorm folding or thresholds,
-integer-logit rounding/overflow conventions, and per-layer golden vectors.
-Export owners must agree these interfaces with consumers and verify equivalence
-against the retained checkpoint hashes. Reference-model handoff does not complete
-these exports or establish the full QAT run's missing initialization provenance.
+The model workstream prepares checkpoint-derived integer/vector/QONNX artifacts;
+consumer packing/layout agreement is still needed. Integer-only network inference,
+packed `.hex`/`.mem` weights, golden vectors and cleaned QONNX remain pending in
+[H02–H04](docs/PLAN.md#model-to-hardware-handoff). RTL and FINN compilation remain
+other workstreams. Reference-model handoff does not complete these exports or
+establish the full QAT run's missing initialization provenance.
+
+### BatchNorm folding reference
+
+`model.folding` implements H01: frozen BatchNorm folding into per-channel affine
+coefficients and integer activation thresholds, preserving the learned W4 codes.
+The [arithmetic contract](docs/requirements.md#batchnorm-folding-reference-h01)
+defines half-code ties, saturation, negative/zero slopes and accumulator bounds.
+Reproduce the CPU audit without training or modifying checkpoints:
+
+```bash
+uv run --locked --extra cpu python -m model.folding --checkpoint artifacts/seed42-v1/w4a4/best.pt --data-root data --samples 16 --output checkpoints/bn-folding-local.json
+```
+
+Use existing CIFAR-10 data and a fresh output filename. The retained
+[audit](results/seed42-v1/bn-folding.json) compares all four BatchNorm stages
+independently on the first 16 validation images: 459,776 activation codes, zero
+disagreements, maximum pre-activation error 2.4e-6. Each stage receives Brevitas
+inputs; this is not full integer-only network inference, an accuracy evaluation,
+or a proof of equivalence on every input. Threshold application is integer-only;
+the offline compiler uses floating point. Serialized hardware formats remain open.
 
 ### Lightning AI Studio: P1-M06 and P1-M07
 

@@ -25,8 +25,51 @@ tensor layouts, flatten order, quantization parameters and weight packing so
 that RTL and FINN can reproduce the reference outputs.
 
 The model workstream's current numerical choices are recorded in
-[configs/model.yaml](../configs/model.yaml). Deployment export encodings and
-folding remain open interface decisions, not verified hardware behavior.
+[configs/model.yaml](../configs/model.yaml). Deployment encodings remain open;
+the folding reference below does not establish verified hardware behavior.
+
+### BatchNorm folding reference (H01)
+
+The CPU compiler in `model.folding` preserves the checkpoint's W4 codes and
+learned scales. It does not multiply BatchNorm into weights and re-quantize them.
+For a bias-free layer, let `A = sum(q_input * q_weight)`, input/weight/output
+scales be `s_x`, `s_w`, `s_y`, and frozen BatchNorm parameters be gamma, beta,
+mean and variance. Compute offline in binary64:
+
+```text
+alpha = gamma / sqrt(variance + epsilon)
+gain = s_x * s_w * alpha / s_y
+offset = (beta - mean * alpha) / s_y
+q_output = clamp(round_to_nearest_ties_to_even(gain * A + offset), 0, 15)
+```
+
+Each channel compiles 15 integer thresholds and a direction `d = sign(gain)`
+(use +1 for zero). Set `q_output = count(d * A >= threshold[k])`, k=1..15.
+For nonzero gain, the boundary is `(k - 1/2 - offset) / abs(gain)`: use its
+ceiling for even k, and floor plus one for odd k. Exact rational arithmetic
+on the compiled binary64 coefficients resolves half-code ties. Zero slopes
+produce the saturated rounded constant offset. Negative gamma reverses the
+comparison direction, not the weight codes. Pooling stays after activation;
+it must not be commuted across a negative BatchNorm slope.
+
+For unsigned inputs bounded by Q, each channel has the conservative domain
+`-B <= A <= B`, `B = Q * sum(abs(q_weight))`. Thresholds below -B or above B
+use -B/B+1 sentinels. Input Q is 255 for Conv1, 15 otherwise. The five worst-case
+dot-product bounds are 48,195, 15,120, 30,240, 107,520 and 6,720. Signed 32-bit
+accumulation suffices; overflow/wrapping is forbidden. Host audit uses int64.
+Hidden codes remain unsigned 4-bit; padding is integer zero, pooling is max,
+and flatten order stays CHW. H02 must validate the full integer path and FC2's
+signed 32-bit raw sums with common logit scale `s_x * s_w`.
+
+This is a folding reference contract, not an approved memory/bus encoding.
+Threshold application uses integers only; compilation uses floating point.
+Binary64 reassociation and FP32 Brevitas kernels are not generally bit-equivalent.
+The audit records per-stage activation-code disagreements on identical Brevitas
+inputs and checks pre-activation values with `rtol=5e-5`, `atol=2e-5`. It does
+not feed integer stage outputs through the whole network or establish accuracy.
+H02/H03 must resolve/quantify differences before vectors are called hardware
+goldens; H04 must separately validate QONNX behavior. Shared layouts, packing,
+storage widths and export acceptance remain listed in [PLAN.md](PLAN.md).
 
 ## Analysis and evaluation
 
