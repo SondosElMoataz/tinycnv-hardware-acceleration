@@ -16,6 +16,7 @@ dependencies = [
     "nvidia-ml-py",
     "tqdm",
     "pyyaml",
+    "onnxoptimizer>=0.4.2",
 ]
 
 [project.optional-dependencies]

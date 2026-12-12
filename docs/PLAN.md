@@ -1,8 +1,8 @@
 # Execution plan
 
 Assigned workstreams: model implementation, FP32 training and Brevitas W4A4
-QAT; Timeloop/Accelergy dataflow exploration (TL tasks). H01 was completed here;
-H02–H04 are owned by other team members.
+QAT, Timeloop/Accelergy dataflow exploration, custom RTL simulation and the
+integer/QONNX exports (H01–H04).
 Read [AGENTS.md](../AGENTS.md) and [requirements.md](requirements.md) before work.
 Status: `pending`, `in_progress`, `blocked`, `done`. Resume the first incomplete
 task with completed dependencies; verify acceptance before marking it done.
@@ -28,28 +28,23 @@ task with completed dependencies; verify acceptance before marking it done.
 - Agreed team responsibilities: BatchNorm folding, the integer-only reference,
   `.hex`/`.mem` export and golden vectors (H01–H03) belong to the
   workload/export member, who also owns the RTL Global Buffer and testbenches.
-  QONNX export (H04, Week 14) belongs to the GPU/Timeloop member. H01 was
-  implemented in this workstream and is handed over as the folding reference.
-  Do not implement H02–H04 here unless they are explicitly reassigned.
-- Workload analysis, Roofline/Amdahl modeling, GPU benchmarking, RTL and FINN
+  QONNX export (H04, Week 14) belongs to the GPU/Timeloop member. H01–H04
+  were reassigned to and implemented in this workstream.
+- Workload analysis, Roofline/Amdahl modeling, GPU benchmarking and FINN
   compilation are separate workstreams; Timeloop exploration is tracked below. CUDA may be used for training;
   do not add hardware performance or power measurements.
 
 ## Model-to-hardware handoff
 
-Inventory: trained models, selected checkpoints, measured results, configurations,
-learning curves and reference loading/evaluation are present. No BatchNorm folding,
-integer reference, integer/vector exports or QONNX graph existed before these
-tasks. `analysis/`, `gpu/`, `rtl/` and `finn/` contain placeholders;
-their implementation remains with the other workstreams. H02–H04 stay `pending`
-with the owners listed above.
+The integer reference, hardware vectors and QONNX graph are exported from the
+retained W4A4 checkpoint. Formats are in [hw/README.md](../artifacts/seed42-v1/hw/README.md).
 
 | ID | Task | Dependencies | Acceptance criteria | Status |
 | --- | --- | --- | --- | --- |
 | H01 | Integer arithmetic contract and BatchNorm folding | P1-M08 | Preserve W4 codes/checkpoint; fold four inference BatchNorms into signed per-channel affine coefficients and integer activation thresholds. Specify rounding, saturation, negative/zero slopes and accumulator bounds; test ties and compare real-checkpoint stages on CPU, recording disagreements rather than assuming equivalence. | done |
-| H02 | Integer-only TinyCNV reference | H01 | Integer RGB, padding, five integer MAC layers, threshold/ReLU, pooling and CHW flatten; signed 32-bit logits with explicit scale and overflow checks. Layer traces and held-out evaluation compare integer codes/logits/predictions to Brevitas, report every discrepancy and actual accuracy. No retraining. | pending |
-| H03 | Integer weights, thresholds and golden vectors | H02; RTL interface agreement | Export signed W4 `.hex`/`.mem`, thresholds/bias, scales, labels and layer vectors for fixed real CIFAR-10 indices; define packing/order/endianness, shape, dtype and boundaries. Round-trip decode and exact integer-reference comparison; include checkpoint/file hashes and commands. | pending |
-| H04 | QONNX export and cleanup | H01; FINN consumer interface agreement | Export the same checkpoint using installed supported Brevitas/QONNX APIs; preserve quantization/layouts, validate graph and sample outputs before/after cleanup. Record versions, hashes and differences from H02; no FINN build. | pending |
+| H02 | Integer-only TinyCNV reference | H01 | Integer RGB, padding, five integer MAC layers, threshold/ReLU, pooling and CHW flatten; signed 32-bit logits with explicit scale and overflow checks. Layer traces and held-out evaluation compare integer codes/logits/predictions to Brevitas, report every discrepancy and actual accuracy. No retraining. | done |
+| H03 | Integer weights, thresholds and golden vectors | H02; RTL interface agreement | Export signed W4 `.hex`/`.mem`, thresholds/bias, scales, labels and layer vectors for fixed real CIFAR-10 indices; define packing/order/endianness, shape, dtype and boundaries. Round-trip decode and exact integer-reference comparison; include checkpoint/file hashes and commands. | done |
+| H04 | QONNX export and cleanup | H01; FINN consumer interface agreement | Export the same checkpoint using installed supported Brevitas/QONNX APIs; preserve quantization/layouts, validate graph and sample outputs before/after cleanup. Record versions, hashes and differences from H02; no FINN build. | done |
 
 Cross-workstream interfaces to agree before H03/H04: OIHW/OI weight order, NCHW
 activation order and CHW flatten; nibble placement, word size and endianness;
@@ -215,8 +210,8 @@ separate metadata framework.
 
 Reference artifacts and their loading/evaluation handoff (P1-M08) are complete.
 FP32 results, QAT evaluation and QAT initialization provenance are verified.
-Integer/QONNX exports and golden vectors remain pending under H02–H04; final
-hardware encodings still require consumer agreement.
+Integer/QONNX exports and golden vectors are complete (H02–H04). FINN
+compatibility of the QONNX graph is not yet checked by a FINN build.
 
 - H01: [folding compiler and audit](../model/folding.py) and the
   [arithmetic contract](requirements.md#batchnorm-folding-reference-h01) preserve
@@ -238,10 +233,26 @@ hardware encodings still require consumer agreement.
   `bn-folding.json` exactly, apart from the recorded torch version. 36 tests
   pass; Ruff, format and lockfile checks pass.
 
-The model workstream (SETUP-01, P1-M01–P1-M08, H01) is complete. Next: none in
-this workstream before Milestone 1; ENG-01 is deferred and non-blocking. H02–H04
-are pending with their owners. Do not produce hardware goldens or claim integer
-accuracy from H01's per-stage audit.
+- H02: [integer model](../model/integer_reference.py) runs all 10,000 CIFAR-10
+  test images with integer MACs, thresholds, pooling and integer FC2 logits
+  (`logit_scale` 0.042779). [Report](../results/seed42-v1/integer-test.json):
+  integer accuracy 81.62%; Brevitas in the same run 81.54% (81.57% in the
+  batch-64 report). 22 predictions differ. Code mismatches along each model's
+  own path: conv1 225, conv2 467, conv3 770, fc1 327 (rounding near ties,
+  then propagated). Largest sums stay below the folding bounds; FC2 peak 504.
+- H03: [export](../model/export_hw.py) writes `.hex`/`.mem` weights, thresholds,
+  pixels and per-layer vectors for test images 0–15 to
+  [artifacts/seed42-v1/hw](../artifacts/seed42-v1/hw/README.md), with labels,
+  logits, scales and SHA-256 in `manifest.json`. `weights.hex` and
+  `thresholds.hex` are byte-identical to the RTL fixtures.
+- H04: [export](../model/export_qonnx.py) writes raw and cleaned QONNX graphs
+  (Brevitas 0.13.4, QONNX 1.0.0, onnxoptimizer added) to
+  [artifacts/seed42-v1/qonnx](../artifacts/seed42-v1/qonnx).
+  [Report](../results/seed42-v1/qonnx-export.json): both match Brevitas on 100
+  test images (same predictions, max logit difference 1.9e-6). No FINN build.
+
+The model workstream (SETUP-01, P1-M01–P1-M08, H01–H04) is complete. ENG-01 is
+deferred and non-blocking.
 
 - TL-01: the existing Timeloop v3.0.3 install needed only `LD_LIBRARY_PATH` set to
   its build directory (the binaries have no RPATH); no rebuild. Reference smoke runs

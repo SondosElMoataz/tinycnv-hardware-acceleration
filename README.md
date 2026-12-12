@@ -246,11 +246,18 @@ by four correctly classified images. Each CPU report reproduced its metrics
 exactly after reload. Original CUDA results remain the reported experiment;
 cross-device numerical equivalence is not claimed.
 
-BatchNorm folding (H01) is complete. Integer-only network inference, packed
-`.hex`/`.mem` weights, golden vectors and cleaned QONNX remain pending in
-[H02–H04](docs/PLAN.md#model-to-hardware-handoff). They are owned by other team
-members and still need agreement on packing and layout with their consumers.
-Reference-model handoff does not complete these exports.
+BatchNorm folding and the hardware exports are complete
+([H01–H04](docs/PLAN.md#model-to-hardware-handoff)). The integer-only model
+reaches [81.62%](results/seed42-v1/integer-test.json) on the test set.
+
+```bash
+uv run --locked --extra cpu python -m model.integer_reference   # integer accuracy
+uv run --locked --extra cpu python -m model.export_hw           # .hex/.mem and golden vectors
+uv run --locked --extra cpu python -m model.export_qonnx        # QONNX graph for FINN
+```
+
+Outputs go to [artifacts/seed42-v1/hw](artifacts/seed42-v1/hw/README.md) and
+`artifacts/seed42-v1/qonnx`.
 
 ### BatchNorm folding reference
 

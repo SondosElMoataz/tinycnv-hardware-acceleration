@@ -1,0 +1,44 @@
+{
+  "checkpoint_sha256": "88869487bb6a106b74271bff53f2df8e525b97812f1eea9fab96c0dc118e2bed",
+  "split": "test",
+  "samples": 10000,
+  "integer_accuracy": 0.8162,
+  "brevitas_accuracy": 0.8154,
+  "same_prediction": 9978,
+  "different_prediction": 22,
+  "activation_code_mismatches": {
+    "conv1": [
+      225,
+      163840000
+    ],
+    "conv2": [
+      467,
+      81920000
+    ],
+    "conv3": [
+      770,
+      40960000
+    ],
+    "fc1": [
+      327,
+      640000
+    ]
+  },
+  "max_logit_difference": 31.999999303345856,
+  "logit_scale": 0.04277922213077545,
+  "max_abs_sum": {
+    "conv1": 9602,
+    "conv2": 715,
+    "conv3": 1167,
+    "fc1": 955,
+    "fc2": 504
+  },
+  "sum_bounds": {
+    "conv1": 28815,
+    "conv2": 4350,
+    "conv3": 9300,
+    "fc1": 31980
+  },
+  "torch": "2.7.1+cpu",
+  "brevitas": "0.13.4"
+}

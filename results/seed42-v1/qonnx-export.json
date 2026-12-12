@@ -1,0 +1,26 @@
+{
+  "checkpoint_sha256": "88869487bb6a106b74271bff53f2df8e525b97812f1eea9fab96c0dc118e2bed",
+  "test_images": 100,
+  "brevitas_accuracy": 0.84,
+  "raw": {
+    "file": "tinycnv_w4a4_raw.onnx",
+    "sha256": "30c345cf9aaea56f311a3775334d7df172f5323b21a546f581aea9878d588582",
+    "accuracy": 0.84,
+    "same_prediction_as_brevitas": 100,
+    "max_logit_difference": 1.9073486328125e-06
+  },
+  "clean": {
+    "file": "tinycnv_w4a4.onnx",
+    "sha256": "f94babeca5590b062b36d827c508fe373225e69f3cb5aa6873e5c8340c8ff129",
+    "accuracy": 0.84,
+    "same_prediction_as_brevitas": 100,
+    "max_logit_difference": 1.9073486328125e-06
+  },
+  "versions": {
+    "torch": "2.7.1+cpu",
+    "brevitas": "0.13.4",
+    "qonnx": "1.0.0",
+    "onnx": "1.23.2",
+    "onnxruntime": "1.32.0"
+  }
+}
