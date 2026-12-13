@@ -11,7 +11,13 @@ module tb_tinycnv_top;
     wire signed [31:0] sum;
     wire [3:0] code, write_code;
 
+    // NETLIST: post-route funcsim netlist for SAIF capture. It has no
+    // parameters and no RTL hierarchy, so activity counters are skipped.
+`ifdef NETLIST
+    tinycnv_top dut (
+`else
     tinycnv_top #(.ZERO_GATING(ZERO_GATING)) dut (
+`endif
         .clk_i(clk), .rst_ni(rst_n), .start_i(start),
         .load_i(load), .kind_i(kind), .addr_i(addr), .data_i(data),
         .busy_o(busy), .done_o(done), .layer_o(layer), .valid_o(valid),
@@ -22,12 +28,17 @@ module tb_tinycnv_top;
     // Count enabled MAC writes separately from issued operations. No activity
     // counters are synthesized into the accelerator.
     wire [63:0] issued, updated;
+`ifdef NETLIST
+    assign issued = '0;
+    assign updated = '0;
+`else
     for (genvar r=0; r<8; r++) begin : check_rows
         for (genvar c=0; c<8; c++) begin : check_cols
             assign issued[8*r+c] = dut.array_core.gen_row[r].gen_col[c].u_pe.u_mac.enable_i;
             assign updated[8*r+c] = dut.array_core.gen_row[r].gen_col[c].u_pe.u_mac.update;
         end
     end
+`endif
     integer operations, updates;
     always #5 clk <= ~clk;
 
@@ -64,6 +75,10 @@ module tb_tinycnv_top;
         $readmemh({dir,"/weights.hex"}, weights);
         $readmemh({dir,"/thresholds.hex"}, thresholds);
         repeat (2) @(negedge clk);
+`ifdef NETLIST
+        // glbl.v holds global set/reset for the first 100 ns.
+        repeat (10) @(negedge clk);
+`endif
         rst_n = 1;
         for (int i=0; i<11254; i++) send(1, i, weights[i]);
         for (int i=0; i<2816; i++) send(2, i, thresholds[i]);
@@ -105,8 +120,10 @@ module tb_tinycnv_top;
                 @(negedge clk);
             end
             if (!( &seen) || !( &written)) $fatal(1,"Missing outputs");
+`ifndef NETLIST
             if (operations != 2867840 || (ZERO_GATING ? updates >= operations : updates != operations))
                 $fatal(1, "Invalid operation counts %0d/%0d",updates,operations);
+`endif
             $display("PASS image=%0d gating=%0b cycles=%0d issued=%0d updates=%0d",
                      n,ZERO_GATING,cycles,operations,updates);
             @(negedge clk);

@@ -314,7 +314,7 @@ deferred and non-blocking.
 | RTL-01 | Output-stationary accelerator | H01, TL-05 | Run all five layers with banked memory and compare every sum, activation, pooled output and logit against checkpoint-derived fixtures | done |
 | RTL-02 | Zero gating | RTL-01 | Compare enabled MAC writes and exact outputs with gating off and on | done |
 | RTL-03 | Shared integer vectors | H02, H03 | Replay independently exported layer vectors with the agreed encoding | done |
-| RTL-04 | FPGA implementation | RTL-02, target device agreement | Post-route timing, resources and input-driven SAIF power for both variants | blocked |
+| RTL-04 | FPGA implementation | RTL-02, target device agreement | Post-route timing, resources and input-driven SAIF power for both variants | done |
 
 [Reproduction](../rtl/README.md#reproduce-verification) and
 [per-image counts](../results/rtl/simulation.csv). Verilator 5.020 matched
@@ -322,5 +322,13 @@ deferred and non-blocking.
 in each configuration. Both took 80,974 busy cycles per image. Gating reduced
 enabled accumulator writes by 45.8%. Icarus 12.0 passed the first baseline
 image and component checks. RTL-03: the exported H03 vectors (test images
-0–15) pass with gating off and on, 80,974 cycles per image. Vivado is
-unavailable. No post-route frequency or power is inferred.
+0–15) pass with gating off and on, 80,974 cycles per image.
+
+RTL-04 (Vivado 2026.2, `xczu9eg-ffvb1156-2-e`, 10 ns,
+[gating0](../results/rtl/gating0), [gating1](../results/rtl/gating1)): WNS
++0.850 / +0.766 ns; 10,679 / 13,065 LUTs, 9,474 / 9,473 FFs, 15.5 BRAM tiles,
+0 DSPs; 0.810 ms and 1,235 FPS per image. Power uses SAIF from the routed
+funcsim netlist on one CIFAR-10 image (99% of nets, confidence High): 0.723 /
+0.736 W total, 0.102 / 0.115 W dynamic, 0.585 / 0.596 mJ per image. Gating
+raises dynamic power despite 45.8% fewer accumulator writes. Behavioral SAIF
+matched only 2–3% of nets and is kept as `power_behavioral.rpt`.

@@ -1,0 +1,75 @@
+{
+  "created_utc": "2026-12-13T06:59:39+00:00",
+  "command": [
+    "/home/aliaagheis/master-study/arch/tinycnv-hardware-acceleration/rtl/benchmark.py",
+    "--sim-log",
+    "build/rtl/sim_gating1.log",
+    "--vivado",
+    "build/vivado/gating1",
+    "--output",
+    "results/rtl/gating1"
+  ],
+  "inputs": {
+    "sim_log": "build/rtl/sim_gating1.log",
+    "vivado": "build/vivado/gating1"
+  },
+  "implementation": {
+    "vivado_version": "2026.2",
+    "part": "xczu9eg-ffvb1156-2-e",
+    "zero_gating": 1,
+    "period_ns": 10.0,
+    "wns_ns": 0.766,
+    "saif": "/home/aliaagheis/master-study/arch/tinycnv-hardware-acceleration/build/rtl/net_gating1.saif"
+  },
+  "conventions": {
+    "latency": "cycles from start to done of one image (weights and pixels preloaded) x implemented clock period",
+    "throughput": "1000 / latency (ms); the design processes one image at a time, so batch size does not change it",
+    "power": "Vivado post-route on-chip power (chip level, not board level) with SAIF activity",
+    "energy_per_inference": "total on-chip power x latency",
+    "ops": "2 x issued MACs per image, counted in simulation"
+  },
+  "images_verified": 16,
+  "cycles_per_image": {
+    "mean": 80974.0,
+    "min": 80974,
+    "max": 80974
+  },
+  "mac_updates_per_image_mean": 1554645.0,
+  "clock_mhz": 100.0,
+  "fmax_estimate_mhz": 108.29542993285683,
+  "latency_ms_per_image": 0.80974,
+  "throughput_fps": 1234.9643095314545,
+  "power": {
+    "total_w": 0.736,
+    "dynamic_w": 0.115,
+    "static_w": 0.621,
+    "confidence": "High",
+    "design_nets_matched": "99%   (27130/27494)"
+  },
+  "energy_mj_per_image": 0.59596864,
+  "dynamic_energy_mj_per_image": 0.09312010000000001,
+  "ops_per_image": 5735680,
+  "gops_per_watt": 9.62413055827904,
+  "utilization": {
+    "luts": {
+      "used": 13065.0,
+      "available": 274080.0,
+      "percent": 4.77
+    },
+    "ffs": {
+      "used": 9473.0,
+      "available": 548160.0,
+      "percent": 1.73
+    },
+    "bram_tiles": {
+      "used": 15.5,
+      "available": 912.0,
+      "percent": 1.7
+    },
+    "dsps": {
+      "used": 0.0,
+      "available": 2520.0,
+      "percent": 0.0
+    }
+  }
+}

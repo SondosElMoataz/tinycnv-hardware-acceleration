@@ -177,6 +177,28 @@ and vectors (\texttt{artifacts/seed42-v1/hw}) and the QONNX graph
 % sec:workload anchor on its first page.
 \includepdf[pages=-, addtotoc={1, section, 1, Analytical Workload and Roofline, sec:workload}]{workload_analysis.pdf}
 
+\begin{sectioncontent}
+\headingTwo{Roofline Chart}
+\Cref{fig:roofline} places the five layers on the T4 roofline using the
+operational intensities derived above (\texttt{analysis/roofline.py}).
+
+\begin{figure}[h]
+    \centering
+    \includegraphics[width=\linewidth]{roofline.png}
+    \caption{TinyCNV layers on the T4 roofline for FP32, INT8 and INT4}
+    \label{fig:roofline}
+\end{figure}
+
+In FP32 the three convolutions sit at or beyond the 25\,ops/B ridge and are
+compute-bound, while FC1 and FC2 (below 0.5\,ops/B) are memory-bound. With
+INT8 or INT4 the ridge moves to 406 and 812\,ops/B, so every layer becomes
+memory-bound: low-bit arithmetic only pays off if weights and activations
+stay on chip, which motivates keeping the weights in BRAM
+(\Cref{sec:timeloop}).
+\end{sectioncontent}
+
+\newpage
+
 % ==========================================================
 % 3. GPU
 % ==========================================================
@@ -493,29 +515,46 @@ index against the integer-only reference (Verilator 5.020).
     45.8\% (45.9\,M $\rightarrow$ 24.9\,M) with identical outputs.
 \end{itemize}
 
+\headingTwo{FPGA Implementation}
+Both variants were placed and routed out of context in Vivado 2026.2 with a
+10\,ns clock. The target is the recommended ZCU102 part,
+\texttt{xczu9eg-ffvb1156-2-e}. Power uses SAIF activity
+from simulating the routed netlist on a CIFAR-10 image (99\% of nets
+annotated, confidence High); the window includes loading weights and pixels.
+
 \begin{center}
 \begin{tabular}{lcc}
 \toprule
-Post-route metric (\texttt{xczu9eg-ffvb1156-2-e}) & Gating off & Gating on \\
+Post-route metric & Gating off & Gating on \\
 \midrule
-Fmax (MHz), WNS $\geq 0$ & \TODO & \TODO \\
-Latency (ms/img) & \TODO & \TODO \\
-Throughput (FPS) & \TODO & \TODO \\
-LUTs / FFs (\%) & \TODO & \TODO \\
-BRAM / DSPs (\%) & \TODO & \TODO \\
-Power, SAIF-annotated (W) & \TODO & \TODO \\
-Energy (mJ/img) & \TODO & \TODO \\
-Bit-accurate test accuracy (\%) & \TODO & \TODO \\
+WNS at 100\,MHz (ns) & $+0.850$ & $+0.766$ \\
+Fmax estimate (MHz) & 109.3 & 108.3 \\
+Latency at 100\,MHz (ms/img) & 0.810 & 0.810 \\
+Throughput (FPS) & 1{,}235 & 1{,}235 \\
+LUTs & 10{,}679 (3.90\%) & 13{,}065 (4.77\%) \\
+FFs & 9{,}474 (1.73\%) & 9{,}473 (1.73\%) \\
+BRAM tiles / DSPs & 15.5 (1.70\%) / 0 & 15.5 (1.70\%) / 0 \\
+Power: total / dynamic (W) & 0.723 / 0.102 & 0.736 / 0.115 \\
+Energy (mJ/img) & 0.585 & 0.596 \\
+Efficiency (GOPS/W) & 9.80 & 9.62 \\
+Test accuracy (\%) & 81.62\textsuperscript{*} & 81.62\textsuperscript{*} \\
 \bottomrule
 \end{tabular}
 \end{center}
+{\small \textsuperscript{*}Accuracy of the integer-only reference on all 10{,}000
+test images; the RTL matches it bit-exactly on the 32 simulated images and the
+routed netlist on one image per variant.}
 
 \headingTwo{Conclusion}
 The RTL is functionally correct, and its issue cycles match the 52{,}096
-predicted by Timeloop for OS. The gating result is a switching-activity
-reduction only. \TODO[Vivado implementation and SAIF capture are scripted
-but not yet run; conclude on timing, resources and the power effect of
-gating once the reports exist.]
+predicted by Timeloop for OS. It meets 100\,MHz on the ZU9EG using under 5\%
+of the LUTs and no DSPs, since the $4\times4$-bit multipliers map to LUTs.
+At 0.59\,mJ per image it uses about $30\times$ less energy than the FP32 GPU
+at batch 1 (17.81\,mJ), though FPGA power is chip-level and GPU power is
+board-level. Zero gating removes 45.8\% of accumulator writes but adds
+2{,}400 LUTs (+22\%), and its dynamic power is 13\% higher (0.115 vs
+0.102\,W): in this design the zero-detect and isolation logic costs more
+switching than the skipped register writes save.
 
 \end{sectioncontent}
 

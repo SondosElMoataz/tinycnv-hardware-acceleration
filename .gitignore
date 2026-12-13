@@ -86,3 +86,10 @@ secrets/
 # Reproducibility metadata must remain versioned
 !uv.lock
 !.python-version
+
+# Vivado runtime files
+vivado_featurestore.json
+vivado*.jou
+vivado*.log
+clockInfo.txt
+cong/

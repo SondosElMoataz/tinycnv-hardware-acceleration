@@ -156,23 +156,37 @@ test-set accuracy or timing closure. The exported test-set vectors also pass in 
 ## Implementation and benchmark
 
 The Custom RTL column of the comparison matrix combines bench cycle counts
-with post-route Vivado reports for `xczu9eg-ffvb1156-2-e`. Run from the
-repository root, once per gating setting `G` (0 or 1) and clock period `P` (ns):
+with post-route Vivado reports for `xczu9eg-ffvb1156-2-e`. Vivado 2026.2
+needs a licence covering this part (the free tiers do not); point
+`XILINXD_LICENSE_FILE` at it. Run from the repository root, once per gating
+setting `G` (0 or 1) at a 10 ns clock:
 
 ```bash
+source <Vivado install>/settings64.sh
+
 # 1. Cycles and issued MACs of bit-accurately verified images.
 build/osG/Vtb_tinycnv_top +IMAGES=16 | tee build/rtl/sim_gatingG.log
 
-# 2. Switching activity on real CIFAR-10 inputs (Vivado simulator).
-xvlog -sv -f rtl/files.f rtl/tb/tb_tinycnv_top.sv
-xelab tb_tinycnv_top -generic_top ZERO_GATING=G -debug typical -s tb_gatingG
-SAIF=build/rtl/activity_gatingG.saif xsim tb_gatingG -testplusarg IMAGES=16 -tclbatch rtl/vivado/saif.tcl
+# 2. Out-of-context implementation, timing and utilization reports.
+vivado -mode batch -source rtl/vivado/implement.tcl -tclargs build/vivado/gatingG 10 G
 
-# 3. Out-of-context implementation and reports.
-vivado -mode batch -source rtl/vivado/implement.tcl \
-    -tclargs build/vivado/gatingG P G build/rtl/activity_gatingG.saif
+# 3. Functional netlist of the routed design.
+vivado -mode batch -source rtl/vivado/funcsim.tcl -tclargs build/vivado/gatingG
 
-# 4. Matrix metrics (refuses results with WNS < 0).
+# 4. Simulate the netlist on a CIFAR-10 image and record SAIF. The bench
+#    paths are relative to the repository root, hence the two links.
+mkdir -p build/xsim_net && cd build/xsim_net && ln -sfn ../../rtl rtl && ln -sfn .. build
+xvlog ../vivado/gatingG/funcsim.v $XILINX_VIVADO/data/verilog/src/glbl.v
+xvlog -sv -d NETLIST rtl/tb/tb_tinycnv_top.sv
+xelab tb_tinycnv_top glbl -L unisims_ver -L secureip -debug typical -s net_gatingG
+SAIF=build/rtl/net_gatingG.saif xsim net_gatingG -testplusarg IMAGES=1 -tclbatch rtl/vivado/saif.tcl
+cd ../..
+
+# 5. Post-route power with that SAIF.
+vivado -mode batch -source rtl/vivado/power.tcl \
+    -tclargs build/vivado/gatingG build/rtl/net_gatingG.saif
+
+# 6. Matrix metrics (refuses results with WNS < 0).
 uv run --locked --extra cpu python -m rtl.benchmark \
     --sim-log build/rtl/sim_gatingG.log --vivado build/vivado/gatingG \
     --output results/rtl/gatingG
@@ -183,16 +197,22 @@ implemented clock period, throughput as 1000 / latency, energy as on-chip
 power × latency and GOPS/W from twice the issued MACs. It also records the
 WNS-based Fmax estimate, resource counts and the power-report confidence.
 
-Power-estimate constraints:
+Power-estimate notes:
 
-- SAIF toggle rates are per simulated time. The bench clock is fixed at
-  10 ns, so implement at `P=10` or run the bench at the implemented period;
-  otherwise dynamic power is misestimated.
-- The capture window includes weight, threshold and pixel loading, which
-  dilutes inference activity.
-- Behavioral SAIF names match only part of the routed netlist. Check
-  `Design Nets Matched` in `power.rpt`; a post-synthesis functional
-  simulation (`write_verilog -mode funcsim`) improves matching.
+- Behavioral SAIF (`saif.tcl` on the RTL bench) matched only 2–3% of routed
+  nets, leaving most activity vectorless. The routed funcsim netlist matches
+  99% (confidence High). The `NETLIST` define drops the bench's internal
+  activity counters, which do not exist in the netlist, and waits for the
+  100 ns global set/reset of `glbl.v` before loading.
+- Gate-level simulation takes about 13 minutes per image, so the SAIF covers
+  one image. Its window includes weight, threshold and pixel loading.
+- SAIF toggle rates are per simulated time; the bench clock is 10 ns, so
+  implement at 10 ns.
 - Vivado power is chip level, whereas GPU power is board level.
 
-The Vivado scripts have not yet been run against a Vivado installation.
+Results (Vivado 2026.2, 100 MHz) are in [results/rtl/gating0](../results/rtl/gating0)
+and [results/rtl/gating1](../results/rtl/gating1), with the reports. Both
+meet timing (WNS +0.850 / +0.766 ns) at 0.810 ms per image. Gating adds
+2,386 LUTs and raises dynamic power from 0.102 to 0.115 W; total on-chip
+power is 0.723 / 0.736 W. The routed netlists reproduce the integer outputs
+of the simulated image.
