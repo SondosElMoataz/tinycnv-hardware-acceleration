@@ -10,6 +10,7 @@
 \usepackage{enumitem}
 \usepackage{amsmath,amssymb}
 \usepackage{graphicx}
+\usepackage{pdfpages}
 \usepackage{caption}
 \usepackage{subcaption}
 \usepackage{xcolor}
@@ -171,46 +172,11 @@ and vectors (\texttt{artifacts/seed42-v1/hw}) and the QONNX graph
 % ==========================================================
 % 2. Workload
 % ==========================================================
-\headingOne{Analytical Workload and Roofline}
-\label{sec:workload}
-\begin{sectioncontent}
+% The workload analysis is a scanned hand-written document, inserted as-is.
+% addtotoc steps the section counter and places the bookmark and the
+% sec:workload anchor on its first page.
+\includepdf[pages=-, addtotoc={1, section, 1, Analytical Workload and Roofline, sec:workload}]{workload_analysis.pdf}
 
-\headingTwo{Experiment}
-\TODO[Describe the analytical method: per-layer parameters, MACs/FLOPs,
-compulsory memory traffic and operational intensity under FP32 and
-W4A4/INT8, and the Tesla T4 Roofline ceilings used.]
-
-\headingTwo{Results}
-\begin{center}
-\begin{tabular}{lrrrrr}
-\toprule
-Layer & Params & MACs & Traffic (B) & FP32 (op/B) & W4A4 (op/B) \\
-\midrule
-Conv1 & \TODO & \TODO & \TODO & \TODO & \TODO \\
-Conv2 & \TODO & \TODO & \TODO & \TODO & \TODO \\
-Conv3 & \TODO & \TODO & \TODO & \TODO & \TODO \\
-FC1   & \TODO & \TODO & \TODO & \TODO & \TODO \\
-FC2   & \TODO & \TODO & \TODO & \TODO & \TODO \\
-\midrule
-Total & \TODO & \TODO & \TODO & \TODO & \TODO \\
-\bottomrule
-\end{tabular}
-\end{center}
-
-\begin{figure}[h]
-    \centering
-    \fbox{\parbox[c][5cm][c]{0.7\linewidth}{\centering\TODO[Roofline figure]}}
-    \caption{TinyCNV layers on the Tesla T4 Roofline}
-    \label{fig:roofline}
-\end{figure}
-
-\headingTwo{Conclusion}
-\TODO[Which layers are memory- or compute-bound, and what this implies for
-the accelerator.]
-
-\end{sectioncontent}
-
-\clearpage
 % ==========================================================
 % 3. GPU
 % ==========================================================
