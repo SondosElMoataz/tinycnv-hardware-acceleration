@@ -1,0 +1,10 @@
+# AI-written: Claude Opus 5.6 (claude-opus-5-6). Prompt: "fix three 1. Pooling ... 2. Thresholds: their storage and comparators aren't counted ... 3. Padding ..."
+# Folded BatchNorm + ReLU + A4 quantization, applied to every partial sum read from AccBuf.
+count: 15                 # thresholds per channel: 16 output codes
+bits: 18                  # same width as the partial sums
+channels: 176             # Conv1 16 + Conv2 32 + Conv3 64 + FC1 64, all kept on chip
+# Estimates, not synthesis results:
+comparator_lut: 9         # 18-bit compare, 2 bits per LUT on the carry chain
+count_lut: 11             # add the 15 comparator outputs into a 4-bit code
+compare_energy: 0.281     # one 18-bit add in timeloop/arch/ert.yaml
+read_energy: 23.47        # one channel (270 bit) from 5.8 KB, same SRAM rule as timeloop/arch/ert.yaml

@@ -20,16 +20,6 @@ MUTED = "#666666"
 GRID = "#e6e6e6"
 MODEL_COLORS = {"fp32": "#257de0", "w4a4": "#f47230"}
 BATCH_COLORS = ("#257de0", "#f47230", "#00b894", "#6a4ce2")
-# Conv layers in a blue ramp, FC layers in an orange ramp, the rest neutral.
-LAYER_SEGMENTS = {
-    "conv1": ("conv1", "#a8cdf5"),
-    "conv2": ("conv2", "#5ea3ec"),
-    "conv3": ("conv3", "#1f6cc4"),
-    "fc1": ("fc1", "#f8a679"),
-    "fc2": ("fc2", "#d9581a"),
-    "other": ("BN, ReLU, pool, quantizers", "#b3b3b3"),
-    "unattributed": ("gaps between layers", "#e8e8e8"),
-}
 STYLE = {
     "font.size": 9,
     "axes.titlesize": 10,
@@ -146,31 +136,97 @@ def plot_mean_power(results, runs, gpu, idle_w):
     return figure
 
 
-def plot_layer_breakdown(runs):
-    labels = [run_label(run) for run in runs]
-    figure, axis = plt.subplots(figsize=(10, 0.6 * len(runs) + 2.0), layout="constrained")
-    left = np.zeros(len(runs))
-    totals = np.array([sum(run["layer_time_ms_per_batch"].values()) for run in runs])
-    for key, (name, color) in LAYER_SEGMENTS.items():
-        if key == "other":
-            named = {*CONV_LAYERS, *FC_LAYERS, "unattributed"}
-            times = np.array([sum(v for k, v in run["layer_time_ms_per_batch"].items() if k not in named) for run in runs])
+def device_times(entries):
+    """Group saved T4 symbols by activity. Specific helpers precede generic kernels."""
+    families = {
+        "Convolution": ("implicit_convolve", "scudnn", "winograd"),
+        "BatchNorm": ("bn_fw_inf", "batch_norm"),
+        "Max pool": ("max_pool",),
+        "Matrix multiply": ("gemvx", "sgemm"),
+        "Clamp": ("launch_clamp",),
+        "Copies": ("Memcpy", "direct_copy"),
+        "Other elementwise": ("elementwise_kernel",),
+    }
+    times = dict.fromkeys([*families, "Other activity"], 0.0)
+    for entry in entries:
+        for label, symbols in families.items():
+            if any(symbol in entry["name"] for symbol in symbols):
+                break
         else:
-            times = np.array([run["layer_time_ms_per_batch"].get(key, 0.0) for run in runs])
-        shares = times / totals * 100
-        bars = axis.barh(labels, shares, left=left, height=0.65, color=color, edgecolor="white", linewidth=1, label=name)
-        dark = key in ("conv3", "fc2")
-        axis.bar_label(bars, labels=[f"{share:.0f}%" if share >= 4 else "" for share in shares], label_type="center", fontsize=8, color="white" if dark else TEXT)
+            label = "Other activity"
+        times[label] += entry["device_us_per_batch"]
+    return times
+
+
+def plot_layer_breakdown(runs):
+    groups = {
+        "conv": "Convolution", "bn": "BatchNorm", "pool": "Max pool", "fc": "Fully connected",
+        "relu": "ReLU", "input_quant": "Input quantizer", "flatten": "Flatten", "unattributed": "Gaps",
+    }
+    modules = []
+    for run in runs:
+        times = dict.fromkeys(groups.values(), 0.0)
+        for name, value in run["layer_time_ms_per_batch"].items():
+            label = groups.get(name.rstrip("0123456789"), name)
+            times[label] = times.get(label, 0.0) + value
+        modules.append(times)
+
+    panels = [("Forward time with module hooks", modules, "ms")]
+    if all(run.get("kernels") for run in runs):
+        panels.append(("Summed CUDA device time", [device_times(r["kernels"]) for r in runs], "µs"))
+
+    width = max(5, 1.7 + 0.88 * len(runs))
+    figure, axes = plt.subplots(1, len(panels), figsize=(width * len(panels), 3.9), layout="constrained", squeeze=False)
+    columns = [f"{r['model'].upper()}\nBatch {r['batch_size']}" for r in runs]
+    for axis, (title, data, unit) in zip(axes.flat, panels, strict=True):
+        rows = list(dict.fromkeys(key for times in data for key in times))
+        values = np.array([[times.get(key, 0) for times in data] for key in rows])
+        totals = values.sum(axis=0)
+        shares = 100 * values / totals
+        axis.imshow(shares, cmap="Blues", vmin=0, vmax=60, aspect="auto")
+        axis.grid(False)
+        axis.set_xticks(range(len(columns)), columns)
+        axis.set_yticks(range(len(rows)), rows)
+        axis.tick_params(top=True, labeltop=True, bottom=False, labelbottom=False, length=0)
+        axis.set_title(title, pad=10)
+        for (i, j), share in np.ndenumerate(shares):
+            axis.text(j, i, f"{share:.1f}%" if share else "–", ha="center", va="center",
+                      color="white" if share > 32 else TEXT)
+        for j, total in enumerate(totals):
+            axis.text(j, len(rows), f"{total:.2f}" if unit == "ms" else f"{total:,.1f}",
+                      ha="center", va="center", weight="bold")
+        axis.text(-0.58, len(rows), f"{unit} / batch", ha="right", va="center", weight="bold")
+    return figure
+
+
+def plot_device_summary(runs):
+    totals = [device_times(run["kernels"]) for run in runs]
+    figure, axis = plt.subplots(figsize=(9, 3.2), layout="constrained")
+    labels = [f"{run['model'].upper()}   ·   Batch {run['batch_size']}" for run in runs]
+    left = np.zeros(len(runs))
+    segments = [
+        ("Convolution", ("Convolution",), "#165594"),
+        ("FC / matrix multiply", ("Matrix multiply",), "#6951a3"),
+        ("BatchNorm", ("BatchNorm",), "#087965"),
+        ("ReLU / clamp", ("Clamp",), "#efc357"),
+        ("Max pool", ("Max pool",), "#95d4eb"),
+        ("Other elementwise", ("Other elementwise",), "#ad4219"),
+        ("Copies / other", ("Copies", "Other activity"), "#d6dce5"),
+    ]
+    for label, families, color in segments:
+        shares = np.array([100 * sum(t[key] for key in families) / sum(t.values()) for t in totals])
+        bars = axis.barh(labels, shares, left=left, height=0.68, color=color, label=label)
+        ink = TEXT if label in ("ReLU / clamp", "Max pool", "Copies / other") else "white"
+        axis.bar_label(bars, labels=[f"{v:.1f}%" if v >= 5 else "" for v in shares],
+                       label_type="center", color=ink, weight="bold", fontsize=8)
         left += shares
-    for row, total in enumerate(totals):
-        axis.annotate(f"{total:.2f} ms", (100, row), xytext=(4, 0), textcoords="offset points", va="center", fontsize=8, color=MUTED)
-    axis.invert_yaxis()
     axis.set_xlim(0, 100)
-    axis.grid(False, axis="y")
-    axis.tick_params(axis="y", length=0, labelcolor=TEXT)
-    axis.set_xlabel("Share of hook-instrumented forward time per batch (%); right: total ms per batch")
-    axis.set_title("Forward time by layer (per-module CUDA events; hooks add launch overhead)")
-    figure.legend(loc="outside lower center", ncols=len(LAYER_SEGMENTS), fontsize=8, handlelength=1.2, columnspacing=1.2)
+    axis.invert_yaxis()
+    axis.set_xticks([])
+    axis.tick_params(axis="y", length=0, labelcolor=TEXT, labelsize=11)
+    axis.grid(False)
+    axis.spines[:].set_visible(False)
+    figure.legend(loc="outside upper center", ncols=4, fontsize=10, columnspacing=1.3, handlelength=1.5)
     return figure
 
 
@@ -195,6 +251,8 @@ def plot_results(results, output_dir):
         else:
             save(plot_mean_power(results, runs, gpu, idle_w), "mean_power.png")
         save(plot_layer_breakdown(runs), "layer_breakdown.png")
+        if all(run.get("kernels") for run in runs):
+            save(plot_device_summary(runs), "device_summary.png")
     return paths
 
 

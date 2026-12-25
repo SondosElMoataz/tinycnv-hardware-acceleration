@@ -1,0 +1,8 @@
+# AI-written: Claude Opus 5.6 (claude-opus-5-6). Prompt: "so add conv1"
+# Conv1 only: both 4-bit halves of an 8-bit input (B) are summed below GLB, one after the other.
+mapspace_constraints:
+  targets:
+  - {target: MainMemory, type: temporal, factors: B=1}
+  - {target: GLB, type: temporal, factors: B=1}
+  - {target: AccBuf, type: spatial, factors: B=1}
+  - {target: AccBuf, type: temporal, factors: B=1}

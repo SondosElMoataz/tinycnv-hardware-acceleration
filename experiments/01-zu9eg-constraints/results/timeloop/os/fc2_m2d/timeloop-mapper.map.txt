@@ -1,0 +1,27 @@
+
+MainMemory [ Weights:640 (640) Inputs:64 (64) Outputs:10 (10) ] 
+---------------------------------------------------------------
+| for Q in [0:1)
+
+GLB [ Weights:640 (640) Inputs:64 (64) Outputs:10 (10) ] 
+--------------------------------------------------------
+|   for Q in [0:1)
+
+AccBuf [ Outputs:10 (10) ] 
+--------------------------
+|     for Q in [0:1)
+|       for M in [0:5) (Spatial-Y)
+|         for Q in [0:2) (Spatial-X)
+
+PsumRF [ Outputs:1 (1) ] 
+------------------------
+|           for C in [0:4)
+
+WeightRF [ ] 
+------------
+|             for Q in [0:1)
+
+InputRF [ ] 
+-----------
+|               for C in [0:16)
+

@@ -1,0 +1,72 @@
+# AI-written: Claude Opus 5.6 (claude-opus-5-6), edited from the baseline file. Prompt: "for expirement 1 let's use the baseline with the real fpga constraints. I want to create base timeloop constrains with out actual FPGA"
+# Baseline 8x8 array with every memory shaped to a ZU9EG primitive. Bandwidths are in words per cycle.
+architecture:
+  version: 0.3
+  subtree:
+  - name: system
+    local:
+    - name: MainMemory          # PS DDR4 through one 128-bit HP AXI port.
+      class: DRAM
+      attributes:
+        word-bits: 4
+        block-size: 32          # 128-bit transfer = 32 codes
+        width: 128
+        read_bandwidth: 32
+        write_bandwidth: 32
+    subtree:
+    - name: accelerator
+      local:
+      - name: GLB               # 4 BRAM36 at 512 x 72, 64 data bits each: still 16 KiB, 4x the port width.
+        class: SRAM
+        attributes:
+          depth: 512
+          width: 256
+          word-bits: 4
+          block-size: 64
+          read_bandwidth: 64
+          write_bandwidth: 64
+      - name: AccBuf            # 2 BRAM36 at 512 x 72: 8 partial sums of 18 bit per row.
+        class: SRAM             # Every output passes through it; thresholding happens on its read port.
+        attributes:
+          depth: 512
+          width: 144
+          word-bits: 18
+          block-size: 8
+          read_bandwidth: 8
+          write_bandwidth: 8
+          # Array network (AccBuf <-> PEs). v3 allows one word width per network, so the mapper is
+          # given the 4-bit operand cost per hop; scripts/summarize.py recomputes network energy with
+          # 18-bit partial sums. Value comes from the ERT calibration: 4 bits x 2/(16 x 5.5).
+          energy-per-hop: 0.0909
+      subtree:
+      - name: PE[0..63]         # 8 x 8 array
+        local:
+        - name: PsumRF          # LUTRAM: a SLICEM is at least 32 deep, so 8 or 16 entries cost the same as 32.
+          class: regfile
+          attributes:
+            depth: 32
+            width: 18
+            word-bits: 18
+            block-size: 1
+            meshX: 8
+        - name: WeightRF
+          class: regfile
+          attributes:
+            depth: 32
+            width: 4
+            word-bits: 4
+            block-size: 1
+            meshX: 8
+        - name: InputRF
+          class: regfile
+          attributes:
+            depth: 32
+            width: 4
+            word-bits: 4
+            block-size: 1
+            meshX: 8
+        - name: MAC             # 4b x 4b multiply, 18-bit accumulate
+          class: intmac
+          attributes:
+            datawidth: 4
+            meshX: 8

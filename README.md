@@ -25,6 +25,60 @@ Model and quantization settings are defined in [configs/model.yaml](configs/mode
 3. AMD FINN Dataflow Compilation.
 4. Comparative Evaluation and Research Paper.
 
+### Experiments
+
+Each experiment is one folder: `experiments/NN-name/`. 
+To Run it start from the repository root.
+
+| Shared by all experiments | What |
+| --- | --- |
+| `configs/zu9eg.yaml` | FPGA limits ([chip specs](docs/zu9eg/README.md)) |
+| `timeloop/prob/` | Layer shapes |
+| `timeloop/constraints/` | `hardware.yaml` (always used) and dataflows: `os`, `ws`, `rs` |
+| `experiments/run_timeloop_expr.py` | Runs Timeloop, writes `results.csv` |
+
+**1. Create** from the closest experiment
+
+**2. Timeloop files** in `timeloop/`
+- `arch_*.yaml`: PEs, memories, bandwidth
+- `ert_*.yaml`: energy per access, update it with the architecture
+- extra constraints, such as tiling
+- `config.yaml`: the `axes` to combine; every combination is searched
+
+**3. Run Timeloop**
+
+```bash
+export PATH=~/tools/timeloop/build:$PATH LD_LIBRARY_PATH=~/tools/timeloop/build:$LD_LIBRARY_PATH
+uv run --locked --extra cpu python experiments/run_timeloop_expr.py $E/config.yaml               # all
+uv run --locked --extra cpu python experiments/run_timeloop_expr.py $E/config.yaml layer=conv2   # one layer
+```
+
+**4. Plot** (edit `plot.py` for your axes)
+
+```bash
+uv run --locked --extra cpu python $E/plot.py
+```
+
+**5. RTL**: copy the baseline, then edit `$E/rtl/`
+
+**6. Simulate** (Icarus Verilog and Verilator)
+
+```bash
+uv run --locked --extra cpu python -m rtl.tb.folded_vectors --data-root data   # test vectors, once
+bash $E/rtl/tb/run.sh
+```
+
+**7. Vivado**: timing, resources and power, at 10 ns without zero gating
+
+```bash
+vivado -mode batch -source $E/rtl/vivado/implement.tcl -tclargs build/vivado/03-my-idea 10 0
+```
+
+Power from this step is a rough estimate. For power from simulated activity, see the [RTL README](rtl/README.md#implementation-and-benchmark).
+
+**8. Write the result** in `$E/README.md`
+
+
 ## Repository Structure
 
 | Directory | Description |
@@ -407,3 +461,4 @@ has not been evaluated. Full tables are in
 [results/timeloop/summary.md](results/timeloop/summary.md). Assumptions the RTL
 must confirm (buffer sizes, weight residency, Conv1 8-bit inputs, 32-bit logit
 output) are listed in the [Timeloop README](timeloop/README.md#results).
+

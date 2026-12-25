@@ -1,0 +1,6 @@
+# AI-written: Claude Opus 5.6 (claude-opus-5-6). Prompt: "I want per output stationary and row stationary I want to explore differint tiling techinches and different PE sizes 8x8 16x16 32x32 so we have 2 (os|rs) x 3 (pe sizes) x 4 tiling sizes"
+# Split the output image into 4 horizontal strip(s) (P). Each strip is computed with all its channels
+# and columns before the next one is loaded from DDR into GLB.
+mapspace_constraints:
+  targets:
+  - {target: MainMemory, type: temporal, factors: P=4 Q=1 M=1}

@@ -1,0 +1,31 @@
+# AI-written: Claude Opus 5.6 (claude-opus-5-6). Prompt: "I want per output stationary and row stationary I want to explore differint tiling techinches and different PE sizes 8x8 16x16 32x32 so we have 2 (os|rs) x 3 (pe sizes) x 4 tiling sizes"
+# All:        uv run --locked --extra cpu python experiments/run_timeloop_expr.py experiments/02-dataflow-pe-tiling/config.yaml
+# Conv2 only: add layer=conv2 to that command
+fpga: configs/zu9eg.yaml
+thresholds: configs/thresholds.yaml
+clock_mhz: 100                  # clock met by the 8x8 baseline RTL; assumed for the larger arrays
+output: experiments/02-dataflow-pe-tiling/results
+pooled: [conv1, conv2, conv3]   # followed by 2x2 max-pooling
+common:
+  - timeloop/constraints/hardware.yaml
+  - experiments/02-dataflow-pe-tiling/timeloop/mapper.yaml
+passes:
+  quick: {search-size: 20000}   # every combination
+  full: {search-size: 80000, best_per: [layer, dataflow, array]}   # best tiling of each group
+axes:                           # every combination is searched; each value lists its Timeloop files
+  layer:
+    conv1: [timeloop/prob/conv1_rgb8.yaml, experiments/02-dataflow-pe-tiling/timeloop/conv1_rgb8.yaml]
+    conv2: [timeloop/prob/conv2.yaml]
+    conv3: [timeloop/prob/conv3.yaml]
+  dataflow:
+    os: [timeloop/constraints/os.yaml]
+    rs: [timeloop/constraints/rs.yaml]
+  array:
+    8x8: [experiments/02-dataflow-pe-tiling/timeloop/arch_8x8.yaml, experiments/02-dataflow-pe-tiling/timeloop/ert_8x8.yaml]
+    16x16: [experiments/02-dataflow-pe-tiling/timeloop/arch_16x16.yaml, experiments/02-dataflow-pe-tiling/timeloop/ert_16x16.yaml]
+    32x32: [experiments/02-dataflow-pe-tiling/timeloop/arch_32x32.yaml, experiments/02-dataflow-pe-tiling/timeloop/ert_32x32.yaml]
+  strips:
+    1: [experiments/02-dataflow-pe-tiling/timeloop/tile_1.yaml]
+    2: [experiments/02-dataflow-pe-tiling/timeloop/tile_2.yaml]
+    4: [experiments/02-dataflow-pe-tiling/timeloop/tile_4.yaml]
+    8: [experiments/02-dataflow-pe-tiling/timeloop/tile_8.yaml]

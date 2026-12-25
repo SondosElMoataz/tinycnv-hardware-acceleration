@@ -125,8 +125,13 @@ Hossam Nabil \\
 \begin{sectioncontent}
 
 \headingTwo{Experiment}
-The FP32 model (seed 42) was fine-tuned with Brevitas W4A4 QAT; checkpoints
-were selected on a held-out validation split. All platforms use this single
+FP32 training ran for 100 epochs (seed 42). Epoch 89 had the highest
+validation accuracy (84.50\%) and initialized a separate 30-epoch run of
+quantization-aware training (QAT). Brevitas simulated 4-bit weights and
+hidden activations while SGD updated the full network. The QAT learning
+rate decayed from 0.001 to zero on a fixed cosine schedule.
+
+All platforms use this single
 checkpoint (\texttt{artifacts/seed42-v1}). BatchNorm is folded into
 per-channel integer thresholds for the integer-only reference and exports.
 
@@ -158,6 +163,18 @@ Integer-only reference & --- & 81.62\% & 10{,}000 \\
     \caption{Training and validation curves}
     \label{fig:curves}
 \end{figure}
+
+\headingTwo{Interpreting the QAT curves}
+Between QAT epochs 22 and 23, training accuracy held near 82.4\% while
+validation accuracy fell from 80.36\% to 77.72\%. Training averages many
+mini-batches as weights change. Validation measures one end-of-epoch model
+using BatchNorm running statistics. Small updates can move values across
+4-bit rounding thresholds and change predictions abruptly. This run cannot
+isolate the contributions of rounding and BatchNorm.
+
+QAT completed all 30 scheduled epochs without early stopping. Epoch 30
+also achieved the highest validation accuracy (82.08\%). The run does
+not establish whether longer fine-tuning would improve accuracy.
 
 \headingTwo{Conclusion}
 W4A4 costs 2.2 points of accuracy and stays above the 78\% target. The
@@ -218,7 +235,9 @@ timings reflect quantizer overhead, not low-bit arithmetic.
 \end{note}
 
 \headingTwo{Results}
-Latency is the median per image; throughput is the mean of full passes.
+Latency is the median full-batch time divided by batch size. Throughput
+averages images per second (FPS) over complete test passes, including gaps
+between batches and the final partial batch.
 
 \begin{center}
 \resizebox{\linewidth}{!}{%
@@ -241,20 +260,28 @@ W4A4 & 64 & 81.53\% & 0.158 & 6{,}157  & 34.7 & 5.64 \\
     \label{fig:gpu_latency}
 \end{figure}
 
+\clearpage
 \begin{figure}[h]
     \centering
-    \includegraphics[width=\linewidth]{gpu/nvml/plots/layer_breakdown.png}
-    \caption{Forward time by layer from per-module CUDA events}
-    \label{fig:gpu_layers}
-\end{figure}
-
-\begin{figure}[h]
-    \centering
-    \includegraphics[width=\linewidth]{gpu/nvml/plots/power_trace.png}
+    \includegraphics[width=0.80\linewidth]{gpu/nvml/plots/power_trace.png}
     \caption{GPU board power during the timed passes}
     \label{fig:gpu_power}
 \end{figure}
 
+\headingTwo{Where does inference time go?}
+At FP32 batch 1, convolution accounts for 55.1\% of CUDA device time,
+BatchNorm for 13.8\% and ReLU for 9.3\%.
+With W4A4 fake quantization, other elementwise operations such as rounding
+and scaling account for 78.4\% at batch 1 and 70.7\% at batch 64.
+
+\begin{figure}[h]
+    \centering
+    \includegraphics[width=\linewidth]{gpu/nvml/plots/device_summary.png}
+    \caption{Share of summed CUDA device time on the Tesla T4}
+    \label{fig:gpu_layers}
+\end{figure}
+
+\clearpage
 \headingTwo{Amdahl's Law}
 If a fraction $f$ of the forward time is accelerated by a factor $s$ and the
 rest is unchanged, the overall speed-up is
@@ -264,7 +291,7 @@ rest is unchanged, the overall speed-up is
     S_{\max} = \lim_{s\to\infty} S(s) = \frac{1}{1-f}.
     \label{eq:amdahl}
 \end{equation}
-We take $f$ from the per-layer CUDA-event profile (\Cref{fig:gpu_layers}),
+We take $f$ from a separate CUDA-event profile with PyTorch module hooks,
 as the share of forward time spent in Conv2D ($f_{\text{conv}}$) or in
 Conv2D and FC ($f_{\text{conv+fc}}$):
 \begin{equation}
@@ -286,16 +313,16 @@ W4A4 & 64 & 0.384 & $1.62\times$ & 0.633 & $2.72\times$ \\
 \end{tabular}
 \end{center}
 
-For example, FP32 at batch 1 gives $S_{\max} = 1/(1-0.168) = 1.20\times$:
-even an infinitely fast convolution engine saves at most 17\% of the time.
+For FP32 batch 1, $S_{\max}=1/(1-0.168)=1.20\times$ if all other
+instrumented time stays fixed. Profiling hooks affect this fraction, so
+the estimate applies only to the measured module profile.
 
 \headingTwo{Conclusion}
-Batching raises FP32 throughput $48\times$ and cuts energy per image
-$26\times$. Convolution and FC layers take only 26--29\% of FP32 forward
-time; the rest is BatchNorm, ReLU, pooling and launch gaps. By
-\Cref{eq:amdahl}, accelerating Conv2D alone caps the FP32 speed-up at
-$1.20$--$1.24\times$, so the accelerator must also cover the element-wise
-layers (fused BatchNorm, ReLU and pooling).
+Increasing the FP32 batch from 1 to 64 raises throughput $48\times$ and
+cuts energy per image about $27\times$. Convolution dominates FP32 device
+time at batch 1, while other elementwise kernels dominate W4A4 device time
+at both batch sizes. The W4A4 timings describe floating-point simulation
+and cannot predict native INT4 speed-up.
 
 \end{sectioncontent}
 

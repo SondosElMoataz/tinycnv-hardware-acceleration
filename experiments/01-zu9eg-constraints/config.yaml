@@ -1,0 +1,20 @@
+# AI-written: Claude Opus 5.6 (claude-opus-5-6). Prompt: "for expirement 1 let's use the baseline with the real fpga constraints"
+# Run: uv run --locked --extra cpu python experiments/run_timeloop_expr.py experiments/01-zu9eg-constraints/config.yaml
+fpga: configs/zu9eg.yaml
+thresholds: configs/thresholds.yaml
+clock_mhz: 100                  # clock met by the baseline RTL
+output: experiments/01-zu9eg-constraints/results/timeloop
+pooled: [os_rgb8/conv1_rgb8, os/conv2, os/conv3]   # followed by 2x2 max-pooling
+no_thresholds: [os/fc2_m2d]     # integer logits
+common:
+  - experiments/01-zu9eg-constraints/timeloop/arch.yaml
+  - experiments/01-zu9eg-constraints/timeloop/ert.yaml
+  - timeloop/constraints/hardware.yaml
+  - timeloop/mapper/mapper_explore.yaml
+axes:
+  run:
+    os_rgb8/conv1_rgb8: [timeloop/prob/conv1_rgb8.yaml, timeloop/constraints/os_rgb8.yaml]
+    os/conv2: [timeloop/prob/conv2.yaml, timeloop/constraints/os.yaml]
+    os/conv3: [timeloop/prob/conv3.yaml, timeloop/constraints/os.yaml]
+    os/fc1_m2d: [timeloop/prob/fc1_m2d.yaml, timeloop/constraints/os.yaml]
+    os/fc2_m2d: [timeloop/prob/fc2_m2d.yaml, timeloop/constraints/os.yaml]

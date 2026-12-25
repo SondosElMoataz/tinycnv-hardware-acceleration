@@ -1,0 +1,41 @@
+# AI-written: Claude Opus 5.6 (claude-opus-5-6). Prompt: "I want per output stationary and row stationary I want to explore differint tiling techinches and different PE sizes 8x8 16x16 32x32 so we have 2 (os|rs) x 3 (pe sizes) x 4 tiling sizes"
+# Same relative energy rule as timeloop/arch/ert.yaml. Not FPGA power.
+ERT:
+  version: 0.3
+  tables:
+  - name: system.MainMemory            # 128-bit access: 200/16 per bit
+    actions:
+    - {name: read, energy: 1600}
+    - {name: write, energy: 1600}
+    - {name: idle, energy: 0}
+  - name: system.accelerator.GLB       # 256-bit access, 16 KiB
+    actions:
+    - {name: read, energy: 36.95}
+    - {name: write, energy: 36.95}
+    - {name: idle, energy: 0}
+  - name: system.accelerator.AccBuf    # 144-bit access, 9 KiB
+    actions:
+    - {name: read, energy: 15.59}
+    - {name: write, energy: 15.59}
+    - {name: idle, energy: 0}
+  - name: system.accelerator.PE[0..63].PsumRF    # 18-bit access, 72 B
+    actions:
+    - {name: read, energy: 0.422}
+    - {name: write, energy: 0.422}
+    - {name: idle, energy: 0}
+  - name: system.accelerator.PE[0..63].WeightRF  # 4-bit access, 16 B
+    actions:
+    - {name: read, energy: 0.044}
+    - {name: write, energy: 0.044}
+    - {name: idle, energy: 0}
+  - name: system.accelerator.PE[0..63].InputRF   # 4-bit access, 16 B
+    actions:
+    - {name: read, energy: 0.044}
+    - {name: write, energy: 0.044}
+    - {name: idle, energy: 0}
+  - name: system.accelerator.PE[0..63].MAC
+    actions:
+    - {name: mac_random, energy: 0.33}
+    - {name: mac_reused, energy: 0.33}
+    - {name: mac_gated, energy: 0}
+    - {name: idle, energy: 0}

@@ -1,0 +1,11 @@
+# AI-written: Claude Opus 5.6 (claude-opus-5-6). Prompt: "for expirement 1 let's use the baseline with the real fpga constraints. I want to create base timeloop constrains with out actual FPGA"
+# ZU9EG limits shared by all experiments. Sources: docs/zu9eg/README.md.
+part: xczu9eg-ffvb1156-2-e
+lut: 274080
+lutram: 144000                  # LUTs in SLICEMs
+ff: 548160
+dsp: 2520
+bram36: 912
+axi_port_bits: 128              # one HP port, PL to PS DDR
+bram36_shapes: [[512, 72], [1024, 36], [2048, 18], [4096, 9]]   # depth, width
+slicem_shapes: [[32, 14], [64, 7]]                              # depth, width; 8 LUTs each
