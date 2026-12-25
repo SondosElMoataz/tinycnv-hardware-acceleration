@@ -1,0 +1,18 @@
+# Free mapping, any dataflow; see scripts/explore.py.
+architecture_constraints:
+  targets:
+  - {target: MainMemory, type: bypass, keep: [Weights, Inputs, Outputs]}
+  - {target: MainMemory, type: temporal, factors: C=1 M=1 R=1 S=1 N=1 P=1 Q=1 B=1, permutation: C R S N B M P Q}
+  - {target: WeightStore, type: bypass, keep: [Weights], bypass: [Inputs, Outputs]}
+  - {target: WeightStore, type: temporal, factors: C=1 M=1 R=1 S=1 N=1 P=1 Q=1 B=1, permutation: C R S N B M P Q}
+  - {target: FeatureBuf, type: bypass, keep: [Inputs, Outputs], bypass: [Weights]}
+  - {target: FeatureBuf, type: temporal, factors: C=1 R=1 S=1 N=1 B=1, permutation: C R S N B M P Q}
+  - {target: AccBuf, type: bypass, bypass: [Weights, Inputs]}
+  - {target: AccBuf, type: spatial, factors: N=1 B=1}
+  - {target: PsumRF, type: bypass, bypass: [Weights, Inputs]}
+  - {target: PsumRF, type: spatial, factors: M=1 N=1 P=1 Q=1 B=1}
+  - {target: WeightReg, type: bypass, keep: [Weights], bypass: [Inputs, Outputs]}
+  - {target: WeightReg, type: temporal, factors: C=1 M=1 R=1 S=1 N=1 P=1 Q=1 B=1, permutation: C R S N B M P Q}
+  - {target: InputReg, type: bypass, keep: [Inputs], bypass: [Weights, Outputs]}
+  - {target: InputReg, type: temporal, factors: C=1 M=1 R=1 S=1 N=1 P=1 Q=1 B=1, permutation: C R S N B M P Q}
+  - {target: InputReg, type: parallelism, min: 0.33}

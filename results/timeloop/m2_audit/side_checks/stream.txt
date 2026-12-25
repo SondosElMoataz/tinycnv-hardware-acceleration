@@ -1,0 +1,5 @@
+576 II 6144 lanes used 540 {'conv1': (144, 6144), 'conv2': (192, 6144), 'conv3': (192, 6144), 'fc1': (11, 6016), 'fc2': (1, 640)} | sum of layer cycles 25088 | FC weight bits/cycle 48
+1152 II 3072 lanes used 1079 {'conv1': (288, 3072), 'conv2': (384, 3072), 'conv3': (384, 3072), 'fc1': (22, 3008), 'fc2': (1, 640)} | sum of layer cycles 12864 | FC weight bits/cycle 92
+1728 II 2048 lanes used 1617 {'conv1': (432, 2048), 'conv2': (576, 2048), 'conv3': (576, 2048), 'fc1': (32, 2048), 'fc2': (1, 640)} | sum of layer cycles 8832 | FC weight bits/cycle 132
+2304 II 1536 lanes used 2156 {'conv1': (576, 1536), 'conv2': (768, 1536), 'conv3': (768, 1536), 'fc1': (43, 1536), 'fc2': (1, 640)} | sum of layer cycles 6784 | FC weight bits/cycle 176
+4608 II 768 lanes used 4311 {'conv1': (1152, 768), 'conv2': (1536, 768), 'conv3': (1536, 768), 'fc1': (86, 768), 'fc2': (1, 640)} | sum of layer cycles 3712 | FC weight bits/cycle 348

@@ -1,0 +1,13 @@
+# Search used by the FPGA design-space runs (scripts/dse.sh). Spatial factors are pinned in the
+# constraints, so the mapper only chooses temporal tiling and loop order; a smaller search than
+# mapper_explore.yaml suffices. Two threads per run, two runs in parallel on a 4-core host.
+mapper:
+  algorithm: random-pruned
+  optimization-metrics: [edp]
+  num-threads: 2
+  timeout: 10000            # consecutive invalid mappings before a thread stops
+  search-size: 4000
+  victory-condition: 500
+  max-permutations-per-if-visit: 16
+  live-status: false
+  diagnostics: false

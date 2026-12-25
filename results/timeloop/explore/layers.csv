@@ -1,0 +1,41 @@
+design,layer,mapping,cycles,timeloop_cycles,useful,second_pass,idle,tile_overhead,stalls,utilization,limit,energy_share,energy_error,free_cycles,compute_cycles,free_mapping
+os16x8l36crs,conv1,rows M16; columns Q8; lanes C3 R3 S3; 8 sums,368,368,96.0,96.0,64.0,96,16,0.2609,compute,0.3019,0.0134,256,256,rows M16; columns P4 Q2; lanes S3 R3 C3
+os16x8l36crs,conv2,rows M16; columns Q8; lanes C4 R3 S3; 8 sums,320,320,256.0,0.0,0.0,48,16,0.8,compute,0.3252,0.0719,256,256,rows M16; columns Q4 C2; lanes S3 R3 C4
+os16x8l36crs,conv3,rows M16; columns Q8; lanes C4 R3 S3; 8 sums,296,296,256.0,0.0,0.0,24,16,0.8649,compute,0.3035,0.0795,256,256,rows C2 P8; columns Q8; lanes S3 R3 C4
+os16x8l36crs,fc1,rows M16; columns M4; lanes C36; 1 sums,73,73,14.2222,0.0,14.7778,6,38,0.1948,weights,0.0687,0.0263,,29,
+os16x8l36crs,fc2,rows M10; columns -; lanes C32; 1 sums,9,9,0.1389,0.0,1.8611,6,1,0.0154,compute,0.0008,0.0206,,2,
+os32x8l27crs,conv1,rows M16 P2; columns Q8; lanes C3 R3 S3; 8 sums,192,232,64.0,64.0,0.0,48,16,0.3333,compute,0.2845,0.0318,128,128,rows P2 M16; columns Q8; lanes S3 R3 C3
+os32x8l27crs,conv2,rows M32; columns Q8; lanes C8 R3; 8 sums,232,232,170.6667,0.0,21.3333,24,16,0.7356,compute,0.3626,0.0603,192,192,rows M32; columns C2 P2 Q2; lanes S3 C8
+os32x8l27crs,conv3,rows M32; columns Q8; lanes C3 R3 S3; 8 sums,204,204,170.6667,0.0,5.3333,12,16,0.8366,compute,0.2874,0.0826,192,176,rows M4 P4 C2; columns Q8; lanes R3 C8
+os32x8l27crs,fc1,rows M32; columns M2; lanes C27; 1 sums,72,72,9.4815,0.0,28.5185,6,28,0.1317,weights,0.0648,0.0254,,38,
+os32x8l27crs,fc2,rows M10; columns -; lanes C22; 1 sums,10,10,0.0926,0.0,2.9074,6,1,0.0093,compute,0.0008,0.019,,3,
+ws128x1l48crs,conv1,rows M16 P8; columns -; lanes C3 R3 S3,359,359,72.0,72.0,112.0,39,64,0.2006,compute,0.3104,0.0111,256,256,rows Q4 P2 M16; lanes S3 R3 C3
+ws128x1l48crs,conv2,rows M32 P4; columns -; lanes C16 R3,247,247,192.0,0.0,0.0,23,32,0.7773,compute,0.3586,0.0395,192,192,rows P4 M32; lanes S3 C16
+ws128x1l48crs,conv3,rows M64 P2; columns -; lanes C16 R3,223,223,192.0,0.0,0.0,15,16,0.861,compute,0.2941,0.0582,192,192,rows Q8 P4 M2 C2; lanes S3 C16
+ws128x1l48crs,fc1,rows M64; columns -; lanes C47,72,72,10.6667,0.0,11.3333,6,44,0.1481,weights,0.036,0.0398,,22,
+ws128x1l48crs,fc2,rows M10; columns -; lanes C32,9,9,0.1042,0.0,1.8958,6,1,0.0116,compute,0.0008,0.0089,,2,
+is64x1l72crs,conv1,rows M2 P4 Q8; columns -; lanes C3 R3 S3,712,712,96.0,96.0,320.0,192,8,0.1348,compute,0.3256,0.0209,512,512,rows Q4 M16; lanes S3 R3 C3
+is64x1l72crs,conv2,rows M2 P4 Q8; columns -; lanes C8 R3 S3,320,320,256.0,0.0,0.0,48,16,0.8,compute,0.3354,0.04,256,256,rows M32 C2; lanes S3 R3 C8
+is64x1l72crs,conv3,rows M2 P4 Q8; columns -; lanes C8 R3 S3,300,300,256.0,0.0,0.0,12,32,0.8533,compute,0.3106,0.0472,256,256,rows Q8 P4 C2; lanes S3 R3 C8
+is64x1l72crs,fc1,rows M32; columns -; lanes C69,79,78,14.2222,0.0,15.7778,12,37,0.18,weights,0.0279,0.0418,,30,
+is64x1l72crs,fc2,rows M10; columns -; lanes C64,8,8,0.1389,0.0,0.8611,6,1,0.0174,compute,0.0004,0.019,,1,
+rs24x8l24crs,conv1,rows R3 M8; columns P8; lanes C3 S3,603,603,96.0,96.0,320.0,48,43,0.1592,compute,0.3132,0.0693,512,512,rows R3 P8; columns Q8; lanes S3 C3
+rs24x8l24crs,conv2,rows R3 M8; columns P8; lanes C8 S3,326,326,256.0,0.0,0.0,48,22,0.7853,compute,0.3074,0.1153,256,256,rows S3 Q8; columns P8; lanes R3 C8
+rs24x8l24crs,conv3,rows R3 M8; columns P8; lanes C8 S3,315,315,256.0,0.0,0.0,48,11,0.8127,compute,0.304,0.1283,256,256,rows Q8 S3; columns P8; lanes R3 C8
+rs24x8l24crs,fc1,rows M24; columns C4; lanes C24,94,94,14.2222,0.0,18.7778,18,43,0.1513,weights,0.0747,0.0384,,33,
+rs24x8l24crs,fc2,rows M10; columns C4; lanes C16,8,8,0.1389,0.0,0.8611,6,1,0.0174,compute,0.0007,0.0263,,1,
+rs48x8l12crs,conv1,rows R3 M16; columns P8; lanes C3 S3,323,,96.0,96.0,64.0,24,43,0.2972,compute,0.2838,,,256,
+rs48x8l12crs,conv2,rows R3 M16; columns P8; lanes C4 S3,302,,256.0,0.0,0.0,24,22,0.8477,compute,0.315,,,256,
+rs48x8l12crs,conv3,rows R3 M16; columns P8; lanes C4 S3,291,291,256.0,0.0,0.0,24,11,0.8797,compute,0.3116,0.1222,,256,
+rs48x8l12crs,fc1,rows M48; columns C4; lanes C12,113,,14.2222,0.0,29.7778,12,57,0.1259,weights,0.0888,,,44,
+rs48x8l12crs,fc2,rows M10; columns C4; lanes C8,9,,0.1389,0.0,1.8611,6,1,0.0154,compute,0.0008,,,2,
+ws128x1l36crs,conv1,rows M16 P8; columns -; lanes C3 R3 S3,359,,96.0,96.0,64.0,39,64,0.2674,compute,0.3335,,,256,
+ws128x1l36crs,conv2,rows M32 P4; columns -; lanes C4 R3 S3,311,,256.0,0.0,0.0,23,32,0.8232,compute,0.3288,,,256,
+ws128x1l36crs,conv3,rows M64 P2; columns -; lanes C4 R3 S3,287,287,256.0,0.0,0.0,15,16,0.892,compute,0.2969,0.0619,,256,
+ws128x1l36crs,fc1,rows M64; columns -; lanes C36,73,,14.2222,0.0,14.7778,6,38,0.1948,weights,0.0399,,,29,
+ws128x1l36crs,fc2,rows M10; columns -; lanes C32,9,,0.1389,0.0,1.8611,6,1,0.0154,compute,0.0009,,,2,
+is128x1l48crs,conv1,rows M2 P8 Q8; columns -; lanes C3 R3 S3,360,,72.0,72.0,112.0,96,8,0.2,compute,0.3019,,,256,
+is128x1l48crs,conv2,rows M2 P8 Q8; columns -; lanes C16 R3,232,,192.0,0.0,0.0,24,16,0.8276,compute,0.3641,,,192,
+is128x1l48crs,conv3,rows M2 P8 Q8; columns -; lanes C16 R3,230,230,192.0,0.0,0.0,6,32,0.8348,compute,0.309,0.041,,192,
+is128x1l48crs,fc1,rows M64; columns -; lanes C47,72,,10.6667,0.0,11.3333,6,44,0.1481,weights,0.0245,,,22,
+is128x1l48crs,fc2,rows M10; columns -; lanes C32,9,,0.1042,0.0,1.8958,6,1,0.0116,compute,0.0006,,,2,

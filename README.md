@@ -37,7 +37,8 @@ Model and quantization settings are defined in [configs/model.yaml](configs/mode
 | `tests/` | Functional and numerical verification |
 | `timeloop/` | Architectural modeling and dataflow exploration |
 | [`rtl/`](rtl/README.md) | SystemVerilog accelerator, host interface and checkpoint-based simulation |
-| `finn/` | FINN compilation and folding configurations |
+| [`rtl_v2/`](rtl_v2/README.md) | Accelerator derived from the dataflow exploration: 4,608 multipliers in 1,152 DSPs |
+| [`finn/`](finn/README.md) | FINN compilation, folding configurations and local setup |
 | `results/` | Experimental results and figures |
 | `docs/` | Technical documentation |
 | `paper/` | Research paper |
@@ -381,7 +382,20 @@ datasets and environments are excluded. Keep it before deleting the Studio.
 Intermediate checkpoints and datasets remain excluded from Git. Selected final
 references are retained under `artifacts/seed42-v1` as described above.
 
+## FINN Dataflow Compilation
+
+[finn/](finn/README.md) compiles the QONNX graph into a streaming accelerator with a
+pinned FINN container and Vivado/Vitis 2026.2. `finn/package.sh` creates a
+self-contained package for a machine that has these tools. FINN's converted graph is bit-identical to the integer
+reference ([checks](results/finn/graph_checks.json)), and the
+[folding table](results/finn/estimates/folding.csv) holds analytical estimates.
+Hardware generation, implementation and power are pending
+([plan](docs/FINN_PLAN.md)).
+
 ## Timeloop Dataflow Exploration
+
+The accelerator for the XCZU9EG is chosen by an automated [architecture exploration](docs/SWEEP_GUIDE.md) (provisional until synthesis).
+The first milestone used a fixed array:
 
 [timeloop/](timeloop/README.md) models the proposed 8x8 W4A4 array (PE register
 files, 16 KiB GLB, 18-bit accumulator buffer) in Timeloop v3.0.3 and compares

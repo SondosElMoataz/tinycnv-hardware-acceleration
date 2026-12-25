@@ -7,15 +7,23 @@
   For implementation, resume the first incomplete task whose dependencies are
   complete, unless the user specifies a different scope. Do not implement tasks
   during review or repository-maintenance requests.
-- The assigned scopes are model implementation, training and quantization, and
-  Timeloop/Accelergy dataflow exploration (`timeloop/`, `results/timeloop/`). Do
-  not implement workload/Roofline/Amdahl analysis, GPU benchmarking, RTL or FINN
-  compilation. Coordinate shared artifacts without assuming ownership of model
-  export; export responsibilities remain open until assigned.
+- The scope is the whole project up to its deliverables: model and exports,
+  workload/Roofline/Amdahl analysis, GPU benchmarking, Timeloop/Accelergy exploration,
+  custom RTL, FINN compilation ([docs/FINN_PLAN.md](docs/FINN_PLAN.md)), the three-way
+  comparison and the paper. Inspect and reuse what exists before adding work.
+- The target chip is always `xczu9eg-ffvb1156-2-e`: 274,080 LUTs, 548,160 FFs, 912
+  BRAM36, 2,520 DSP48E2, no URAM. Base hardware decisions on its resources and compare
+  sizes with AMD's guideline of 70% LUT, 50% FF and 80% BRAM/DSP. Custom RTL and FINN
+  results must come from this part.
+- `rtl/` is the finished, measured baseline; do not change it. `rtl_v2/` is the
+  accelerator derived from the exploration. Keep FINN independent of both.
+- Do not install Docker, FINN images or Xilinx tools, or start FINN hardware builds,
+  without explicit confirmation.
 - Verify each task against its acceptance criteria before marking it done.
   Update its status and concise verification evidence in the plan after
   completion. If blocked, record the missing prerequisite without claiming
-  success. Keep this the only execution plan; omit development journals.
+  success. `docs/PLAN.md` is the main execution plan; it links the FINN and
+  Milestone 2 plans, which hold their own task details. Omit development journals.
 - Load relevant project skills. For technical reviews, use
   [.claude/skills/technical-review/SKILL.md](.claude/skills/technical-review/SKILL.md),
   the canonical definition shared through both agents' discovery directories.
@@ -61,6 +69,9 @@
   `timeloop/constraints/hardware.yaml` and dataflow definitions in separate
   constraint files. ERT energies are relative units for ranking dataflows, not
   power estimates.
+- Run FINN through `finn/run.sh` with the versions in `finn/versions.env`. Label its
+  results as analytical estimates, simulation or post-implementation, and never
+  report an estimate as a measurement.
 - Keep FINN, Timeloop/Accelergy and Vivado environments separate. Retain final
   artifacts, configurations and results; exclude datasets, intermediate
   checkpoints, secrets and generated builds. Record numerical conventions,

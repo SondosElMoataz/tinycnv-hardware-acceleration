@@ -1,0 +1,4 @@
+experiment,array,search,layer,cycles,best_fixed_cycles,best_fixed_dataflow,speedup,utilization,energy_uj,unrolling
+A,8x8x1,any,conv1,13824,13824,os,1.0,1.0,0.6,rows Q8; cols M4 P2
+A,32x8x9,any,conv3,512,512,is,1.0,1.0,0.31,rows Q4 C8; cols P8; lanes S3 R3
+B,32x8x9,os,conv2,512,512,is,1.0,1.0,0.34,rows M32; cols P8; lanes S3 R3

@@ -1,0 +1,52 @@
+# Inputs of scripts/explore.py. Three kinds of numbers are kept apart: device facts, assumptions that synthesis will
+# replace, and preferences that the project may change.
+
+[device]  # hard limits: DS891 v1.11.1, Table 3. A design above one of them does not exist.
+part = "xczu9eg-ffvb1156-2-e"
+lut = 274080
+ff = 548160
+bram36 = 912
+dsp = 2520
+lutram_luts = 144000
+
+[routable]  # assumption: % of the device above which AMD's guidelines warn about timing closure (UG1393)
+lut = 70
+ff = 50
+bram36 = 80
+dsp = 80
+
+[assumptions]  # [low, nominal, high]. Replace them with measurements from experiments/synthesis.
+pe_lut_factor = [0.7, 1.0, 2.0]              # LUTs of a processing element, against the model
+cascade_lut_factor = [0.8, 1.0, 3.0]         # extra factor on PEs that add in the DSP cascade
+other_lut_factor = [0.7, 1.0, 2.5]           # banking, drain, thresholds, control
+cycles_per_tile = [2, 6, 18]                 # pipeline latency that tiles do not hide; 18 = whole pipeline (simulated)
+clock_loss_fanout = [0.0, 0.05, 0.12]        # slower clock per doubling of rows or columns above 8
+clock_loss_banks = [0.0, 0.05, 0.12]         # slower clock per doubling of feature banks above 8
+
+[objective]  # preference: exponents of score = time^latency * energy^energy * area^area, smaller is better
+latency = 1.0
+energy = 0.25  # low weight: the energy figure is a relative proxy
+area = 0.5     # accept 1% more area for at least 0.5% less time
+
+[space]  # wide enough that the best designs lie inside it; the device limits do the rest
+dataflow = ["os", "ws", "is", "rs"]
+# LUTs; two or four products per DSP; the same two packings with the lanes added in the DSP cascade
+multiplier = ["lut", "dsp2", "dsp4", "cascade2", "cascade"]
+rows = [1, 2, 4, 6, 8, 12, 16, 20, 24, 32, 48, 64, 96, 128, 192, 256]
+cols = [1, 2, 4, 6, 8, 12, 16, 24, 32, 48, 64]
+lanes = [1, 2, 3, 4, 6, 8, 9, 12, 16, 18, 24, 27, 32, 36, 48, 72, 96, 144]
+slots = [1, 2, 4, 8]                      # partial sums per PE
+weight_port_bits = [256, 512, 1024, 2048, 4096]
+drain = ["row", "row2", "row4"]           # outputs per row and cycle
+banks = ["exact", "pow2"]
+multipliers = [32, 12288]                 # total, lower and upper bound
+
+[shortlist]
+draws = 400            # random draws from the assumption ranges
+max_designs = 5
+min_gain = 0.005       # stop when one more design lowers the expected loss by less than this
+free_mapping = 2       # designs whose Conv1-3 mappings Timeloop also searches freely, besides the first of every dataflow
+challengers = 1        # strongest designs of every dataflow without a place above; checked in Timeloop in the same way
+# Further arrays for Timeloop, "<dataflow> <rows>x<cols>x<multipliers per PE>": fixed and free mappings, no effect on the selection.
+# Here the best design of every other dataflow with nominal costs; the shortlist holds the ones with the lowest expected loss.
+extra = ["rs 48x8x12", "ws 128x1x36", "is 128x1x48"]

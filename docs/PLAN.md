@@ -1,8 +1,8 @@
 # Execution plan
 
 Assigned workstreams: model implementation, FP32 training and Brevitas W4A4
-QAT, Timeloop/Accelergy dataflow exploration, custom RTL simulation and the
-integer/QONNX exports (H01–H04).
+QAT, Timeloop/Accelergy dataflow exploration, custom RTL simulation, the
+integer/QONNX exports (H01–H04) and FINN compilation.
 Read [AGENTS.md](../AGENTS.md) and [requirements.md](requirements.md) before work.
 Status: `pending`, `in_progress`, `blocked`, `done`. Resume the first incomplete
 task with completed dependencies; verify acceptance before marking it done.
@@ -30,8 +30,8 @@ task with completed dependencies; verify acceptance before marking it done.
   workload/export member, who also owns the RTL Global Buffer and testbenches.
   QONNX export (H04, Week 14) belongs to the GPU/Timeloop member. H01–H04
   were reassigned to and implemented in this workstream.
-- Workload analysis, Roofline/Amdahl modeling, GPU benchmarking and FINN
-  compilation are separate workstreams; Timeloop exploration is tracked below. CUDA may be used for training;
+- Workload analysis, Roofline/Amdahl modeling and GPU benchmarking are separate
+  workstreams; Timeloop exploration and FINN compilation are tracked below. CUDA may be used for training;
   do not add hardware performance or power measurements.
 
 ## Model-to-hardware handoff
@@ -58,8 +58,7 @@ from the fake-quantized training representation.
 
 External dependencies only (no implementation assigned here): workload analysis
 and CUDA benchmarking can consume P1-M08 now; Roofline/Amdahl need workload and
-GPU measurements; shared-vector RTL sign-off needs H02/H03 and TL-05;
-FINN compilation needs H04 plus consumer compatibility checks. Week 12 still
+GPU measurements; shared-vector RTL sign-off needs H02/H03 and TL-05. Week 12 still
 requires the other teams' analysis, GPU results and all-layer RTL verification. Training logs
 and accuracy reports are not GPU latency, throughput or power benchmarks.
 
@@ -78,6 +77,26 @@ dataflow and tiling. Implementation: [timeloop/](../timeloop/README.md); results
 | TL-04 | Unconstrained reference and other layers | TL-03 | Free search on Conv2/Conv3; WS/OS utilization and cycles on Conv1/FC1/FC2. | done |
 | TL-05 | RTL dataflow recommendation | TL-04 | Selected dataflow and per-layer mappings retained in `timeloop/mappings/`, reproducible with `timeloop-model`; open hardware assumptions listed for RTL. | done |
 | TL-06 | OS architecture sweep | TL-05 | Baseline results untouched; array size, port width, GLB capacity and weight residency compared with the 8-bit Conv1 and two-axis FC forms; every run passes `check_workload.py`; findings in `timeloop/README.md`. | done |
+| TL-07 | FPGA-derived architecture exploration | TL-06 | Stages S1-S5 of the [Milestone 2 plan](MILESTONE_2_PLAN.md) meet their acceptance criteria. All 133 runs finished; OS supported as the base dataflow; `os32x8l9crs` is the reference design. | done |
+| TL-08 | Unified chip-aware exploration | TL-07 | [`explore.py`](SWEEP_GUIDE.md) screens, ranks and shortlists from `explore.toml`; every dataflow gets the same options and a design in Timeloop; its 64 Timeloop runs finish; the report compares free mappings with ours and gives layer results. Status 2026-12-24: 43 runs finished, 21 ready to run. | in_progress |
+| TL-09 | Synthesis of the shortlist | TL-08 | The 14 [Vivado runs](../experiments/synthesis/README.md) finish; measured LUTs and clocks replace the assumptions in `explore.toml`; the weight-stationary candidate is measured with its own module or excluded with a reason; one architecture is selected. | in_progress |
+| TL-10 | Shared design for the open-search mappings | TL-08 | 32x8x27, 48x8x12 and 16x8x36 each run all five layers on one parameterized array; every partial sum matches the exported golden sums; schedules and cost compared with the fixed mappings in [`shared_design.md`](../results/timeloop/open/shared_design.md); portable Vivado 2026.2 package. Vivado not run. | done |
+
+## FINN compilation
+
+Course Phase 3. Criteria, evidence, audit and risks are in the [FINN plan](FINN_PLAN.md);
+setup and commands in [finn/README.md](../finn/README.md). Independent of the Timeloop
+and RTL tasks, except that the comparison needs both designs in the same Vivado version.
+
+| ID | Task | Dependencies | Status |
+| --- | --- | --- | --- |
+| F01 | Execution environment: portable package, Docker, FINN v1.0.0-alpha, licensed Vivado and Vitis 2026.2 | Target machine | in_progress |
+| F02 | Graph conversion with bit-exact checks | H02–H04, F01 | in_progress |
+| F03 | PE/SIMD folding exploration | F02 | in_progress |
+| F04 | Hardware generation, C++ and RTL simulation | F01, F03 | pending |
+| F05 | Post-route implementation | F04 | pending |
+| F06 | SAIF power | F05 | pending |
+| F07 | Results and paper input | F04–F06 | pending |
 
 ## Deferred engineering
 
@@ -211,8 +230,8 @@ separate metadata framework.
 
 Reference artifacts and their loading/evaluation handoff (P1-M08) are complete.
 FP32 results, QAT evaluation and QAT initialization provenance are verified.
-Integer/QONNX exports and golden vectors are complete (H02–H04). FINN
-compatibility of the QONNX graph is not yet checked by a FINN build.
+Integer/QONNX exports and golden vectors are complete (H02–H04). FINN's conversion
+steps accept the QONNX graph (F02); no hardware has been generated from it yet.
 
 - H01: [folding compiler and audit](../model/folding.py) and the
   [arithmetic contract](requirements.md#batchnorm-folding-reference-h01) preserve
@@ -309,12 +328,19 @@ deferred and non-blocking.
 
 ## Custom RTL
 
+RTL-05 evidence: [simulation.json](../results/rtl_v2/simulation.json). 1,070 cycles from the
+start of Conv1 to the logits, 1,078 between images (baseline: 80,974); 459,936 sums and
+42,720 buffer words match. Seven reset cases pass. Its size and clock are unknown until RTL-06.
+
 | ID | Task | Dependencies | Acceptance criteria | Status |
 | --- | --- | --- | --- | --- |
 | RTL-01 | Output-stationary accelerator | H01, TL-05 | Run all five layers with banked memory and compare every sum, activation, pooled output and logit against checkpoint-derived fixtures | done |
 | RTL-02 | Zero gating | RTL-01 | Compare enabled MAC writes and exact outputs with gating off and on | done |
 | RTL-03 | Shared integer vectors | H02, H03 | Replay independently exported layer vectors with the agreed encoding | done |
 | RTL-04 | FPGA implementation | RTL-02, target device agreement | Post-route timing, resources and input-driven SAIF power for both variants | done |
+| RTL-05 | Complete [16x8x36 accelerator](../rtl_v2/README.md) | TL-10 | Pixels to logits for all five layers without preloaded intermediate data; every sum, buffer word and logit of test images 0-15 matches; back-to-back images, input pauses and resets covered | done |
+| RTL-06 | Implementation of RTL-05 on the XCZU9EG | RTL-05, Vivado access | Fits the guideline; routed with WNS and WHS >= 0; power from the routed netlist with real images; `results.json` retained | pending |
+| RTL-07 | Baseline against RTL-05 | RTL-06, TL-09 | Same metrics and conventions for `rtl/` and `rtl_v2/`; estimates of the exploration compared with measured values | pending |
 
 [Reproduction](../rtl/README.md#reproduce-verification) and
 [per-image counts](../results/rtl/simulation.csv). Verilator 5.020 matched

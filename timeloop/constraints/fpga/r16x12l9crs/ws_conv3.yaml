@@ -1,0 +1,7 @@
+# Weight stationary on the same array: C/R/S on rows (spatial reduction into AccBuf), M on columns.
+mapspace_constraints:
+  targets:
+  - {target: AccBuf, type: spatial, factors: P=1 Q=1 N=1, permutation: M C R S N P Q, split: 1}
+  - {target: PsumRF, type: spatial, factors: C=1 M=1 R=3 S=3 N=1 P=1 Q=1, permutation: C S R M N P Q, split: 7}
+  - {target: PsumRF, type: bypass, bypass: [Weights, Inputs, Outputs]}
+  - {target: AccBuf, type: temporal, factors: C=1 R=1 S=1}

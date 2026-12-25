@@ -1,0 +1,344 @@
+{
+  "os32x8l9crs": {
+    "config": {
+      "rows": 32,
+      "cols": 8,
+      "lanes": 9,
+      "lane_mode": "crs",
+      "conv1": "nibble",
+      "dataflow": "os",
+      "mult": "dsp4",
+      "slots": 4,
+      "wbits": 2048,
+      "drain": "row2",
+      "overlap": true,
+      "wstore": "bram",
+      "banks": "exact"
+    },
+    "near_best_in": 22,
+    "scenarios": 80
+  },
+  "os32x4l9crs": {
+    "config": {
+      "banks": "pow2",
+      "cols": 4,
+      "conv1": "nibble",
+      "dataflow": "os",
+      "drain": "row",
+      "lane_mode": "crs",
+      "lanes": 9,
+      "mult": "lut",
+      "overlap": true,
+      "rows": 32,
+      "slots": 4,
+      "wbits": 2048,
+      "wstore": "bram"
+    },
+    "near_best_in": 12,
+    "scenarios": 80
+  },
+  "os32x6l9crs": {
+    "config": {
+      "banks": "pow2",
+      "cols": 6,
+      "conv1": "nibble",
+      "dataflow": "os",
+      "drain": "row",
+      "lane_mode": "crs",
+      "lanes": 9,
+      "mult": "dsp4",
+      "overlap": true,
+      "rows": 32,
+      "slots": 4,
+      "wbits": 1024,
+      "wstore": "bram"
+    },
+    "near_best_in": 7,
+    "scenarios": 80
+  },
+  "os16x8l9crs": {
+    "config": {
+      "banks": "exact",
+      "cols": 8,
+      "conv1": "nibble",
+      "dataflow": "os",
+      "drain": "row",
+      "lane_mode": "crs",
+      "lanes": 9,
+      "mult": "lut",
+      "overlap": true,
+      "rows": 16,
+      "slots": 1,
+      "wbits": 1024,
+      "wstore": "bram"
+    },
+    "near_best_in": 12,
+    "scenarios": 80
+  },
+  "ws32x4l12crs": {
+    "config": {
+      "rows": 32,
+      "cols": 4,
+      "lanes": 12,
+      "lane_mode": "crs",
+      "conv1": "nibble",
+      "dataflow": "ws",
+      "mult": "lut",
+      "slots": 1,
+      "wbits": 2048,
+      "drain": "row4",
+      "overlap": true,
+      "wstore": "bram",
+      "banks": "exact"
+    },
+    "near_best_in": 14,
+    "scenarios": 80
+  },
+  "ws32x4l9crs": {
+    "config": {
+      "banks": "exact",
+      "cols": 4,
+      "conv1": "nibble",
+      "dataflow": "ws",
+      "drain": "row2",
+      "lane_mode": "crs",
+      "lanes": 9,
+      "mult": "lut",
+      "overlap": true,
+      "rows": 32,
+      "slots": 1,
+      "wbits": 2048,
+      "wstore": "bram"
+    },
+    "near_best_in": 30,
+    "scenarios": 80
+  },
+  "ws16x4l12crs": {
+    "config": {
+      "banks": "exact",
+      "cols": 4,
+      "conv1": "nibble",
+      "dataflow": "ws",
+      "drain": "row2",
+      "lane_mode": "crs",
+      "lanes": 12,
+      "mult": "lut",
+      "overlap": true,
+      "rows": 16,
+      "slots": 1,
+      "wbits": 2048,
+      "wstore": "bram"
+    },
+    "near_best_in": 13,
+    "scenarios": 80
+  },
+  "ws16x6l12crs": {
+    "config": {
+      "banks": "exact",
+      "cols": 6,
+      "conv1": "nibble",
+      "dataflow": "ws",
+      "drain": "row2",
+      "lane_mode": "crs",
+      "lanes": 12,
+      "mult": "lut",
+      "overlap": true,
+      "rows": 16,
+      "slots": 1,
+      "wbits": 2048,
+      "wstore": "bram"
+    },
+    "near_best_in": 12,
+    "scenarios": 80
+  },
+  "is32x4l12crs": {
+    "config": {
+      "rows": 32,
+      "cols": 4,
+      "lanes": 12,
+      "lane_mode": "crs",
+      "conv1": "nibble",
+      "dataflow": "is",
+      "mult": "lut",
+      "slots": 1,
+      "wbits": 2048,
+      "drain": "row",
+      "overlap": true,
+      "wstore": "bram",
+      "banks": "pow2"
+    },
+    "near_best_in": 8,
+    "scenarios": 80
+  },
+  "is32x4l9crs": {
+    "config": {
+      "banks": "pow2",
+      "cols": 4,
+      "conv1": "nibble",
+      "dataflow": "is",
+      "drain": "row",
+      "lane_mode": "crs",
+      "lanes": 9,
+      "mult": "dsp2",
+      "overlap": true,
+      "rows": 32,
+      "slots": 1,
+      "wbits": 2048,
+      "wstore": "bram"
+    },
+    "near_best_in": 22,
+    "scenarios": 80
+  },
+  "is16x6l12crs": {
+    "config": {
+      "banks": "pow2",
+      "cols": 6,
+      "conv1": "nibble",
+      "dataflow": "is",
+      "drain": "row",
+      "lane_mode": "crs",
+      "lanes": 12,
+      "mult": "lut",
+      "overlap": true,
+      "rows": 16,
+      "slots": 1,
+      "wbits": 2048,
+      "wstore": "bram"
+    },
+    "near_best_in": 15,
+    "scenarios": 80
+  },
+  "is16x4l12crs": {
+    "config": {
+      "banks": "pow2",
+      "cols": 4,
+      "conv1": "nibble",
+      "dataflow": "is",
+      "drain": "row",
+      "lane_mode": "crs",
+      "lanes": 12,
+      "mult": "lut",
+      "overlap": true,
+      "rows": 16,
+      "slots": 1,
+      "wbits": 2048,
+      "wstore": "bram"
+    },
+    "near_best_in": 11,
+    "scenarios": 80
+  },
+  "rs24x8l12crs": {
+    "config": {
+      "rows": 24,
+      "cols": 8,
+      "lanes": 12,
+      "lane_mode": "crs",
+      "conv1": "nibble",
+      "dataflow": "rs",
+      "mult": "dsp4",
+      "slots": 1,
+      "wbits": 1024,
+      "drain": "row",
+      "overlap": true,
+      "wstore": "bram",
+      "banks": "exact"
+    },
+    "near_best_in": 6,
+    "scenarios": 80
+  },
+  "rs12x8l16crs": {
+    "config": {
+      "banks": "exact",
+      "cols": 8,
+      "conv1": "nibble",
+      "dataflow": "rs",
+      "drain": "row",
+      "lane_mode": "crs",
+      "lanes": 16,
+      "mult": "dsp4",
+      "overlap": true,
+      "rows": 12,
+      "slots": 1,
+      "wbits": 2048,
+      "wstore": "bram"
+    },
+    "near_best_in": 11,
+    "scenarios": 80
+  },
+  "rs12x4l16crs": {
+    "config": {
+      "banks": "pow2",
+      "cols": 4,
+      "conv1": "nibble",
+      "dataflow": "rs",
+      "drain": "row",
+      "lane_mode": "crs",
+      "lanes": 16,
+      "mult": "lut",
+      "overlap": true,
+      "rows": 12,
+      "slots": 1,
+      "wbits": 2048,
+      "wstore": "bram"
+    },
+    "near_best_in": 10,
+    "scenarios": 80
+  },
+  "rs12x8l9crs": {
+    "config": {
+      "banks": "exact",
+      "cols": 8,
+      "conv1": "nibble",
+      "dataflow": "rs",
+      "drain": "row",
+      "lane_mode": "crs",
+      "lanes": 9,
+      "mult": "lut",
+      "overlap": true,
+      "rows": 12,
+      "slots": 1,
+      "wbits": 2048,
+      "wstore": "bram"
+    },
+    "near_best_in": 9,
+    "scenarios": 80
+  },
+  "ref8x8": {
+    "config": {
+      "dataflow": "os",
+      "mult": "lut",
+      "wstore": "bram",
+      "banks": "exact",
+      "fbw": 1,
+      "rows": 8,
+      "cols": 8,
+      "lanes": 1,
+      "lane_mode": "c",
+      "slots": 8,
+      "wbits": 64,
+      "drain": "row",
+      "overlap": true,
+      "conv1": "nibble"
+    },
+    "reference": "Milestone 1 array and port width, with an overlapped 8-output/cycle drain"
+  },
+  "sq16x16": {
+    "config": {
+      "dataflow": "os",
+      "mult": "lut",
+      "wstore": "bram",
+      "banks": "exact",
+      "fbw": 1,
+      "rows": 16,
+      "cols": 16,
+      "lanes": 1,
+      "lane_mode": "c",
+      "slots": 4,
+      "wbits": 256,
+      "drain": "row4",
+      "overlap": true,
+      "conv1": "wide"
+    },
+    "reference": "conventional 16x16 single-lane array (fastest variant of the first screen)"
+  }
+}

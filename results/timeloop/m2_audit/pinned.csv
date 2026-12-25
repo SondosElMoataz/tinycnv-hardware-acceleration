@@ -1,0 +1,6 @@
+experiment,config,dataflow,layer,cycles,analytic_cycles,cycle_error,energy_error
+D,rnd_os20x24l1w,os,conv1,16982,16873,0.0065,0.0459
+D,rnd_ws24x16l8crs,ws,conv2,1126,1105,0.019,0.0628
+D,rnd_is4x12l16crs,is,conv1,8720,8720,0.0,0.0175
+E,os32x2l36crs,os,conv2,552,552,0.0,0.067
+E,os32x2l36crs,os,fc1,134,137,-0.0219,-0.03

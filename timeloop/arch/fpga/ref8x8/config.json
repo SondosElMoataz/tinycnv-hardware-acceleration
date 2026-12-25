@@ -1,0 +1,15 @@
+{
+  "config": {
+    "rows": 8,
+    "cols": 8,
+    "lanes": 1,
+    "lane_mode": "c",
+    "slots": 8,
+    "wbits": 64,
+    "drain": "row",
+    "overlap": true,
+    "conv1": "nibble"
+  },
+  "selected_by": "Milestone 1 reference (8x8 OS, 64-bit ports, 8 outputs/cycle drain)",
+  "name": "ref8x8"
+}

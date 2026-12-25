@@ -1,0 +1,48 @@
+input file: /home/sondos/projects/tinycnv-hardware-acceleration/timeloop/arch/explore/os16x8l36crs/free.yaml
+input file: /home/sondos/projects/tinycnv-hardware-acceleration/timeloop/arch/explore/os16x8l36crs/free_ert.yaml
+input file: /home/sondos/projects/tinycnv-hardware-acceleration/timeloop/prob/conv3.yaml
+input file: /home/sondos/projects/tinycnv-hardware-acceleration/timeloop/constraints/explore/os16x8l36crs/free_conv3.yaml
+input file: /home/sondos/projects/tinycnv-hardware-acceleration/timeloop/mapper/mapper_free.yaml
+  _______                __                
+ /_  __(_)___ ___  ___  / /___  ____  ____ 
+  / / / / __ `__ \/ _ \/ / __ \/ __ \/ __ \
+ / / / / / / / / /  __/ / /_/ / /_/ / /_/ /
+/_/ /_/_/ /_/ /_/\___/_/\____/\____/ .___/ 
+                                  /_/      
+
+Problem configuration complete.
+Found Accelergy ERT (energy reference table), replacing internal energy model.
+Architecture configuration complete.
+Sparse optimization configuration complete.
+Using threads = 2
+Mapper configuration complete.
+Initializing Index Factorization subspace.
+  Factorization options along problem dimension C = 56
+  Factorization options along problem dimension M = 84
+  Factorization options along problem dimension R = 4
+  Factorization options along problem dimension S = 4
+  Factorization options along problem dimension N = 1
+  Factorization options along problem dimension P = 20
+  Factorization options along problem dimension Q = 20
+Mapspace Dimension [IndexFactorization] Size: 30105600
+Mapspace Dimension [LoopPermutation] Size: 128024064000
+Mapspace Dimension [Spatial] Size: 64
+Mapspace Dimension [DatatypeBypass] Size: 4
+Mapspace split! Per-split Mapping Dimension [IndexFactorization] Size: 15052800 Residue: 0
+Mapspace construction complete.
+Search configuration complete.
+[  0] Utilization = 1.00 | pJ/Compute =    0.290 | L6[WIO] Q1 - L5[W] Q1 - L4[IO] Q2 M8 - L3[] Q2 C8 Q2Y M8Y P8X - L2[] Q1 S3X R3X C4X - L1[W] Q1 - L0[I] Q1 
+[  0] Utilization = 1.00 | pJ/Compute =    0.280 | L6[WIO] Q1 - L5[W] Q1 - L4[IO] Q2 - L3[] C4 M8 Q2 P8Y Q2Y C2X M4X - L2[] M2 S3X R3X C4X - L1[W] Q1 - L0[I] Q1 
+[  1] Utilization = 1.00 | pJ/Compute =    0.322 | L6[WIO] Q1 - L5[W] Q1 - L4[IO] M2 - L3[] P4 M4 M4Y C4Y Q8X - L2[] M2 P2 C2 S3X R3X C4X - L1[W] Q1 - L0[I] Q1 
+[  1] Utilization = 1.00 | pJ/Compute =    0.273 | L6[WIO] Q1 - L5[W] Q1 - L4[IO] M2 - L3[] M2 P2Y M8Y Q8X - L2[] C8 P4 M2 S3X R3X C4X - L1[W] Q1 - L0[I] Q1 
+[  0] Utilization = 1.00 | pJ/Compute =    0.250 | L6[WIO] Q1 - L5[W] Q1 - L4[IO] Q1 - L3[] Q2 P2 C2 M2 Q4Y C4Y P4X M2X - L2[] M16 S3X R3X C4X - L1[W] Q1 - L0[I] Q1 
+[  0] Utilization = 1.00 | pJ/Compute =    0.248 | L6[WIO] Q1 - L5[W] Q1 - L4[IO] M2 - L3[] M2 P4 M16Y C8X - L2[] Q8 P2 S3X R3X C4X - L1[W] Q1 - L0[I] Q1 
+[  0] Utilization = 1.00 | pJ/Compute =    0.246 | L6[WIO] Q1 - L5[W] Q1 - L4[IO] Q1 - L3[] M2 C4 C2Y P8Y Q8X - L2[] M32 S3X R3X C4X - L1[W] Q1 - L0[I] Q1 
+[  1] Utilization = 1.00 | pJ/Compute =    0.268 | L6[WIO] Q1 - L5[W] Q1 - L4[IO] P2 M2 - L3[] M4 P4Y C4Y M8X - L2[] C2 Q8 S3X R3X C4X - L1[W] Q1 - L0[I] Q1 
+[  1] Utilization = 1.00 | pJ/Compute =    0.261 | L6[WIO] Q1 - L5[W] Q1 - L4[IO] Q1 - L3[] M2 Q4 M16Y Q2X C4X - L2[] C2 M2 P8 S3X R3X C4X - L1[W] Q1 - L0[I] Q1 
+[  0] STATEMENT: 1000 valid mappings found, terminating search.
+[  1] STATEMENT: 1000 valid mappings found, terminating search.
+
+
+Summary stats for best mapping found by mapper:
+  Utilization = 1.00 | pJ/Compute =    0.246

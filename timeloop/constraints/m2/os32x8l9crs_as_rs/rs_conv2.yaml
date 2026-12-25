@@ -1,0 +1,9 @@
+# Row-stationary-inspired, spatial factors pinned to the analytical mapping (X: {'P': 8}, Y: {'R': 3, 'C': 2, 'M': 5}, lanes: {'C': 9, 'S': 1, 'R': 1}).
+mapspace_constraints:
+  targets:
+  - {target: AccBuf, type: spatial, factors: C=2 M=5 R=3 S=1 N=1 P=8 Q=1, permutation: P R C M S N Q, split: 1}
+  - {target: PsumRF, type: spatial, factors: C=9 M=1 R=1 S=1 N=1 P=1 Q=1, permutation: C S R M N P Q, split: 7}
+  - {target: PsumRF, type: bypass, keep: [Outputs], bypass: [Weights, Inputs]}
+  - {target: AccBuf, type: temporal, factors: C=1 M=1 R=1 S=1 N=1 P=1 Q=16, permutation: Q C M R S N P}
+  - {target: PsumRF, type: temporal, factors: C=1 M=1 R=1 S=1 N=1 P=1 Q=1}
+  - {target: InputReg, type: temporal, factors: C=1 M=1 R=1 S=3 N=1 P=1 Q=1}

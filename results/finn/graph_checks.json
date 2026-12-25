@@ -1,0 +1,72 @@
+{
+  "evidence": "functional check in Python; no C++ or RTL simulation",
+  "finn_commit": "38c42bf95abbdad493db0b0f5053060074698908",
+  "qonnx_commit": "f5c9819bd00f01f41e70639b8461c8e4b39432f7",
+  "environment": "Python 3.10 with FINN's pinned NumPy, ONNX and ONNX Runtime versions, outside the FINN container; torch, torchvision and brevitas_examples stubbed because this graph does not use them",
+  "golden_images": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+  ],
+  "mismatching_parameters": {
+    "streamlined": {
+      "conv1_weights": 0,
+      "conv2_weights": 0,
+      "conv3_weights": 0,
+      "fc1_weights": 0,
+      "fc2_weights": 0,
+      "conv1_thresholds": 0,
+      "conv2_thresholds": 0,
+      "conv3_thresholds": 0,
+      "fc1_thresholds": 0
+    },
+    "hardware_graph": {
+      "conv1_weights": 0,
+      "conv2_weights": 0,
+      "conv3_weights": 0,
+      "fc1_weights": 0,
+      "fc2_weights": 0,
+      "conv1_thresholds": 0,
+      "conv2_thresholds": 0,
+      "conv3_thresholds": 0,
+      "fc1_thresholds": 0
+    },
+    "after_rounding": {
+      "conv1_weights": 0,
+      "conv2_weights": 0,
+      "conv3_weights": 0,
+      "fc1_weights": 0,
+      "fc2_weights": 0,
+      "conv1_thresholds": 0,
+      "conv2_thresholds": 0,
+      "conv3_thresholds": 0,
+      "fc1_thresholds": 0
+    }
+  },
+  "mismatches_all_images": {
+    "conv1_sums": 0,
+    "conv1_codes": 0,
+    "conv2_sums": 0,
+    "conv2_codes": 0,
+    "conv3_sums": 0,
+    "conv3_codes": 0,
+    "fc1_sums": 0,
+    "fc1_codes": 0,
+    "fc2_sums": 0
+  },
+  "hardware_graph_logit_mismatches": 0,
+  "logit_scale": 0.04277922213077545
+}

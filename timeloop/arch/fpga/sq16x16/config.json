@@ -1,0 +1,15 @@
+{
+  "config": {
+    "rows": 16,
+    "cols": 16,
+    "lanes": 1,
+    "lane_mode": "c",
+    "slots": 4,
+    "wbits": 256,
+    "drain": "row4",
+    "overlap": true,
+    "conv1": "wide"
+  },
+  "selected_by": "fastest 16x16 single-lane point",
+  "name": "sq16x16"
+}

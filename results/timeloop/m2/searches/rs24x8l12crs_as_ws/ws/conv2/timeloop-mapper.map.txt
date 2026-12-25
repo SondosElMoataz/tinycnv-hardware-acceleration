@@ -1,0 +1,35 @@
+
+MainMemory [ Weights:6912 (6912) Inputs:5184 (5184) Outputs:12288 (12288) ] 
+---------------------------------------------------------------------------
+| for Q in [0:1)
+
+WeightStore [ Weights:6912 (6912) ] 
+-----------------------------------
+|   for Q in [0:1)
+
+FeatureBuf [ Inputs:5184 (5184) Outputs:12288 (12288) ] 
+-------------------------------------------------------
+|     for M in [0:2)
+
+AccBuf [ Outputs:6144 (6144) ] 
+------------------------------
+|       for Q in [0:1)
+|         for M in [0:24) (Spatial-Y)
+|           for C in [0:8) (Spatial-X)
+
+PsumRF [ ] 
+----------
+|             for C in [0:2)
+|               for Q in [0:16)
+|                 for P in [0:16)
+|                   for R in [0:3) (Spatial-X)
+|                     for S in [0:3) (Spatial-X)
+
+WeightReg [ Weights:1 (1) ] 
+---------------------------
+|                       for Q in [0:1)
+
+InputReg [ Inputs:1 (1) ] 
+-------------------------
+|                         for Q in [0:1)
+

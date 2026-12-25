@@ -1,0 +1,32 @@
+# Zero-padded for spatial factors (unpadded: {'C': 1024, 'M': 64, 'R': 1, 'S': 1, 'N': 1, 'P': 1, 'Q': 1}).
+# FC1: 1024 -> 64 with output neurons on both array axes: M = 8 x Q = 8 output neurons.
+# Q indexes Weights and Outputs but not Inputs, so every PE shares the input vector and holds its own
+# neurons. Under constraints/os.yaml (M on rows, Q/P on columns) output neurons fill both array axes,
+# which the standard 1x1-convolution form cannot do (P = Q = 1).
+problem:
+  shape:
+    name: FC-M2D
+    dimensions: [C, M, R, S, N, P, Q]
+    data-spaces:
+    - name: Weights
+      projection:
+      - [[C]]
+      - [[M]]
+      - [[Q]]
+      - [[R]]
+      - [[S]]
+    - name: Inputs
+      projection:
+      - [[N]]
+      - [[C]]
+      - [[R]]
+      - [[S]]
+    - name: Outputs
+      projection:
+      - [[N]]
+      - [[M]]
+      - [[Q]]
+      - [[P]]
+      read-write: true
+  instance:
+    {C: 1032, M: 32, R: 1, S: 1, N: 1, P: 1, Q: 2}

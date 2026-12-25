@@ -27,6 +27,12 @@ logs/
 !results/seed42-v1/originals/*.log
 !results/timeloop/search/*/*/timeloop-mapper.log
 !results/timeloop/experiments/*/*/*/*/timeloop-mapper.log
+!results/timeloop/m2/searches/*/*/*/timeloop-*.log
+results/timeloop/m2/.lock
+results/timeloop/m2/failed/
+!results/timeloop/explore/searches/*/*/*/timeloop-*.log
+results/timeloop/explore/.lock
+results/timeloop/explore/failed/
 *.oaves.csv
 tmp/
 temp/
@@ -78,6 +84,7 @@ Desktop.ini
 .env
 .env.*
 !.env.example
+finn/site.env
 .aws/
 secrets/
 *.pem
@@ -93,3 +100,4 @@ vivado*.jou
 vivado*.log
 clockInfo.txt
 cong/
+results/timeloop/open/searches/

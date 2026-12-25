@@ -1,0 +1,13 @@
+# Search used by the Milestone 2 sweep (scripts/run_m2.py). Spatial factors are pinned in the constraints,
+# so the mapper only chooses temporal tiling and loop order. Two threads per run; run_m2.py runs one search
+# per two CPU cores.
+mapper:
+  algorithm: random-pruned
+  optimization-metrics: [edp]
+  num-threads: 2
+  timeout: 10000            # consecutive invalid mappings before a thread stops
+  search-size: 4000
+  victory-condition: 500
+  max-permutations-per-if-visit: 16
+  live-status: false
+  diagnostics: false
