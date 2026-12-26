@@ -112,10 +112,15 @@ def implement(period, stage):
     summary(period, stage)
 
 
+def portable(text):
+    """A report without host name, command line and local paths."""
+    return "".join(line.replace(f"{ROOT}/", "") for line in text.splitlines(keepends=True) if not re.match(r"\|\s*(Host|Command)\s*:", line))
+
+
 def keep(work, period, stage, *names):
     (RESULTS / folder(period, stage)).mkdir(parents=True, exist_ok=True)
     for name in names:
-        shutil.copy(work / name, RESULTS / folder(period, stage))
+        (RESULTS / folder(period, stage) / name).write_text(portable((work / name).read_text(errors="replace")))
 
 
 def power(period):

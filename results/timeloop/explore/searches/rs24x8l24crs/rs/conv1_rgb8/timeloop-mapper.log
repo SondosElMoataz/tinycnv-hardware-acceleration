@@ -1,9 +1,9 @@
-input file: /home/sondos/projects/tinycnv-hardware-acceleration/timeloop/arch/explore/rs24x8l24crs/tinycnv.yaml
-input file: /home/sondos/projects/tinycnv-hardware-acceleration/timeloop/arch/explore/rs24x8l24crs/ert.yaml
-input file: /home/sondos/projects/tinycnv-hardware-acceleration/timeloop/prob/explore/rs24x8l24crs/conv1_rgb8.yaml
-input file: /home/sondos/projects/tinycnv-hardware-acceleration/timeloop/constraints/explore/hardware_rgb8_acc.yaml
-input file: /home/sondos/projects/tinycnv-hardware-acceleration/timeloop/constraints/explore/rs24x8l24crs/rs_conv1_rgb8.yaml
-input file: /home/sondos/projects/tinycnv-hardware-acceleration/timeloop/mapper/mapper_m2.yaml
+input file: timeloop/arch/explore/rs24x8l24crs/tinycnv.yaml
+input file: timeloop/arch/explore/rs24x8l24crs/ert.yaml
+input file: timeloop/prob/explore/rs24x8l24crs/conv1_rgb8.yaml
+input file: timeloop/constraints/explore/hardware_rgb8_acc.yaml
+input file: timeloop/constraints/explore/rs24x8l24crs/rs_conv1_rgb8.yaml
+input file: timeloop/mapper/mapper_m2.yaml
   _______                __                
  /_  __(_)___ ___  ___  / /___  ____  ____ 
   / / / / __ `__ \/ _ \/ / __ \/ __ \/ __ \

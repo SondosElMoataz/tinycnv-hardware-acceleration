@@ -1,0 +1,62 @@
+{
+  "implementation": {
+    "vivado": "2026.2",
+    "part": "xczu9eg-ffvb1156-2-e",
+    "stage": "full",
+    "period_ns": "4",
+    "wns_ns": "0.107",
+    "whs_ns": "0.019",
+    "routing_errors": "0"
+  },
+  "simulation": {
+    "tool": "Verilator, RTL",
+    "images": 16,
+    "sums_checked": 459936,
+    "buffer_words_checked": 42720,
+    "latency_cycles": 1070,
+    "interval_cycles": 1078,
+    "cycles_with_image_loading": 1584,
+    "layer_cycles": "298/298/298/102/31"
+  },
+  "clock_mhz": 250.0,
+  "latency_ms": 0.00428,
+  "throughput_fps": 231910.9461966605,
+  "utilization": {
+    "CLB LUTs": {
+      "used": 32966.0,
+      "available": 274080,
+      "percent": 12.03
+    },
+    "CLB Registers": {
+      "used": 28765.0,
+      "available": 548160,
+      "percent": 5.25
+    },
+    "Block RAM Tile": {
+      "used": 72.0,
+      "available": 912,
+      "percent": 7.89
+    },
+    "DSPs": {
+      "used": 1152.0,
+      "available": 2520,
+      "percent": 45.71
+    }
+  },
+  "conventions": {
+    "latency": "RTL cycles from the start of Conv1 to the logits x implemented clock period; the image is already loaded",
+    "throughput": "images streamed back to back; the next image loads while the current one is computed",
+    "power": "Vivado post-route on-chip power with activity of real images from the routed netlist",
+    "energy": "total power x interval between images",
+    "ops": "2 x multiply-accumulates of the network"
+  },
+  "power": {
+    "total_w": 3.192,
+    "dynamic_w": 2.557,
+    "static_w": 0.636,
+    "confidence": "High",
+    "nets_matched": "99%   (138008/139992)"
+  },
+  "energy_mj_per_image": 0.013763904,
+  "gops_per_watt": 416.7189774064102
+}

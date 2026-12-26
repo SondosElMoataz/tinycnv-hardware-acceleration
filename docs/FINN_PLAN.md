@@ -21,7 +21,8 @@ conventions are in [finn/README.md](../finn/README.md).
 
 **Order of builds.** `rtl_throughput_lut` first: it matches the RTL in throughput and also uses no DSPs. Then
 `rtl_resources_lut` or `rtl_throughput_dsp` for the folding discussion. The `design_budget_*` points are comparison
-partners for a future, larger RTL design and are built only if that exists.
+partners for a larger RTL design, which now exists as [`rtl_v2/`](../rtl_v2/README.md): 1,078 cycles between images, 250 MHz, 1,152 DSPs. They have not been checked
+against its measured size; do that before building one.
 
 ## Evidence so far
 

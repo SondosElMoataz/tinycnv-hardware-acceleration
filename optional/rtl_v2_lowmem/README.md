@@ -23,5 +23,18 @@ python3 optional/rtl_v2_lowmem/lowmem.py package  # dist/rtl_v2_lowmem.tar.gz
 - `results/rtl_v2_lowmem/<period>ns/` is post-route. It counts only if `timing_met` is true in `results.json`.
 - Results omit the host name, command lines, local paths and memory records.
 
-Reopening a checkpoint may give slightly different placement and timing than the main flow. Do not mix the two in one comparison. Power is not
-included. Less memory is expected from the separate processes and fewer threads, but has not been measured.
+Measured with Vivado 2026.2 on four cores and 15 GiB of RAM at 4 ns: synthesis 15 minutes with a peak of 10.5 GiB; optimization to routing 45 minutes,
+of which routing 15 minutes with 5.2 GiB. The main flow was not run for comparison. Reopening a checkpoint may give slightly different placement and timing.
+
+## Power and final results
+
+`rtl_v2/run.py power` works on the routed checkpoint, whichever flow made it. From the repository root:
+
+```bash
+mkdir -p build/rtl_v2/4ns results/rtl_v2/4ns
+cp build/rtl_v2_lowmem/4ns/post_route.dcp build/rtl_v2/4ns/
+cp build/rtl_v2_lowmem/4ns/reports_full/facts.txt results/rtl_v2_lowmem/4ns/*.rpt results/rtl_v2/4ns/
+python3 rtl_v2/run.py power && python3 rtl_v2/run.py report    # results/rtl_v2/4ns/results.json
+```
+
+The archive of `lowmem.py package` holds no test images, so run this in a clone or in the archive of `rtl_v2/run.py package`. The step took about 80 minutes.

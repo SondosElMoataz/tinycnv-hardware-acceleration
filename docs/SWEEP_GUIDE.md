@@ -34,7 +34,24 @@ Three kinds of numbers are kept apart in `explore.toml`:
 
 ## Result
 
-**Provisional: output stationary (OS) with DSP-cascade multipliers; weight stationary (WS) is the runner-up.** The choice depends on synthesis.
+**Output stationary (OS) with DSP-cascade multipliers.** `rtl_v2/` implements the first candidate, 16x8x36. Whether 32x8x27 is better is open.
+
+### After implementation
+
+[calibration.md](../results/timeloop/explore/calibration.md) ranks all designs again with the measured size and latency of 16x8x36:
+
+- **Estimates were conservative:** the design uses 0.46x the estimated LUTs, 0.32x the FFs and 0.62x the block RAM. The DSP count was exact.
+- **Latency is fixed, not per tile.** The array overlaps tiles and loses 187 cycles per image on 16x8x36 and on 32x8x27. The screen charges six cycles per
+  tile, which favours large arrays: it gives 32x8x27 710 cycles, but its array alone needs 772 in simulation and the complete design about 810.
+- **Dataflow holds.** With 5% clock loss per doubling, the best row-, weight- and input-stationary designs score 15%, 19% and 31% worse. They have not been implemented.
+- **Array size is a near tie.** 32x8x27 scores 4% better at 5% clock loss and worse at 12%. With at most 1,152 DSPs, 16x8x36 is the best array and
+  the implemented variant is within 3%.
+- **What decides:** the clock of `S_32x8x27_fixed` against `S_16x8x36_fixed` in [experiments/synthesis](../experiments/synthesis/README.md). The larger array wins the score
+  if it keeps about 93% of the clock.
+
+The tables below are the estimates from before the implementation. `explore.toml` keeps its ranges so that they can be reproduced.
+
+### Before implementation
 
 | Design (rows x columns x multipliers per PE) | Cycles | LUT / DSP | Expected loss | Role |
 | --- | ---: | --- | ---: | --- |
@@ -68,6 +85,8 @@ An earlier screen gave OS options that the others lacked and reported them as 75
 | Free Timeloop search | First two designs, both OS | Also the first design of every dataflow |
 
 ## Timeloop runs
+
+**43 of 64 are finished.** The other 21 belong to the three `extra` designs, which do not take part in the selection; they are optional.
 
 64 runs: 40 pinned (five layers of eight designs) and 24 free (Conv1-3 of eight designs). A run is repeated only when its inputs change.
 
@@ -130,7 +149,10 @@ of the full-size arrays matches every golden sum. [Schedules, latency, utilizati
 | Is the energy real? | No. It is a relative proxy with a low weight |
 | Why these ranges of parameters? | They extend past the device in every direction; the best designs lie inside |
 
-Do not claim measured resources, clock or power before Vivado, or "optimal" without "under this model".
+Not covered: starting a layer before the previous one has drained (at most 17% of the cycles), DSPs at twice the logic clock, and implementations of other dataflows.
+Zero skipping, Winograd and one engine per layer were only [estimated](MILESTONE_2_AUDIT.md#7-alternatives-not-explored).
+
+Do not claim measured resources, clock or power for designs other than 16x8x36, or "optimal" without "under this model".
 
 ## Background
 

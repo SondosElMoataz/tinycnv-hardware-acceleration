@@ -1,0 +1,234 @@
+# Post-route implementation, out of context.
+Copyright 1986-2022 Xilinx, Inc. All Rights Reserved. Copyright 2022-2026 Advanced Micro Devices, Inc. All Rights Reserved.
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+| Tool Version : Vivado v.2026.2 (lin64) Build 6713330 Sat Nov 07 07:29:37 UTC 2026
+| Date         : Fri Dec 25 19:55:04 2026
+| Design       : accelerator
+| Device       : xczu9eg-ffvb1156-2-e
+| Speed File   : -2
+| Design State : Physopt postRoute
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+Utilization Design Information
+
+Table of Contents
+-----------------
+1. Utilization by Hierarchy
+
+1. Utilization by Hierarchy
+---------------------------
+
++-------------------------------+-------------------+------------+------------+---------+------+-------+--------+--------+------+------------+
+|            Instance           |       Module      | Total LUTs | Logic LUTs | LUTRAMs | SRLs |  FFs  | RAMB36 | RAMB18 | URAM | DSP Blocks |
++-------------------------------+-------------------+------------+------------+---------+------+-------+--------+--------+------+------------+
+| accelerator                   |             (top) |      32966 |      20952 |    8704 | 3310 | 28765 |     57 |     30 |    0 |       1152 |
+|   (accelerator)               |             (top) |         54 |         45 |       0 |    9 |   722 |      0 |      0 |    0 |          0 |
+|   g_threshold[0].u_threshold  |    threshold_unit |        157 |         59 |      98 |    0 |    83 |      0 |      0 |    0 |          0 |
+|   g_threshold[10].u_threshold |  threshold_unit_0 |        157 |         59 |      98 |    0 |    83 |      0 |      0 |    0 |          0 |
+|   g_threshold[11].u_threshold |  threshold_unit_1 |        157 |         59 |      98 |    0 |    83 |      0 |      0 |    0 |          0 |
+|   g_threshold[12].u_threshold |  threshold_unit_2 |        157 |         59 |      98 |    0 |    83 |      0 |      0 |    0 |          0 |
+|   g_threshold[13].u_threshold |  threshold_unit_3 |        157 |         59 |      98 |    0 |    83 |      0 |      0 |    0 |          0 |
+|   g_threshold[14].u_threshold |  threshold_unit_4 |        157 |         59 |      98 |    0 |    83 |      0 |      0 |    0 |          0 |
+|   g_threshold[15].u_threshold |  threshold_unit_5 |        157 |         59 |      98 |    0 |    83 |      0 |      0 |    0 |          0 |
+|   g_threshold[16].u_threshold |  threshold_unit_6 |        157 |         59 |      98 |    0 |    83 |      0 |      0 |    0 |          0 |
+|   g_threshold[17].u_threshold |  threshold_unit_7 |        157 |         59 |      98 |    0 |    95 |      0 |      0 |    0 |          0 |
+|   g_threshold[18].u_threshold |  threshold_unit_8 |        157 |         59 |      98 |    0 |    83 |      0 |      0 |    0 |          0 |
+|   g_threshold[19].u_threshold |  threshold_unit_9 |        157 |         59 |      98 |    0 |    83 |      0 |      0 |    0 |          0 |
+|   g_threshold[1].u_threshold  | threshold_unit_10 |        157 |         59 |      98 |    0 |    83 |      0 |      0 |    0 |          0 |
+|   g_threshold[20].u_threshold | threshold_unit_11 |        157 |         59 |      98 |    0 |    83 |      0 |      0 |    0 |          0 |
+|   g_threshold[21].u_threshold | threshold_unit_12 |        157 |         59 |      98 |    0 |    83 |      0 |      0 |    0 |          0 |
+|   g_threshold[22].u_threshold | threshold_unit_13 |        157 |         59 |      98 |    0 |    83 |      0 |      0 |    0 |          0 |
+|   g_threshold[23].u_threshold | threshold_unit_14 |        157 |         59 |      98 |    0 |    83 |      0 |      0 |    0 |          0 |
+|   g_threshold[24].u_threshold | threshold_unit_15 |        157 |         59 |      98 |    0 |    83 |      0 |      0 |    0 |          0 |
+|   g_threshold[25].u_threshold | threshold_unit_16 |        157 |         59 |      98 |    0 |    83 |      0 |      0 |    0 |          0 |
+|   g_threshold[26].u_threshold | threshold_unit_17 |        157 |         59 |      98 |    0 |    83 |      0 |      0 |    0 |          0 |
+|   g_threshold[27].u_threshold | threshold_unit_18 |        157 |         59 |      98 |    0 |    83 |      0 |      0 |    0 |          0 |
+|   g_threshold[28].u_threshold | threshold_unit_19 |        157 |         59 |      98 |    0 |    83 |      0 |      0 |    0 |          0 |
+|   g_threshold[29].u_threshold | threshold_unit_20 |        157 |         59 |      98 |    0 |    83 |      0 |      0 |    0 |          0 |
+|   g_threshold[2].u_threshold  | threshold_unit_21 |        157 |         59 |      98 |    0 |    83 |      0 |      0 |    0 |          0 |
+|   g_threshold[30].u_threshold | threshold_unit_22 |        157 |         59 |      98 |    0 |    83 |      0 |      0 |    0 |          0 |
+|   g_threshold[31].u_threshold | threshold_unit_23 |        157 |         59 |      98 |    0 |    83 |      0 |      0 |    0 |          0 |
+|   g_threshold[32].u_threshold | threshold_unit_24 |        157 |         59 |      98 |    0 |    83 |      0 |      0 |    0 |          0 |
+|   g_threshold[33].u_threshold | threshold_unit_25 |        157 |         59 |      98 |    0 |    83 |      0 |      0 |    0 |          0 |
+|   g_threshold[34].u_threshold | threshold_unit_26 |        157 |         59 |      98 |    0 |    83 |      0 |      0 |    0 |          0 |
+|   g_threshold[35].u_threshold | threshold_unit_27 |        157 |         59 |      98 |    0 |    83 |      0 |      0 |    0 |          0 |
+|   g_threshold[36].u_threshold | threshold_unit_28 |        157 |         59 |      98 |    0 |    83 |      0 |      0 |    0 |          0 |
+|   g_threshold[37].u_threshold | threshold_unit_29 |        157 |         59 |      98 |    0 |    83 |      0 |      0 |    0 |          0 |
+|   g_threshold[38].u_threshold | threshold_unit_30 |        157 |         59 |      98 |    0 |    83 |      0 |      0 |    0 |          0 |
+|   g_threshold[39].u_threshold | threshold_unit_31 |        157 |         59 |      98 |    0 |    83 |      0 |      0 |    0 |          0 |
+|   g_threshold[3].u_threshold  | threshold_unit_32 |        157 |         59 |      98 |    0 |    83 |      0 |      0 |    0 |          0 |
+|   g_threshold[40].u_threshold | threshold_unit_33 |        157 |         59 |      98 |    0 |    83 |      0 |      0 |    0 |          0 |
+|   g_threshold[41].u_threshold | threshold_unit_34 |        157 |         59 |      98 |    0 |    83 |      0 |      0 |    0 |          0 |
+|   g_threshold[42].u_threshold | threshold_unit_35 |        157 |         59 |      98 |    0 |    83 |      0 |      0 |    0 |          0 |
+|   g_threshold[43].u_threshold | threshold_unit_36 |        159 |         61 |      98 |    0 |   131 |      0 |      0 |    0 |          0 |
+|   g_threshold[44].u_threshold | threshold_unit_37 |        157 |         59 |      98 |    0 |    83 |      0 |      0 |    0 |          0 |
+|   g_threshold[45].u_threshold | threshold_unit_38 |        157 |         59 |      98 |    0 |    83 |      0 |      0 |    0 |          0 |
+|   g_threshold[46].u_threshold | threshold_unit_39 |        157 |         59 |      98 |    0 |    83 |      0 |      0 |    0 |          0 |
+|   g_threshold[47].u_threshold | threshold_unit_40 |        157 |         59 |      98 |    0 |    83 |      0 |      0 |    0 |          0 |
+|   g_threshold[48].u_threshold | threshold_unit_41 |        157 |         59 |      98 |    0 |    83 |      0 |      0 |    0 |          0 |
+|   g_threshold[49].u_threshold | threshold_unit_42 |        157 |         59 |      98 |    0 |    83 |      0 |      0 |    0 |          0 |
+|   g_threshold[4].u_threshold  | threshold_unit_43 |        157 |         59 |      98 |    0 |    83 |      0 |      0 |    0 |          0 |
+|   g_threshold[50].u_threshold | threshold_unit_44 |        157 |         59 |      98 |    0 |    83 |      0 |      0 |    0 |          0 |
+|   g_threshold[51].u_threshold | threshold_unit_45 |        157 |         59 |      98 |    0 |    83 |      0 |      0 |    0 |          0 |
+|   g_threshold[52].u_threshold | threshold_unit_46 |        157 |         59 |      98 |    0 |    83 |      0 |      0 |    0 |          0 |
+|   g_threshold[53].u_threshold | threshold_unit_47 |        157 |         59 |      98 |    0 |    83 |      0 |      0 |    0 |          0 |
+|   g_threshold[54].u_threshold | threshold_unit_48 |        157 |         59 |      98 |    0 |    83 |      0 |      0 |    0 |          0 |
+|   g_threshold[55].u_threshold | threshold_unit_49 |        157 |         59 |      98 |    0 |    83 |      0 |      0 |    0 |          0 |
+|   g_threshold[56].u_threshold | threshold_unit_50 |        176 |         78 |      98 |    0 |   180 |      0 |      0 |    0 |          0 |
+|   g_threshold[57].u_threshold | threshold_unit_51 |        157 |         59 |      98 |    0 |    83 |      0 |      0 |    0 |          0 |
+|   g_threshold[58].u_threshold | threshold_unit_52 |        157 |         59 |      98 |    0 |    83 |      0 |      0 |    0 |          0 |
+|   g_threshold[59].u_threshold | threshold_unit_53 |        157 |         59 |      98 |    0 |    83 |      0 |      0 |    0 |          0 |
+|   g_threshold[5].u_threshold  | threshold_unit_54 |        157 |         59 |      98 |    0 |    83 |      0 |      0 |    0 |          0 |
+|   g_threshold[60].u_threshold | threshold_unit_55 |        157 |         59 |      98 |    0 |    83 |      0 |      0 |    0 |          0 |
+|   g_threshold[61].u_threshold | threshold_unit_56 |        157 |         59 |      98 |    0 |    83 |      0 |      0 |    0 |          0 |
+|   g_threshold[62].u_threshold | threshold_unit_57 |        157 |         59 |      98 |    0 |    83 |      0 |      0 |    0 |          0 |
+|   g_threshold[63].u_threshold | threshold_unit_58 |        157 |         59 |      98 |    0 |    83 |      0 |      0 |    0 |          0 |
+|   g_threshold[6].u_threshold  | threshold_unit_59 |        157 |         59 |      98 |    0 |    83 |      0 |      0 |    0 |          0 |
+|   g_threshold[7].u_threshold  | threshold_unit_60 |        157 |         59 |      98 |    0 |    83 |      0 |      0 |    0 |          0 |
+|   g_threshold[8].u_threshold  | threshold_unit_61 |        157 |         59 |      98 |    0 |    83 |      0 |      0 |    0 |          0 |
+|   g_threshold[9].u_threshold  | threshold_unit_62 |        157 |         59 |      98 |    0 |    83 |      0 |      0 |    0 |          0 |
+|   u_array                     |     compute_array |      17041 |      11506 |    2304 | 3231 | 18833 |     57 |      0 |    0 |       1152 |
+|     (u_array)                 |     compute_array |        160 |         48 |       0 |  112 |  5638 |      0 |      0 |    0 |          0 |
+|     g_cell[0].u_pe            |          pe_group |        370 |        298 |      72 |    0 |   164 |      0 |      0 |    0 |         36 |
+|       g_acc[3].u_tree         |      sum_tree_347 |         62 |         62 |       0 |    0 |    41 |      0 |      0 |    0 |          0 |
+|       g_acc[1].u_tree         |      sum_tree_343 |         62 |         62 |       0 |    0 |    41 |      0 |      0 |    0 |          0 |
+|       g_acc[2].u_tree         |      sum_tree_345 |         62 |         62 |       0 |    0 |    41 |      0 |      0 |    0 |          0 |
+|     g_cell[10].u_pe           |       pe_group_63 |        370 |        298 |      72 |    0 |   164 |      0 |      0 |    0 |         36 |
+|       g_acc[3].u_tree         |      sum_tree_339 |         62 |         62 |       0 |    0 |    41 |      0 |      0 |    0 |          0 |
+|       g_acc[1].u_tree         |      sum_tree_335 |         62 |         62 |       0 |    0 |    41 |      0 |      0 |    0 |          0 |
+|       g_acc[2].u_tree         |      sum_tree_337 |         62 |         62 |       0 |    0 |    41 |      0 |      0 |    0 |          0 |
+|     g_cell[11].u_pe           |       pe_group_64 |        370 |        298 |      72 |    0 |   164 |      0 |      0 |    0 |         36 |
+|       g_acc[3].u_tree         |      sum_tree_331 |         62 |         62 |       0 |    0 |    41 |      0 |      0 |    0 |          0 |
+|       g_acc[1].u_tree         |      sum_tree_327 |         62 |         62 |       0 |    0 |    41 |      0 |      0 |    0 |          0 |
+|       g_acc[2].u_tree         |      sum_tree_329 |         62 |         62 |       0 |    0 |    41 |      0 |      0 |    0 |          0 |
+|     g_cell[12].u_pe           |       pe_group_65 |        370 |        298 |      72 |    0 |   164 |      0 |      0 |    0 |         36 |
+|       g_acc[3].u_tree         |      sum_tree_323 |         62 |         62 |       0 |    0 |    41 |      0 |      0 |    0 |          0 |
+|       g_acc[1].u_tree         |      sum_tree_319 |         62 |         62 |       0 |    0 |    41 |      0 |      0 |    0 |          0 |
+|       g_acc[2].u_tree         |      sum_tree_321 |         62 |         62 |       0 |    0 |    41 |      0 |      0 |    0 |          0 |
+|     g_cell[13].u_pe           |       pe_group_66 |        370 |        298 |      72 |    0 |   164 |      0 |      0 |    0 |         36 |
+|       g_acc[3].u_tree         |      sum_tree_315 |         62 |         62 |       0 |    0 |    41 |      0 |      0 |    0 |          0 |
+|       g_acc[1].u_tree         |      sum_tree_311 |         62 |         62 |       0 |    0 |    41 |      0 |      0 |    0 |          0 |
+|       g_acc[2].u_tree         |      sum_tree_313 |         62 |         62 |       0 |    0 |    41 |      0 |      0 |    0 |          0 |
+|     g_cell[14].u_pe           |       pe_group_67 |        370 |        298 |      72 |    0 |   164 |      0 |      0 |    0 |         36 |
+|       g_acc[3].u_tree         |      sum_tree_307 |         62 |         62 |       0 |    0 |    41 |      0 |      0 |    0 |          0 |
+|       g_acc[1].u_tree         |      sum_tree_303 |         62 |         62 |       0 |    0 |    41 |      0 |      0 |    0 |          0 |
+|       g_acc[2].u_tree         |      sum_tree_305 |         62 |         62 |       0 |    0 |    41 |      0 |      0 |    0 |          0 |
+|     g_cell[15].u_pe           |       pe_group_68 |        370 |        298 |      72 |    0 |   164 |      0 |      0 |    0 |         36 |
+|       g_acc[3].u_tree         |      sum_tree_299 |         62 |         62 |       0 |    0 |    41 |      0 |      0 |    0 |          0 |
+|       g_acc[1].u_tree         |      sum_tree_295 |         62 |         62 |       0 |    0 |    41 |      0 |      0 |    0 |          0 |
+|       g_acc[2].u_tree         |      sum_tree_297 |         62 |         62 |       0 |    0 |    41 |      0 |      0 |    0 |          0 |
+|     g_cell[16].u_pe           |       pe_group_69 |        370 |        298 |      72 |    0 |   164 |      0 |      0 |    0 |         36 |
+|       g_acc[3].u_tree         |      sum_tree_291 |         62 |         62 |       0 |    0 |    41 |      0 |      0 |    0 |          0 |
+|       g_acc[1].u_tree         |      sum_tree_287 |         62 |         62 |       0 |    0 |    41 |      0 |      0 |    0 |          0 |
+|       g_acc[2].u_tree         |      sum_tree_289 |         62 |         62 |       0 |    0 |    41 |      0 |      0 |    0 |          0 |
+|     g_cell[17].u_pe           |       pe_group_70 |        370 |        298 |      72 |    0 |   164 |      0 |      0 |    0 |         36 |
+|       g_acc[3].u_tree         |      sum_tree_283 |         62 |         62 |       0 |    0 |    41 |      0 |      0 |    0 |          0 |
+|       g_acc[1].u_tree         |      sum_tree_279 |         62 |         62 |       0 |    0 |    41 |      0 |      0 |    0 |          0 |
+|       g_acc[2].u_tree         |      sum_tree_281 |         62 |         62 |       0 |    0 |    41 |      0 |      0 |    0 |          0 |
+|     g_cell[18].u_pe           |       pe_group_71 |        370 |        298 |      72 |    0 |   164 |      0 |      0 |    0 |         36 |
+|       g_acc[3].u_tree         |      sum_tree_275 |         62 |         62 |       0 |    0 |    41 |      0 |      0 |    0 |          0 |
+|       g_acc[1].u_tree         |      sum_tree_271 |         62 |         62 |       0 |    0 |    41 |      0 |      0 |    0 |          0 |
+|       g_acc[2].u_tree         |      sum_tree_273 |         62 |         62 |       0 |    0 |    41 |      0 |      0 |    0 |          0 |
+|     g_cell[19].u_pe           |       pe_group_72 |        902 |        823 |      72 |    7 |   283 |      0 |      0 |    0 |         36 |
+|       (g_cell[19].u_pe)       |       pe_group_72 |        392 |        385 |       0 |    7 |   119 |      0 |      0 |    0 |         36 |
+|       g_acc[0].g_local.u_sums |   accumulator_260 |         67 |         49 |      18 |    0 |     0 |      0 |      0 |    0 |          0 |
+|       g_acc[1].g_local.u_sums |   accumulator_262 |         76 |         58 |      18 |    0 |     0 |      0 |      0 |    0 |          0 |
+|       g_acc[1].u_tree         |      sum_tree_263 |         62 |         62 |       0 |    0 |    41 |      0 |      0 |    0 |          0 |
+|       g_acc[2].g_local.u_sums |   accumulator_264 |         67 |         49 |      18 |    0 |     0 |      0 |      0 |    0 |          0 |
+|       g_acc[2].u_tree         |      sum_tree_265 |         62 |         62 |       0 |    0 |    41 |      0 |      0 |    0 |          0 |
+|       g_acc[3].g_local.u_sums |   accumulator_266 |         76 |         58 |      18 |    0 |     0 |      0 |      0 |    0 |          0 |
+|       g_acc[3].u_tree         |      sum_tree_267 |         62 |         62 |       0 |    0 |    41 |      0 |      0 |    0 |          0 |
+|     g_cell[1].u_pe            |       pe_group_73 |        370 |        298 |      72 |    0 |   164 |      0 |      0 |    0 |         36 |
+|       g_acc[3].u_tree         |      sum_tree_259 |         62 |         62 |       0 |    0 |    41 |      0 |      0 |    0 |          0 |
+|       g_acc[1].u_tree         |      sum_tree_255 |         62 |         62 |       0 |    0 |    41 |      0 |      0 |    0 |          0 |
+|       g_acc[2].u_tree         |      sum_tree_257 |         62 |         62 |       0 |    0 |    41 |      0 |      0 |    0 |          0 |
+|     g_cell[20].u_pe           |       pe_group_74 |        370 |        298 |      72 |    0 |   164 |      0 |      0 |    0 |         36 |
+|       g_acc[3].u_tree         |      sum_tree_251 |         62 |         62 |       0 |    0 |    41 |      0 |      0 |    0 |          0 |
+|       g_acc[1].u_tree         |      sum_tree_247 |         62 |         62 |       0 |    0 |    41 |      0 |      0 |    0 |          0 |
+|       g_acc[2].u_tree         |      sum_tree_249 |         62 |         62 |       0 |    0 |    41 |      0 |      0 |    0 |          0 |
+|     g_cell[21].u_pe           |       pe_group_75 |        370 |        298 |      72 |    0 |   164 |      0 |      0 |    0 |         36 |
+|       g_acc[3].u_tree         |      sum_tree_243 |         62 |         62 |       0 |    0 |    41 |      0 |      0 |    0 |          0 |
+|       g_acc[1].u_tree         |      sum_tree_239 |         62 |         62 |       0 |    0 |    41 |      0 |      0 |    0 |          0 |
+|       g_acc[2].u_tree         |      sum_tree_241 |         62 |         62 |       0 |    0 |    41 |      0 |      0 |    0 |          0 |
+|     g_cell[22].u_pe           |       pe_group_76 |        370 |        298 |      72 |    0 |   164 |      0 |      0 |    0 |         36 |
+|       g_acc[3].u_tree         |      sum_tree_235 |         62 |         62 |       0 |    0 |    41 |      0 |      0 |    0 |          0 |
+|       g_acc[1].u_tree         |      sum_tree_231 |         62 |         62 |       0 |    0 |    41 |      0 |      0 |    0 |          0 |
+|       g_acc[2].u_tree         |      sum_tree_233 |         62 |         62 |       0 |    0 |    41 |      0 |      0 |    0 |          0 |
+|     g_cell[23].u_pe           |       pe_group_77 |        370 |        298 |      72 |    0 |   164 |      0 |      0 |    0 |         36 |
+|       g_acc[3].u_tree         |      sum_tree_227 |         62 |         62 |       0 |    0 |    41 |      0 |      0 |    0 |          0 |
+|       g_acc[1].u_tree         |      sum_tree_223 |         62 |         62 |       0 |    0 |    41 |      0 |      0 |    0 |          0 |
+|       g_acc[2].u_tree         |      sum_tree_225 |         62 |         62 |       0 |    0 |    41 |      0 |      0 |    0 |          0 |
+|     g_cell[24].u_pe           |       pe_group_78 |        370 |        298 |      72 |    0 |   164 |      0 |      0 |    0 |         36 |
+|       g_acc[3].u_tree         |      sum_tree_219 |         62 |         62 |       0 |    0 |    41 |      0 |      0 |    0 |          0 |
+|       g_acc[1].u_tree         |      sum_tree_215 |         62 |         62 |       0 |    0 |    41 |      0 |      0 |    0 |          0 |
+|       g_acc[2].u_tree         |      sum_tree_217 |         62 |         62 |       0 |    0 |    41 |      0 |      0 |    0 |          0 |
+|     g_cell[25].u_pe           |       pe_group_79 |        370 |        298 |      72 |    0 |   164 |      0 |      0 |    0 |         36 |
+|       g_acc[3].u_tree         |      sum_tree_211 |         62 |         62 |       0 |    0 |    41 |      0 |      0 |    0 |          0 |
+|       g_acc[1].u_tree         |      sum_tree_207 |         62 |         62 |       0 |    0 |    41 |      0 |      0 |    0 |          0 |
+|       g_acc[2].u_tree         |      sum_tree_209 |         62 |         62 |       0 |    0 |    41 |      0 |      0 |    0 |          0 |
+|     g_cell[26].u_pe           |       pe_group_80 |        370 |        298 |      72 |    0 |   164 |      0 |      0 |    0 |         36 |
+|       g_acc[3].u_tree         |      sum_tree_203 |         62 |         62 |       0 |    0 |    41 |      0 |      0 |    0 |          0 |
+|       g_acc[1].u_tree         |      sum_tree_199 |         62 |         62 |       0 |    0 |    41 |      0 |      0 |    0 |          0 |
+|       g_acc[2].u_tree         |      sum_tree_201 |         62 |         62 |       0 |    0 |    41 |      0 |      0 |    0 |          0 |
+|     g_cell[27].u_pe           |       pe_group_81 |        370 |        298 |      72 |    0 |   164 |      0 |      0 |    0 |         36 |
+|       g_acc[3].u_tree         |      sum_tree_195 |         62 |         62 |       0 |    0 |    41 |      0 |      0 |    0 |          0 |
+|       g_acc[1].u_tree         |      sum_tree_191 |         62 |         62 |       0 |    0 |    41 |      0 |      0 |    0 |          0 |
+|       g_acc[2].u_tree         |      sum_tree_193 |         62 |         62 |       0 |    0 |    41 |      0 |      0 |    0 |          0 |
+|     g_cell[28].u_pe           |       pe_group_82 |        370 |        298 |      72 |    0 |   164 |      0 |      0 |    0 |         36 |
+|       g_acc[3].u_tree         |      sum_tree_187 |         62 |         62 |       0 |    0 |    41 |      0 |      0 |    0 |          0 |
+|       g_acc[1].u_tree         |      sum_tree_183 |         62 |         62 |       0 |    0 |    41 |      0 |      0 |    0 |          0 |
+|       g_acc[2].u_tree         |      sum_tree_185 |         62 |         62 |       0 |    0 |    41 |      0 |      0 |    0 |          0 |
+|     g_cell[29].u_pe           |       pe_group_83 |        370 |        298 |      72 |    0 |   164 |      0 |      0 |    0 |         36 |
+|       g_acc[3].u_tree         |      sum_tree_179 |         62 |         62 |       0 |    0 |    41 |      0 |      0 |    0 |          0 |
+|       g_acc[1].u_tree         |      sum_tree_175 |         62 |         62 |       0 |    0 |    41 |      0 |      0 |    0 |          0 |
+|       g_acc[2].u_tree         |      sum_tree_177 |         62 |         62 |       0 |    0 |    41 |      0 |      0 |    0 |          0 |
+|     g_cell[2].u_pe            |       pe_group_84 |        370 |        298 |      72 |    0 |   164 |      0 |      0 |    0 |         36 |
+|       g_acc[3].u_tree         |      sum_tree_171 |         62 |         62 |       0 |    0 |    41 |      0 |      0 |    0 |          0 |
+|       g_acc[1].u_tree         |      sum_tree_167 |         62 |         62 |       0 |    0 |    41 |      0 |      0 |    0 |          0 |
+|       g_acc[2].u_tree         |      sum_tree_169 |         62 |         62 |       0 |    0 |    41 |      0 |      0 |    0 |          0 |
+|     g_cell[30].u_pe           |       pe_group_85 |        370 |        298 |      72 |    0 |   164 |      0 |      0 |    0 |         36 |
+|       g_acc[3].u_tree         |      sum_tree_163 |         62 |         62 |       0 |    0 |    41 |      0 |      0 |    0 |          0 |
+|       g_acc[1].u_tree         |      sum_tree_159 |         62 |         62 |       0 |    0 |    41 |      0 |      0 |    0 |          0 |
+|       g_acc[2].u_tree         |      sum_tree_161 |         62 |         62 |       0 |    0 |    41 |      0 |      0 |    0 |          0 |
+|     g_cell[31].u_pe           |       pe_group_86 |        370 |        298 |      72 |    0 |   164 |      0 |      0 |    0 |         36 |
+|       g_acc[3].u_tree         |      sum_tree_155 |         62 |         62 |       0 |    0 |    41 |      0 |      0 |    0 |          0 |
+|       g_acc[1].u_tree         |      sum_tree_151 |         62 |         62 |       0 |    0 |    41 |      0 |      0 |    0 |          0 |
+|       g_acc[2].u_tree         |      sum_tree_153 |         62 |         62 |       0 |    0 |    41 |      0 |      0 |    0 |          0 |
+|     g_cell[3].u_pe            |       pe_group_87 |        370 |        298 |      72 |    0 |   164 |      0 |      0 |    0 |         36 |
+|       g_acc[3].u_tree         |      sum_tree_147 |         62 |         62 |       0 |    0 |    41 |      0 |      0 |    0 |          0 |
+|       g_acc[1].u_tree         |      sum_tree_143 |         62 |         62 |       0 |    0 |    41 |      0 |      0 |    0 |          0 |
+|       g_acc[2].u_tree         |      sum_tree_145 |         62 |         62 |       0 |    0 |    41 |      0 |      0 |    0 |          0 |
+|     g_cell[4].u_pe            |       pe_group_88 |        370 |        298 |      72 |    0 |   164 |      0 |      0 |    0 |         36 |
+|       g_acc[3].u_tree         |      sum_tree_139 |         62 |         62 |       0 |    0 |    41 |      0 |      0 |    0 |          0 |
+|       g_acc[1].u_tree         |      sum_tree_135 |         62 |         62 |       0 |    0 |    41 |      0 |      0 |    0 |          0 |
+|       g_acc[2].u_tree         |      sum_tree_137 |         62 |         62 |       0 |    0 |    41 |      0 |      0 |    0 |          0 |
+|     g_cell[5].u_pe            |       pe_group_89 |        370 |        298 |      72 |    0 |   164 |      0 |      0 |    0 |         36 |
+|       g_acc[3].u_tree         |      sum_tree_131 |         62 |         62 |       0 |    0 |    41 |      0 |      0 |    0 |          0 |
+|       g_acc[1].u_tree         |      sum_tree_127 |         62 |         62 |       0 |    0 |    41 |      0 |      0 |    0 |          0 |
+|       g_acc[2].u_tree         |      sum_tree_129 |         62 |         62 |       0 |    0 |    41 |      0 |      0 |    0 |          0 |
+|     g_cell[6].u_pe            |       pe_group_90 |        370 |        298 |      72 |    0 |   164 |      0 |      0 |    0 |         36 |
+|       g_acc[3].u_tree         |      sum_tree_123 |         62 |         62 |       0 |    0 |    41 |      0 |      0 |    0 |          0 |
+|       g_acc[1].u_tree         |      sum_tree_119 |         62 |         62 |       0 |    0 |    41 |      0 |      0 |    0 |          0 |
+|       g_acc[2].u_tree         |      sum_tree_121 |         62 |         62 |       0 |    0 |    41 |      0 |      0 |    0 |          0 |
+|     g_cell[7].u_pe            |       pe_group_91 |        370 |        298 |      72 |    0 |   164 |      0 |      0 |    0 |         36 |
+|       g_acc[3].u_tree         |      sum_tree_115 |         62 |         62 |       0 |    0 |    41 |      0 |      0 |    0 |          0 |
+|       g_acc[1].u_tree         |      sum_tree_111 |         62 |         62 |       0 |    0 |    41 |      0 |      0 |    0 |          0 |
+|       g_acc[2].u_tree         |      sum_tree_113 |         62 |         62 |       0 |    0 |    41 |      0 |      0 |    0 |          0 |
+|     g_cell[8].u_pe            |       pe_group_92 |        370 |        298 |      72 |    0 |   164 |      0 |      0 |    0 |         36 |
+|       g_acc[3].u_tree         |      sum_tree_107 |         62 |         62 |       0 |    0 |    41 |      0 |      0 |    0 |          0 |
+|       g_acc[1].u_tree         |      sum_tree_103 |         62 |         62 |       0 |    0 |    41 |      0 |      0 |    0 |          0 |
+|       g_acc[2].u_tree         |      sum_tree_105 |         62 |         62 |       0 |    0 |    41 |      0 |      0 |    0 |          0 |
+|     g_cell[9].u_pe            |       pe_group_93 |        370 |        298 |      72 |    0 |   164 |      0 |      0 |    0 |         36 |
+|       g_acc[3].u_tree         |       sum_tree_99 |         62 |         62 |       0 |    0 |    41 |      0 |      0 |    0 |          0 |
+|       g_acc[1].u_tree         |       sum_tree_95 |         62 |         62 |       0 |    0 |    41 |      0 |      0 |    0 |          0 |
+|       g_acc[2].u_tree         |       sum_tree_97 |         62 |         62 |       0 |    0 |    41 |      0 |      0 |    0 |          0 |
+|     u_inputs                  |       input_route |       1480 |       1056 |       0 |  424 |  3644 |      0 |      0 |    0 |          0 |
+|     u_nest                    |         loop_nest |        342 |        342 |       0 |    0 |   152 |      0 |      0 |    0 |          0 |
+|     u_weights                 |      weight_store |       2688 |          0 |       0 | 2688 |  4032 |     57 |      0 |    0 |          0 |
+|   u_features                  |    feature_memory |       2169 |       2163 |       0 |    6 |  1501 |      0 |     30 |    0 |          0 |
+|   u_pooling                   |           pooling |        884 |        756 |     128 |    0 |   783 |      0 |      0 |    0 |          0 |
+|   u_write_back                |        write_back |       2755 |       2691 |       0 |   64 |  1457 |      0 |      0 |    0 |          0 |
++-------------------------------+-------------------+------------+------------+---------+------+-------+--------+--------+------+------------+
+* Note: The sum of lower-level cells may be larger than their parent cells total, due to cross-hierarchy LUT combining
+
+

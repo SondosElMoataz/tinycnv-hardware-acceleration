@@ -203,9 +203,7 @@ def publish(period, stage):
     target = RESULTS / (f"{period:g}ns" + ("_size" if stage == "size" else ""))
     target.mkdir(parents=True, exist_ok=True)
     for name in REPORTS:
-        lines = (source / name).read_text(errors="replace").splitlines()
-        kept = [line.replace(str(ROOT) + "/", "") for line in lines if not re.match(r"\|\s*(Host|Command)\s*:", line)]
-        (target / name).write_text("\n".join([f"# {LABELS[stage]}", *kept]) + "\n")
+        (target / name).write_text(f"# {LABELS[stage]}\n" + main_flow.portable((source / name).read_text(errors="replace")))
     facts = dict(line.split(maxsplit=1) for line in (source / "facts.txt").read_text().splitlines())
     used = main_flow.used_resources((source / "utilization.rpt").read_text())
     print(f"\n{LABELS[stage]}")

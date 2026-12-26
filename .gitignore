@@ -89,6 +89,7 @@ finn/site.env
 secrets/
 *.pem
 *.key
+*.lic
 
 # Reproducibility metadata must remain versioned
 !uv.lock
@@ -101,3 +102,8 @@ vivado*.log
 clockInfo.txt
 cong/
 results/timeloop/open/searches/
+
+# Result archives from the Vivado machine; a 15 MB screening table of the first sweep, not used by any script
+/*-results.tar.gz
+*.bundle
+results/timeloop/dse/screening/group_fronts.csv

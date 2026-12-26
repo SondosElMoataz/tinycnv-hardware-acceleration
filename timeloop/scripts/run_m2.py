@@ -119,6 +119,7 @@ def execute(task, build, timeout):
     if status == "done":
         for extra in (*work.glob("*.xml"), *work.glob("*.oaves.csv"), *work.glob("*.tenssella.txt")):
             extra.unlink()
+        log.write_text(log.read_text().replace(f"{ROOT.parent}/", ""))  # retained logs name repository paths only
         (work / "done.json").write_text(json.dumps({"inputs_sha256": sha, "seconds": round(seconds)}) + "\n")
         shutil.rmtree(final, ignore_errors=True)
         work.rename(final)

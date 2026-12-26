@@ -40,8 +40,67 @@ Model and quantization settings are defined in [configs/model.yaml](configs/mode
 | [`rtl_v2/`](rtl_v2/README.md) | Accelerator derived from the dataflow exploration: 4,608 multipliers in 1,152 DSPs |
 | [`finn/`](finn/README.md) | FINN compilation, folding configurations and local setup |
 | `results/` | Experimental results and figures |
+| [`experiments/synthesis/`](experiments/synthesis/README.md) | Vivado experiments on DSP packing and array size, and the RTL modules `rtl_v2/` shares |
+| [`optional/`](optional/rtl_v2_lowmem/README.md) | Vivado run in stages for machines with little memory |
 | `docs/` | Technical documentation |
 | `paper/` | Research paper |
+
+## Status and results
+
+| Workstream | Status | Evidence |
+| --- | --- | --- |
+| Model, integer reference, `.hex` and QONNX exports | Done | [Results](results/seed42-v1), [artifacts](artifacts/seed42-v1) |
+| Workload analysis, Roofline, GPU benchmark | Done | [Report](docs/first-milestone/first_milestone_report.pdf), [GPU results](results/gpu) |
+| Baseline RTL, 8x8 array | Done, measured | [results/rtl](results/rtl) |
+| RTL V2, 16x8x36 array with DSP packing | Done, measured | [results/rtl_v2](results/rtl_v2/4ns/results.json) |
+| Dataflow exploration | Dataflow settled; array size open between two designs | [Calibration](results/timeloop/explore/calibration.md) |
+| FINN accelerator | Prepared; **no hardware built** | [Plan](docs/FINN_PLAN.md) |
+| Three-way comparison, paper, demo | Not started | [Specification audit](docs/PLAN.md#specification-audit) |
+
+### Measured comparison
+
+| Metric | GPU, FP32, batch 1 | GPU, FP32, batch 64 | Baseline RTL | RTL V2 | FINN |
+| --- | ---: | ---: | ---: | ---: | --- |
+| Top-1 accuracy | 83.74% | 83.74% | 81.62% (a) | 81.62% (a) | Pending |
+| Clock | up to 1,590 MHz | up to 1,590 MHz | 100 MHz | 250 MHz | Pending |
+| Latency | 0.561 ms | 0.0118 ms per image | 0.810 ms | **0.00428 ms** | Pending |
+| Images per second | 1,627 | 77,853 | 1,235 | **231,911** | Pending |
+| Power (b) | 28.7 W | 51.6 W | 0.723 W | 3.19 W | Pending |
+| Energy per image | 17.8 mJ | 0.673 mJ | 0.585 mJ | **0.0138 mJ** | Pending |
+| GOPS/W | 0.32 | 8.5 | 9.8 | **417** | Pending |
+| LUT / FF | - | - | 3.9% / 1.7% | 12.0% / 5.2% | Pending |
+| BRAM / DSP | - | - | 1.7% / 0% | 7.9% / 45.7% | Pending |
+
+(a) Accuracy of the [integer reference](results/seed42-v1/integer-test.json) on 10,000 test images; the RTL matches it bit for bit on the 16 images simulated.
+(b) GPU: Tesla T4 board power, including memory and cooling. FPGA: chip power from Vivado, post-route, with switching activity of real images. The two are not
+the same boundary.
+
+FPGA latency is simulated cycles x post-route clock period with positive slack. RTL V2 is implemented out of context: no processor system, AXI or
+off-chip memory, and the image must arrive at up to 48 bits per cycle. The W4A4 model on the GPU is a floating-point simulation and slower than FP32:
+10.3 ms at batch 1.
+
+**Labels used in this repository:** *measured* means GPU timing, RTL simulation or a post-route report. Cycles, resources and energy from Timeloop or
+`fpga_model.py`, every number in `results/finn/`, and `results/rtl_v2/4ns_size/` (synthesis only) are *estimates*.
+
+## Reproduce from a fresh clone
+
+Run everything from the repository root after the [setup](#setup). No path has to be edited.
+
+| Experiment | Command | Needs | Time |
+| --- | --- | --- | --- |
+| Tests | `uv run --locked --extra cpu python -m pytest` | - | under a minute |
+| Baseline RTL | [rtl/README.md](rtl/README.md#reproduce-verification) | Verilator 5, Icarus Verilog, CIFAR-10 | minutes |
+| RTL V2 simulation | `python3 rtl_v2/run.py simulate` | Verilator 5, C++ compiler | about 1 minute |
+| RTL V2 on the FPGA | [rtl_v2/README.md](rtl_v2/README.md#run) | Vivado 2026.2, licence | about 2.5 hours |
+| The same with 16 GB of memory | [optional/rtl_v2_lowmem](optional/rtl_v2_lowmem/README.md) | Vivado 2026.2, licence | about 1 hour without power |
+| DSP packing and array alternatives | [experiments/synthesis](experiments/synthesis/README.md) | Vivado 2026.2, licence | not measured |
+| Exploration, analytical part | `uv run --locked --extra cpu python timeloop/scripts/explore.py screen` | - | under 5 minutes |
+| Exploration against measurements | `uv run --locked --extra cpu python timeloop/scripts/calibrate.py` | - | 30 seconds after the screen |
+| Exploration, Timeloop runs | `uv run --locked --extra cpu python timeloop/scripts/explore.py` | [Timeloop v3.0.3](timeloop/README.md#running) | about 45 seconds per run |
+| GPU benchmark | `uv run --locked --extra gpu python -m gpu.benchmark --power nvml --output results/gpu/nvml-new` | CUDA GPU, CIFAR-10 | about 10 minutes |
+| FINN | [finn/README.md](finn/README.md#command-sequence) | Docker, Vivado and Vitis 2026.2 | not run |
+
+On the Vivado machine set `XILINXD_LICENSE_FILE` and source `settings64.sh` in every new terminal. Licences and checkpoints (`*.lic`, `*.dcp`) are ignored by Git.
 
 ## Setup
 
@@ -93,8 +152,8 @@ at least two samples for FC1 BatchNorm; batch-one inference uses `model.eval()`.
 `model.quantized.QuantTinyCNV.from_fp32(reference)` copies FP32 weights and
 BatchNorm state into the W4A4 model. Quantization-aware training uses signed
 4-bit weights, unsigned 4-bit hidden activations and a fixed 8-bit input
-quantizer. Outputs remain FP32 scaled logits; deployment integer conversion and
-model export are not implemented.
+quantizer. Outputs remain FP32 scaled logits; `model.integer_reference` holds the
+integer-only model and `model.export_hw` and `model.export_qonnx` the exports.
 
 ## CIFAR-10 Data
 
@@ -293,16 +352,16 @@ and [persists its home directory](https://lightning.ai/docs/platform/build/ai-st
 
 Upload this working tree (including `model/smoke.py`, `model/evaluate.py` and
 `configs/qat.yaml`) or clone a revision containing it into
-`/teamspace/studios/this_studio/tinycnv-hardware-acceleration`. Do not copy a
+`$HOME/tinycnv-hardware-acceleration`. Do not copy a
 Windows `.venv`. In the Studio Bash terminal, run:
 
 ```bash
-cd /teamspace/studios/this_studio/tinycnv-hardware-acceleration
+cd $HOME/tinycnv-hardware-acceleration
 uv python install 3.12
 uv sync --locked --extra gpu
 uv lock --check
-export DATA=/teamspace/studios/this_studio/cifar10
-export RUN=/teamspace/studios/this_studio/tinycnv-runs/seed42-v1
+export DATA=$HOME/cifar10
+export RUN=$HOME/tinycnv-runs/seed42-v1
 mkdir -p "$RUN"
 export CUBLAS_WORKSPACE_CONFIG=:4096:8
 nvidia-smi > "$RUN/nvidia-smi.txt"
@@ -394,7 +453,7 @@ Hardware generation, implementation and power are pending
 
 ## Timeloop Dataflow Exploration
 
-The accelerator for the XCZU9EG is chosen by an automated [architecture exploration](docs/SWEEP_GUIDE.md) (provisional until synthesis).
+The accelerator for the XCZU9EG comes from an automated [architecture exploration](docs/SWEEP_GUIDE.md); `rtl_v2/` implements its first candidate.
 The first milestone used a fixed array:
 
 [timeloop/](timeloop/README.md) models the proposed 8x8 W4A4 array (PE register

@@ -4,7 +4,21 @@ Runs Conv1-3, FC1 and FC2 from pixels to integer logits on one output-stationary
 implements the `16x8x36_fixed` design of the [exploration](../results/timeloop/open/shared_design.md). [`rtl/`](../rtl/README.md) is the
 8 x 8 baseline.
 
-**Simulated: 1,070 cycles per image, 1,078 between images** (baseline: 80,974). Not implemented in Vivado yet; size, clock and power are open.
+**Post-route on the XCZU9EG with Vivado 2026.2, out of context** ([results.json](../results/rtl_v2/4ns/results.json)):
+
+| | Baseline `rtl/` | RTL V2 | Ratio |
+| --- | ---: | ---: | ---: |
+| Cycles per image (simulated) | 80,974 | 1,070; 1,078 between images | 76x fewer |
+| Clock; setup / hold slack | 100 MHz; +0.850 ns setup | 250 MHz; +0.107 / +0.019 ns | 2.5x |
+| Latency | 0.810 ms | 0.00428 ms | 189x shorter |
+| Images per second | 1,235 | 231,911 | 188x |
+| LUT / FF | 10,679 / 9,474 | 32,966 / 28,765 | 3.1x / 3.0x |
+| BRAM36 / DSP | 15.5 / 0 | 72 / 1,152 | |
+| Power, total / dynamic | 0.723 / 0.102 W | 3.192 / 2.557 W | 4.4x / 25x |
+| Energy per image | 0.585 mJ | 0.0138 mJ | 43x less |
+
+Most of the speedup comes from 72x more multipliers. Power uses the activity of two real images in the routed netlist (99% of nets matched, confidence High). DSPs take
+0.73 W, signals 0.56 W, logic 0.49 W, clocks 0.40 W and block RAM 0.39 W.
 
 ```text
 pixels --> feature memory --> operand routing --> 32 cells --> 64 thresholds --> pooling --+--> logits (FC2)
@@ -48,11 +62,12 @@ sha256sum -c rtl_v2.tar.gz.sha256 && tar -xzf rtl_v2.tar.gz && cd rtl_v2_package
 source <Vivado 2026.2>/settings64.sh
 python3 rtl_v2/run.py size            # synthesis only: does it fit?
 python3 rtl_v2/run.py synth           # place and route at 4 ns; suggests a --period if timing fails
-python3 rtl_v2/run.py power           # routed netlist with real images, then power
+python3 rtl_v2/run.py power           # routed netlist with real images, then power; about 80 minutes, mostly silent
 python3 rtl_v2/run.py report          # results/rtl_v2/4ns/results.json
 ```
 
-Use the same `--period` for `synth`, `power` and `report`. Return `results/rtl_v2/`.
+Use the same `--period` for `synth`, `power` and `report`. Return `results/rtl_v2/`. `synth` starts from zero and deletes the checkpoint of an earlier run.
+With 16 GB of memory use the [low-memory run](../optional/rtl_v2_lowmem/README.md) instead of `size` and `synth`. The retained results were placed and routed that way.
 
 ## Verification
 
@@ -62,12 +77,14 @@ Use the same `--period` for `synth`, `power` and `report`. Return `results/rtl_v
 | Random pauses in the pixel stream; reset at seven points of an image | Pass |
 | Threshold unit, 19,995 random and corner cases, both slope signs | Pass. The trained network has positive slopes only |
 | Write addresses of all layers | `tests/test_rtl_v2.py` |
+| Routed netlist, three images in XSim at 4 ns | Logits match; 1,078 cycles between images |
 
 [simulation.json](../results/rtl_v2/simulation.json) holds the cycle counts. The bench loads only weights, thresholds and pixels.
 
 ## Limits
 
-- Simulated with Verilator only. The Tcl was run against stubs, not in Vivado.
+- All 16 images and the reset cases ran on the RTL with Verilator; the routed netlist ran three images in XSim, with their logits checked.
+- The DSP cascade has not been compared in Vivado with LUT multipliers or unpacked products; the [V1 runs](../experiments/synthesis/README.md) are prepared for that.
 - The layer registers of the array have a four-cycle timing exception: they change at least six cycles before `start_i`.
 - The feature-map borders rely on block RAM starting at zero, which the bitstream provides.
 - Implementation is out of context: no processor system, AXI or board I/O. The host must supply up to 48 bits per cycle.

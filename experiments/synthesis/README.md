@@ -10,6 +10,10 @@ Fourteen out-of-context Vivado runs that replace the exploration's assumptions o
 | V3 (2) | What do the banked feature windows of the shortlisted designs cost? |
 | V4 (2) | Which clock does each full array reach, and with how many LUTs? |
 
+**Status: no result is retained yet.** `V1_chain_9` was routed once with an earlier source, in which Vivado moved one partial-sum adder into a tenth DSP. The adder is now kept in
+LUTs, and the complete accelerator has exactly the expected 1,152 DSPs. Next: `S_32x8x27_fixed` and `S_16x8x36_fixed`, which decide the array size, then V1 as the
+DSP packing ablation. A clone runs the same commands as the package.
+
 | Path | Content |
 | --- | --- |
 | `rtl/pe_group.sv` | Four PEs with 9-36 multipliers each: LUT multipliers, packed DSPs unpacked per product, or a DSP cascade |

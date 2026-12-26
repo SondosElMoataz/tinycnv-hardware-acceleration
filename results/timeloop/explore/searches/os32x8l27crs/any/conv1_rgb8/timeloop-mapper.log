@@ -1,8 +1,8 @@
-input file: /home/sondos/projects/tinycnv-hardware-acceleration/timeloop/arch/explore/os32x8l27crs/free.yaml
-input file: /home/sondos/projects/tinycnv-hardware-acceleration/timeloop/arch/explore/os32x8l27crs/free_ert.yaml
-input file: /home/sondos/projects/tinycnv-hardware-acceleration/timeloop/prob/conv1_rgb8.yaml
-input file: /home/sondos/projects/tinycnv-hardware-acceleration/timeloop/constraints/explore/os32x8l27crs/free_conv1_rgb8.yaml
-input file: /home/sondos/projects/tinycnv-hardware-acceleration/timeloop/mapper/mapper_free_conv1.yaml
+input file: timeloop/arch/explore/os32x8l27crs/free.yaml
+input file: timeloop/arch/explore/os32x8l27crs/free_ert.yaml
+input file: timeloop/prob/conv1_rgb8.yaml
+input file: timeloop/constraints/explore/os32x8l27crs/free_conv1_rgb8.yaml
+input file: timeloop/mapper/mapper_free_conv1.yaml
   _______                __                
  /_  __(_)___ ___  ___  / /___  ____  ____ 
   / / / / __ `__ \/ _ \/ / __ \/ __ \/ __ \

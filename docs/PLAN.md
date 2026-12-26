@@ -78,8 +78,8 @@ dataflow and tiling. Implementation: [timeloop/](../timeloop/README.md); results
 | TL-05 | RTL dataflow recommendation | TL-04 | Selected dataflow and per-layer mappings retained in `timeloop/mappings/`, reproducible with `timeloop-model`; open hardware assumptions listed for RTL. | done |
 | TL-06 | OS architecture sweep | TL-05 | Baseline results untouched; array size, port width, GLB capacity and weight residency compared with the 8-bit Conv1 and two-axis FC forms; every run passes `check_workload.py`; findings in `timeloop/README.md`. | done |
 | TL-07 | FPGA-derived architecture exploration | TL-06 | Stages S1-S5 of the [Milestone 2 plan](MILESTONE_2_PLAN.md) meet their acceptance criteria. All 133 runs finished; OS supported as the base dataflow; `os32x8l9crs` is the reference design. | done |
-| TL-08 | Unified chip-aware exploration | TL-07 | [`explore.py`](SWEEP_GUIDE.md) screens, ranks and shortlists from `explore.toml`; every dataflow gets the same options and a design in Timeloop; its 64 Timeloop runs finish; the report compares free mappings with ours and gives layer results. Status 2026-12-24: 43 runs finished, 21 ready to run. | in_progress |
-| TL-09 | Synthesis of the shortlist | TL-08 | The 14 [Vivado runs](../experiments/synthesis/README.md) finish; measured LUTs and clocks replace the assumptions in `explore.toml`; the weight-stationary candidate is measured with its own module or excluded with a reason; one architecture is selected. | in_progress |
+| TL-08 | Unified chip-aware exploration | TL-07 | [`explore.py`](SWEEP_GUIDE.md) screens, ranks and shortlists from `explore.toml`; every dataflow gets the same options and a design in Timeloop; its 64 Timeloop runs finish; the report compares free mappings with ours and gives layer results. 43 runs finished; the other 21 check three extra designs, do not affect the choice and are optional. | in_progress |
+| TL-09 | Synthesis of the shortlist | TL-08 | The 14 [Vivado runs](../experiments/synthesis/README.md) finish; measured LUTs and clocks replace the assumptions in `explore.toml`; the weight-stationary candidate is measured with its own module or excluded with a reason; one architecture is selected. 16x8x36 is implemented (RTL-06); no other run is retained. Next: `S_32x8x27_fixed` and `S_16x8x36_fixed`. | in_progress |
 | TL-10 | Shared design for the open-search mappings | TL-08 | 32x8x27, 48x8x12 and 16x8x36 each run all five layers on one parameterized array; every partial sum matches the exported golden sums; schedules and cost compared with the fixed mappings in [`shared_design.md`](../results/timeloop/open/shared_design.md); portable Vivado 2026.2 package. Vivado not run. | done |
 
 ## FINN compilation
@@ -97,6 +97,33 @@ and RTL tasks, except that the comparison needs both designs in the same Vivado 
 | F05 | Post-route implementation | F04 | pending |
 | F06 | SAIF power | F05 | pending |
 | F07 | Results and paper input | F04–F06 | pending |
+
+## Specification audit
+
+Against the [course specification](../CMP627_DNN_Hardware_Acceleration_Project.pdf), 2026-12-26.
+
+| Requirement | State | Evidence or gap |
+| --- | --- | --- |
+| **Week 12** | | |
+| Checkpoint with at least 78% accuracy | Met | 81.53% on 10,000 images |
+| One checkpoint for all targets; BatchNorm folded; three exports | Met | H01-H04 |
+| Workload, Roofline and Amdahl analysis | Met | [Milestone report](first-milestone/first_milestone_report.pdf) |
+| GPU benchmark at batch 1 and 64 with power | Met | [results/gpu](../results/gpu); W4A4 on the GPU is a simulation |
+| Timeloop comparison of two or more dataflows on Conv2/Conv3 | Met | TL-03, TL-07 |
+| RTL verified against golden tensors on all layers | Met | RTL-01, RTL-03, RTL-05 |
+| **Week 14** | | |
+| Specialization with an ablation | Met with zero gating | RTL-02, RTL-04. DSP packing is implemented and measured, but its ablation (V1) has not run |
+| Custom RTL routed, WNS >= 0, SAIF power | Met | RTL-04, RTL-06 |
+| FINN build with tuned folding | **Open** | Folding is estimated; no hardware (F04) |
+| FINN verified with C++ or RTL simulation | **Open** | Graph checks only (F02) |
+| FINN routed on the same part with SAIF power | **Open** | F05, F06 |
+| Three-way comparison table | **Open** | GPU and RTL columns are [filled](../README.md#measured-comparison) |
+| IEEE paper, 6-8 pages | **Open** | `paper/` is empty |
+| Live demo | **Open** | No script or plan |
+| Reproducible repository | Met except FINN | [Commands](../README.md#reproduce-from-a-fresh-clone) |
+
+To settle for the paper: which RTL design fills the RTL column and which FINN folding matches it. `rtl_throughput_lut` matches the baseline; RTL V2 needs a
+`design_budget_*` point. FINN is configured for 10 ns and RTL V2 runs at 4 ns, so state both clocks.
 
 ## Deferred engineering
 
@@ -330,7 +357,11 @@ deferred and non-blocking.
 
 RTL-05 evidence: [simulation.json](../results/rtl_v2/simulation.json). 1,070 cycles from the
 start of Conv1 to the logits, 1,078 between images (baseline: 80,974); 459,936 sums and
-42,720 buffer words match. Seven reset cases pass. Its size and clock are unknown until RTL-06.
+42,720 buffer words match. Seven reset cases pass.
+
+RTL-06 evidence: [results.json](../results/rtl_v2/4ns/results.json), Vivado 2026.2 at 4 ns. WNS +0.107 ns, WHS +0.019 ns, no routing errors; 32,966 LUTs, 28,765 FFs,
+72 BRAM36, 1,152 DSPs. Three images in the routed netlist return the golden logits; power uses the SAIF of the last two (99% of nets, confidence High): 3.192 W
+total, 2.557 W dynamic, 0.0138 mJ per image. Synthesis to routing used the [low-memory run](../optional/rtl_v2_lowmem/README.md), power the main flow.
 
 | ID | Task | Dependencies | Acceptance criteria | Status |
 | --- | --- | --- | --- | --- |
@@ -339,8 +370,8 @@ start of Conv1 to the logits, 1,078 between images (baseline: 80,974); 459,936 s
 | RTL-03 | Shared integer vectors | H02, H03 | Replay independently exported layer vectors with the agreed encoding | done |
 | RTL-04 | FPGA implementation | RTL-02, target device agreement | Post-route timing, resources and input-driven SAIF power for both variants | done |
 | RTL-05 | Complete [16x8x36 accelerator](../rtl_v2/README.md) | TL-10 | Pixels to logits for all five layers without preloaded intermediate data; every sum, buffer word and logit of test images 0-15 matches; back-to-back images, input pauses and resets covered | done |
-| RTL-06 | Implementation of RTL-05 on the XCZU9EG | RTL-05, Vivado access | Fits the guideline; routed with WNS and WHS >= 0; power from the routed netlist with real images; `results.json` retained | pending |
-| RTL-07 | Baseline against RTL-05 | RTL-06, TL-09 | Same metrics and conventions for `rtl/` and `rtl_v2/`; estimates of the exploration compared with measured values | pending |
+| RTL-06 | Implementation of RTL-05 on the XCZU9EG | RTL-05, Vivado access | Fits the guideline; routed with WNS and WHS >= 0; power from the routed netlist with real images; `results.json` retained | done |
+| RTL-07 | Baseline against RTL-05 | RTL-06, TL-09 | Same metrics and conventions for `rtl/` and `rtl_v2/`; estimates of the exploration compared with measured values. [Table](../rtl_v2/README.md) and [calibration](../results/timeloop/explore/calibration.md) exist; open until TL-09 settles the array size | in_progress |
 
 [Reproduction](../rtl/README.md#reproduce-verification) and
 [per-image counts](../results/rtl/simulation.csv). Verilator 5.020 matched
