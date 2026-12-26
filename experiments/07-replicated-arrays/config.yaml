@@ -1,0 +1,11 @@
+# AI-written: Claude Opus 5.5 (claude-opus-5-5). Prompt: "multiple pe arrays for different functions eg. convolutions, diff imgs ... current status also continue on expirements"
+# Replicated arrays: a pipeline stage may have up to `max_copies` arrays (same or different sizes), each working
+# on its own image. Candidates are the Timeloop results of experiments 04 and 05 (incl. config2).
+# uv run --locked --extra cpu python experiments/07-replicated-arrays/replicas.py experiments/07-replicated-arrays/config.yaml
+clock_mhz: 100
+tables: [experiments/04-layer-pipeline/results/results.csv, experiments/05-dsp-packing/results/results.csv]
+fc2_cycles: 4                   # FC2 after FC1 on the FC array (experiment 04, 16x16)
+max_copies: 3
+budgets: [1260, 2520]           # DSPs; one PE = one DSP whatever its pack
+packs: [[1], [1, 4], [1, 2, 4]] # allowed MACs per DSP; Conv1 counts as packed only through config2's conv1b runs
+output: experiments/07-replicated-arrays/results

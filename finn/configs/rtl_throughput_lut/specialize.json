@@ -1,0 +1,10 @@
+{
+  "Defaults": {
+    "preferred_impl_style": [
+      "hls",
+      [
+        "MVAU"
+      ]
+    ]
+  }
+}

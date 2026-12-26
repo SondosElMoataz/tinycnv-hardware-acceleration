@@ -1,0 +1,5 @@
+# AI-written: Claude Opus 5.5 (claude-opus-5-5). Prompt: "yes setup 08, try both" (buildable DSP48E2 packing)
+# 2x2 packing for Conv2/Conv3: (a0 + a1*2^22)(w0 + w1*2^11) gives 2 output channels x 2 pooled columns per DSP.
+mapspace_constraints:
+  targets:
+  - {target: InputRF, type: spatial, factors: M=2 Q=2 C=1 R=1 S=1 N=1 P=1 U=1 V=1}

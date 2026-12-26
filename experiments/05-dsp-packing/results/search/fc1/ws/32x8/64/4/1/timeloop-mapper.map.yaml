@@ -1,0 +1,68 @@
+mapping:
+  - target: WeightRF
+    type: datatype
+    keep:
+      - Weights
+    bypass:
+      - Inputs
+      - Outputs
+  - target: PsumRF
+    type: datatype
+    keep:
+      []
+    bypass:
+      - Weights
+      - Inputs
+      - Outputs
+  - target: InputRF
+    type: datatype
+    keep:
+      - Inputs
+    bypass:
+      - Weights
+      - Outputs
+  - target: AccBuf
+    type: datatype
+    keep:
+      - Outputs
+    bypass:
+      - Weights
+      - Inputs
+  - target: OnChip
+    type: datatype
+    keep:
+      - Weights
+      - Inputs
+      - Outputs
+    bypass:
+      []
+  - target: WeightRF
+    type: temporal
+    factors: C1 M1 R1 S1 N1 P1 Q1 U1 V1
+    permutation: CMRSNPQUV
+  - target: PsumRF
+    type: temporal
+    factors: C1 M1 R1 S1 N1 P1 Q1 U1 V1
+    permutation: CMRSNPQUV
+  - target: InputRF
+    type: spatial
+    factors: C1 M4 R1 S1 N1 P1 Q1 U1 V1
+    permutation: MCRSNPQUV
+    split: 1
+  - target: InputRF
+    type: temporal
+    factors: C1 M1 R1 S1 N1 P1 Q1 U1 V1
+    permutation: CMRSNPQUV
+  - target: AccBuf
+    type: spatial
+    factors: C32 M8 R1 S1 N1 P1 Q1 U1 V1
+    permutation: MCRSNPQUV
+    split: 1
+  - target: AccBuf
+    type: temporal
+    factors: C32 M2 R1 S1 N1 P1 Q1 U1 V1
+    permutation: MCRSNPQUV
+  - target: OnChip
+    type: temporal
+    factors: C1 M1 R1 S1 N1 P1 Q1 U1 V1
+    permutation: CMRSNPQUV

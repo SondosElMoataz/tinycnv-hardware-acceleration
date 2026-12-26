@@ -1,0 +1,4 @@
+# AI-written: Claude Opus 5.5 (claude-opus-5-5). Prompt: "try to move data closer ... try to pipeine ... wait for expr03 to finish and 04 then 05 then 06 with best seads from each" (idea 4 of docs/refs/ideas.md)
+# One pooled output row of a convolution (Timeloop adds the 4 input rows it needs).
+problem:
+  instance: {P: 1}

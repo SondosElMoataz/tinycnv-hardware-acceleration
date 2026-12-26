@@ -1,0 +1,29 @@
+#error Tenssella does not support bypass.
+#error Tenssella does not support bypass.
+t4
+C 1 M 1 R 1 S 1 N 1 P 1 Q 1 U 1 V 1 
+V
+#error Tenssella does not support bypass.
+#error Tenssella does not support bypass.
+t3
+C 1 M 1 R 1 S 1 N 1 P 1 Q 1 U 1 V 1 
+V
+s3
+C 1 M 16 R 1 S 1 N 1 P 2 Q 8 U 2 V 1 
+QPUM
+8
+#error Tenssella does not support bypass.
+#error Tenssella does not support bypass.
+#error Tenssella does not support bypass.
+t2
+C 1 M 1 R 1 S 1 N 1 P 1 Q 1 U 1 V 1 
+V
+#error Tenssella does not support bypass.
+#error Tenssella does not support bypass.
+#error Tenssella does not support bypass.
+t1
+C 1 M 1 R 1 S 1 N 1 P 1 Q 1 U 1 V 1 
+V
+t0
+C 16 M 2 R 3 S 3 N 4 P 4 Q 1 U 1 V 2 
+CMRSNPV

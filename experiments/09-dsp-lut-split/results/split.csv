@@ -1,0 +1,5 @@
+scenario,interval,images_per_s,dsp,lut,bram36,Conv1,Conv2,Conv3,FC
+DSP only,384,260417,2432,74169,241,8x64 m2b2 + 16x16 p1,48x16 m2q2,48x16 m2q2,16x8 p2
+DSP + generic LUT MACs,209,478469,2496,216982,754,133 x generic_a8,48x16 m2q2 + 48x8 m2q2 + 24x8 m2q2 + 17 x generic_a4,48x16 m2q2 + 48x8 m2q2 + 65 x generic_a4,20 x generic_a4
+DSP + fixed-weight LUT layers,128,781250,2496,182724,314,8 x const_conv1,2 x const_conv2,48x16 m2q2 + 48x16 m2q2 + 48x16 m2q2,16x4 m2n2 + 16x4 m2n2 + 16x4 m2n2
+DSP + both,123,813008,2464,212730,296,9 x const_conv1,12x8 m2q2 + 2 x const_conv2,48x16 m2q2 + 48x16 m2q2 + 48x16 m2q2 + 24 x generic_a4,16x4 m2n2 + 18 x generic_a4

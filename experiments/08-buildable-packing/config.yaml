@@ -1,0 +1,53 @@
+# AI-written: Claude Opus 5.5 (claude-opus-5-5). Prompt: "yes setup 08, try both ... did we start putting all layers in one chip or still assuming each has its own full chip"
+# Buildable DSP48E2 packing. Experiment 05's 4 lanes (4 output channels sharing one activation) need 4 weights
+# in the 27-bit A port, which does not fit an 8-bit product per lane. A 27x18 multiply fits 2x2 instead:
+# 2 activations x 2 weights, fields 11 bits apart. Same arrays and arch files as experiment 05 pack 4,
+# only the lanes change. Chain length (unsigned vs centred activations) is applied in pipeline.py.
+# uv run --locked --extra cpu python experiments/run_timeloop_expr.py experiments/08-buildable-packing/config.yaml
+fpga: configs/zu9eg.yaml
+thresholds: configs/thresholds.yaml
+clock_mhz: 100
+count_padding: true
+no_thresholds: [fc2]
+output: experiments/08-buildable-packing/results
+common:
+  - experiments/03-onchip-pool-fc/timeloop/hardware.yaml
+  - experiments/03-onchip-pool-fc/timeloop/mapper.yaml
+passes:
+  search: {search-size: 8000}
+axes:
+  layer:
+    conv1b: [experiments/03-onchip-pool-fc/timeloop/shape_rgb8.yaml, experiments/03-onchip-pool-fc/timeloop/conv1.yaml, experiments/04-layer-pipeline/timeloop/conv1_bspatial.yaml]
+    conv2: [experiments/03-onchip-pool-fc/timeloop/shape.yaml, experiments/03-onchip-pool-fc/timeloop/conv2.yaml]
+    conv3: [experiments/03-onchip-pool-fc/timeloop/shape.yaml, experiments/03-onchip-pool-fc/timeloop/conv3.yaml]
+    fc1: [experiments/03-onchip-pool-fc/timeloop/shape.yaml, experiments/03-onchip-pool-fc/timeloop/fc1.yaml]
+  dataflow:
+    os: [experiments/03-onchip-pool-fc/timeloop/os.yaml]
+    rs: [experiments/03-onchip-pool-fc/timeloop/rs.yaml]
+    ws: [experiments/03-onchip-pool-fc/timeloop/ws.yaml]
+  array: {8x32: [], 8x64: [], 8x128: [], 12x8: [], 24x8: [], 48x8: [], 48x16: [], 96x16: [], 16x4: [], 32x8: []}
+  banks: {16: [], 64: []}
+  lanes:
+    m2b2: [experiments/08-buildable-packing/timeloop/lanes_m2b2.yaml]
+    m2q2: [experiments/08-buildable-packing/timeloop/lanes_m2q2.yaml]
+    m2n2: [experiments/08-buildable-packing/timeloop/lanes_m2n2.yaml]
+  batch:
+    1: [experiments/02-dataflow-pe-tiling/timeloop/batch_1.yaml]
+    2: [experiments/02-dataflow-pe-tiling/timeloop/batch_2.yaml]
+arch: experiments/05-dsp-packing/timeloop/arch_{array}_b{banks}_p4.yaml
+ert: experiments/05-dsp-packing/timeloop/ert_{array}_b{banks}_p4.yaml
+# Experiment 05's pack-4 layouts; the lanes now take M=2 and Q (or B, or N) = 2.
+layouts:
+  - {layer: conv1b, dataflow: os, banks: 16, lanes: m2b2, batch: 1, array: 8x32, factors: M=8 B=1 Q=16 U=2 P=1 V=1}
+  - {layer: conv1b, dataflow: os, banks: 16, lanes: m2b2, batch: 1, array: 8x64, factors: M=8 B=1 Q=16 U=2 P=2 V=1}
+  - {layer: conv1b, dataflow: os, banks: 16, lanes: m2b2, batch: 1, array: 8x128, factors: M=8 B=1 Q=16 U=2 P=2 V=2}
+  - {layer: conv2, dataflow: rs, banks: 16, lanes: m2q2, batch: 1, array: 12x8, factors: C=4 M=8 P=1}
+  - {layer: conv2, dataflow: rs, banks: 16, lanes: m2q2, batch: 1, array: 24x8, factors: C=8 M=8 P=1}
+  - {layer: conv2, dataflow: rs, banks: 16, lanes: m2q2, batch: 1, array: 48x8, factors: C=16 M=8 P=1}
+  - {layer: conv2, dataflow: rs, banks: 16, lanes: m2q2, batch: 1, array: 48x16, factors: C=16 M=8 P=2}
+  - {layer: conv3, dataflow: rs, banks: 16, lanes: m2q2, batch: 1, array: 24x8, factors: C=8 M=8 P=1}
+  - {layer: conv3, dataflow: rs, banks: 16, lanes: m2q2, batch: 1, array: 48x8, factors: C=16 M=8 P=1}
+  - {layer: conv3, dataflow: rs, banks: 16, lanes: m2q2, batch: 1, array: 48x16, factors: C=16 M=16 P=1}
+  - {layer: conv3, dataflow: rs, banks: 16, lanes: m2q2, batch: 1, array: 96x16, factors: C=32 M=16 P=1}
+  - {layer: fc1, dataflow: ws, banks: 64, lanes: m2n2, batch: 2, array: 16x4, factors: C=16 M=4 N=1}
+  - {layer: fc1, dataflow: ws, banks: 64, lanes: m2n2, batch: 2, array: 32x8, factors: C=32 M=8 N=1}

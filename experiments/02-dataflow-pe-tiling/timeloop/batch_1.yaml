@@ -1,0 +1,5 @@
+# AI-written: Claude Opus 5.5 (claude-opus-5-5). Prompt: "write config4 with most promising 4 from OS and RS each so total 8 and with Batching=2,4,8,16 ... I want to see affect of batching on the direction of most promising"
+# Batch of 1 images (N): weights fetched once can be reused for every image of the batch.
+problem:
+  instance:
+    N: 1

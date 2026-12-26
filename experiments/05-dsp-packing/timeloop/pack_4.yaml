@@ -1,0 +1,5 @@
+# AI-written: Claude Opus 5.5 (claude-opus-5-5). Prompt: "dsp packing ... try to benfit from w4a4 foreach conv except conv1"
+# 4 packed 4-bit MACs per DSP: the lanes of one PE share its input value and differ only in output channel M.
+mapspace_constraints:
+  targets:
+  - {target: InputRF, type: spatial, factors: M=4 C=1 R=1 S=1 N=1 P=1 Q=1 U=1 V=1}

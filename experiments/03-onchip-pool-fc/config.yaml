@@ -1,0 +1,69 @@
+# AI-written: Claude Opus 5.5 (claude-opus-5-5). Prompt: "starting writing new expirment it should contain all fixes (it should put all W, A on BRAMs not DDR) it should work with batchs it should make FC1 use multiple BRAMs for banking so it doesnt need many cycles for it ... I think we need to add pooling yes"
+# Edited by Claude Opus 5.5 (claude-opus-5-5). Prompt: "update expr03 to get best seeds from expr02"
+# Whole TinyCNV (conv1-3 with 2x2 max-pooling, fc1, fc2) with weights and activations on chip (OnChip, BRAM).
+# Seeds from experiment 02: its three winning designs and their PE layouts (exp02 best N=1 searches).
+# 16x32 OS: fastest Conv1 at 100% use (1,728 cycles). 32x32 OS: fastest whole network (4,032).
+# 48x32 RS: fastest Conv2 and Conv3 (768 each). All three run FC weight stationary.
+# Banks set OnChip's port width (16 codes/cycle per bank); batch reuses each weight N times.
+# uv run --locked --extra cpu python experiments/run_timeloop_expr.py experiments/03-onchip-pool-fc/config.yaml
+fpga: configs/zu9eg.yaml
+thresholds: configs/thresholds.yaml
+clock_mhz: 100
+count_padding: true             # pooling is in the problem shape; Timeloop's traffic is kept as it is
+no_thresholds: [fc2]            # FC2 outputs are the class scores
+output: experiments/03-onchip-pool-fc/results
+common:
+  - experiments/03-onchip-pool-fc/timeloop/hardware.yaml
+  - experiments/03-onchip-pool-fc/timeloop/mapper.yaml
+passes:
+  search: {search-size: 8000}
+axes:
+  layer:
+    conv1: [experiments/03-onchip-pool-fc/timeloop/shape_rgb8.yaml, experiments/03-onchip-pool-fc/timeloop/conv1.yaml, experiments/03-onchip-pool-fc/timeloop/conv1_rgb8.yaml]
+    conv2: [experiments/03-onchip-pool-fc/timeloop/shape.yaml, experiments/03-onchip-pool-fc/timeloop/conv2.yaml]
+    conv3: [experiments/03-onchip-pool-fc/timeloop/shape.yaml, experiments/03-onchip-pool-fc/timeloop/conv3.yaml]
+    fc1: [experiments/03-onchip-pool-fc/timeloop/shape.yaml, experiments/03-onchip-pool-fc/timeloop/fc1.yaml]
+    fc2: [experiments/03-onchip-pool-fc/timeloop/shape.yaml, experiments/03-onchip-pool-fc/timeloop/fc2.yaml]
+  dataflow:
+    os: [experiments/03-onchip-pool-fc/timeloop/os.yaml]
+    rs: [experiments/03-onchip-pool-fc/timeloop/rs.yaml]
+    ws: [experiments/03-onchip-pool-fc/timeloop/ws.yaml]
+  array:
+    16x32: []
+    32x32: []
+    48x32: []
+  banks:
+    4: []
+    16: []
+    64: []
+  batch:
+    1: [experiments/02-dataflow-pe-tiling/timeloop/batch_1.yaml]
+    4: [experiments/02-dataflow-pe-tiling/timeloop/batch_4.yaml]
+    16: [experiments/02-dataflow-pe-tiling/timeloop/batch_16.yaml]
+# Arch and energy table of every array x banks pair.
+arch: experiments/03-onchip-pool-fc/timeloop/arch_{array}_b{banks}.yaml
+ert: experiments/03-onchip-pool-fc/timeloop/ert_{array}_b{banks}.yaml
+# Loops spread over the PEs; only these combinations are searched. Batch N may fill what is left.
+# Each is the spatial layout of exp02's best mapping, written in pooled coordinates: exp02's output
+# columns Q become pooled Q x window U, its rows P become pooled P x window V.
+# OS: M (+N) on rows; Q, P, U, V on columns. RS: 3 filter rows x C on rows; P, M (+N) on columns.
+# WS: C on rows, M (+N) on columns.
+layouts:
+  # exp02 batch/conv*/os/16x32/1/1: M16 Q32 | M16 Q16 P2 | M16 Q8 P4
+  - {array: 16x32, dataflow: os, layer: conv1, factors: M=16 Q=16 U=2 P=1 V=1}
+  - {array: 16x32, dataflow: os, layer: conv2, factors: M=16 Q=8 U=2 P=2 V=1}
+  - {array: 16x32, dataflow: os, layer: conv3, factors: M=16 Q=4 U=2 P=2 V=2}
+  - {array: 16x32, dataflow: ws, layer: fc1, factors: C=16 M=32}
+  - {array: 16x32, dataflow: ws, layer: fc2, factors: C=16 M=10}
+  # exp02 fixed/conv*/os/32x32/1: M16 Q32 | M32 Q16 P2 | M32 Q8 P4
+  - {array: 32x32, dataflow: os, layer: conv1, factors: M=16 Q=16 U=2 P=1 V=1}
+  - {array: 32x32, dataflow: os, layer: conv2, factors: M=32 Q=8 U=2 P=2 V=1}
+  - {array: 32x32, dataflow: os, layer: conv3, factors: M=32 Q=4 U=2 P=2 V=2}
+  - {array: 32x32, dataflow: ws, layer: fc1, factors: C=32 M=32}
+  - {array: 32x32, dataflow: ws, layer: fc2, factors: C=32 M=10}
+  # exp02 rs3/conv*/rs/48x32/1: C3 R3 | M16 P2, C16 R3 | M32, C16 R3 | M32
+  - {array: 48x32, dataflow: rs, layer: conv1, factors: C=3 M=16 P=2}
+  - {array: 48x32, dataflow: rs, layer: conv2, factors: C=16 M=32 P=1}
+  - {array: 48x32, dataflow: rs, layer: conv3, factors: C=16 M=32 P=1}
+  - {array: 48x32, dataflow: ws, layer: fc1, factors: C=32 M=32}
+  - {array: 48x32, dataflow: ws, layer: fc2, factors: C=32 M=10}

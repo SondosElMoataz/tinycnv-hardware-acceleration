@@ -1,0 +1,4 @@
+# AI-written: Claude Opus 5.5 (claude-opus-5-5). Prompt: "starting writing new expirment it should contain all fixes (it should put all W, A on BRAMs not DDR) it should work with batchs it should make FC1 use multiple BRAMs for banking ... I think we need to add pooling yes"
+# Conv1: 3x32x32 (8-bit RGB) -> 16x32x32, pooled to 16x16.
+problem:
+  instance: {C: 3, M: 16, R: 3, S: 3, N: 1, P: 16, Q: 16, U: 2, V: 2, B: 2}

@@ -1,0 +1,3 @@
+activations,chain,interval,images_per_s,dsp,bram36,lut,lutram_rf,Conv1_arrays,Conv2_arrays,Conv3_arrays,FC_arrays,Conv1_interval,Conv2_interval,Conv3_interval,FC_interval,Conv1_lut,Conv2_lut,Conv3_lut,FC_lut
+unsigned,8,384.0,260417,2368,269,110475.0,246272,8x64 m2b2 + 8x32 m2b2,48x16 m2q2,48x16 m2q2,16x4 m2n2,288.0,384.0,384.0,260.0,57771.0,24704.0,24704.0,3296.0
+centred,15,384.0,260417,2368,269,91595.0,246272,8x64 m2b2 + 8x32 m2b2,48x16 m2q2,48x16 m2q2,16x4 m2n2,288.0,384.0,384.0,260.0,57771.0,15488.0,15488.0,2848.0

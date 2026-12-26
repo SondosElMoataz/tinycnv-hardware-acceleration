@@ -1,0 +1,39 @@
+# AI-written: Claude Opus 5.5 (claude-opus-5-5). Prompt: "for RS I feel we didn't try best PE schemas I feel like we can try 15x16 or 33x32 like things we can divide on 3 since conv is 3 can we make it config3 and run it very fast ?"
+# Row stationary on arrays whose rows are 3 filter rows x C. Conv2/Conv3 have 16/32 channels, so C must be a
+# power of 2: rows 12, 24, 48 (15 = 3x5 or 33 = 3x11 would leave rows idle). Conv1 has 3 channels: 9 rows at most.
+# Fixed PE layouts keep the search small, so a short search-size is used. Adds pass "rs3" to results.csv:
+# uv run --locked --extra cpu python experiments/run_timeloop_expr.py experiments/02-dataflow-pe-tiling/config3.yaml
+fpga: configs/zu9eg.yaml
+thresholds: configs/thresholds.yaml
+clock_mhz: 100
+output: experiments/02-dataflow-pe-tiling/results
+pooled: [conv1, conv2, conv3]
+common:
+  - timeloop/constraints/hardware.yaml
+  - experiments/02-dataflow-pe-tiling/timeloop/mapper.yaml
+passes:
+  rs3: {search-size: 8000}
+axes:
+  layer:
+    conv1: [timeloop/prob/conv1_rgb8.yaml, experiments/02-dataflow-pe-tiling/timeloop/conv1_rgb8.yaml]
+    conv2: [timeloop/prob/conv2.yaml]
+    conv3: [timeloop/prob/conv3.yaml]
+  dataflow:
+    rs: [timeloop/constraints/rs.yaml]
+  array:
+    12x32: [experiments/02-dataflow-pe-tiling/timeloop/arch_12x32.yaml, experiments/02-dataflow-pe-tiling/timeloop/ert_12x32.yaml]
+    24x32: [experiments/02-dataflow-pe-tiling/timeloop/arch_24x32.yaml, experiments/02-dataflow-pe-tiling/timeloop/ert_24x32.yaml]
+    48x32: [experiments/02-dataflow-pe-tiling/timeloop/arch_48x32.yaml, experiments/02-dataflow-pe-tiling/timeloop/ert_48x32.yaml]
+  strips:
+    1: [experiments/02-dataflow-pe-tiling/timeloop/tile_1.yaml]
+# RS: 3 filter rows x C on the rows, M output channels x P output rows on the 32 columns.
+layouts:
+  - {array: 12x32, layer: conv1, factors: C=3 M=16 P=2}
+  - {array: 12x32, layer: conv2, factors: C=4 M=32 P=1}
+  - {array: 12x32, layer: conv3, factors: C=4 M=32 P=1}
+  - {array: 24x32, layer: conv1, factors: C=3 M=16 P=2}
+  - {array: 24x32, layer: conv2, factors: C=8 M=32 P=1}
+  - {array: 24x32, layer: conv3, factors: C=8 M=32 P=1}
+  - {array: 48x32, layer: conv1, factors: C=3 M=16 P=2}
+  - {array: 48x32, layer: conv2, factors: C=16 M=32 P=1}
+  - {array: 48x32, layer: conv3, factors: C=16 M=32 P=1}

@@ -1,0 +1,34 @@
+
+MainMemory [ Weights:4608 (4608) Inputs:20736 (20736) Outputs:32768 (32768) ] 
+-----------------------------------------------------------------------------
+| for N in [0:2)
+
+GLB [ Weights:4608 (4608) Inputs:10368 (10368) Outputs:16384 (16384) ] 
+----------------------------------------------------------------------
+|   for Q in [0:1)
+
+AccBuf [ Outputs:16384 (16384) ] 
+--------------------------------
+|     for Q in [0:1)
+|       for M in [0:16) (Spatial-Y)
+|         for P in [0:2) (Spatial-X)
+|           for Q in [0:16) (Spatial-X)
+
+PsumRF [ Outputs:32 (32) ] 
+--------------------------
+|             for M in [0:2)
+|               for C in [0:2)
+|                 for N in [0:2)
+|                   for R in [0:3)
+
+WeightRF [ ] 
+------------
+|                     for C in [0:2)
+|                       for P in [0:2)
+
+InputRF [ ] 
+-----------
+|                         for P in [0:4)
+|                           for S in [0:3)
+|                             for C in [0:4)
+

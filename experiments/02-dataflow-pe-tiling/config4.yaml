@@ -1,0 +1,66 @@
+# AI-written: Claude Opus 5.5 (claude-opus-5-5). Prompt: "write config4 with most promising 4 from OS and RS each so total 8 and with Batching=2,4,8,16 or we can measure batch images without rerun timeloop ... I want to see affect of batching on the direction of most promising"
+# Effect of batching (N images per run) on the 4 best OS and 4 best RS arrays (whole-network EDP of passes
+# quick/fixed/rs3). OS 16x32 is new: only three OS arrays had been searched. N=1 is rerun at the same search-size
+# so every batch compares like for like. One strip: strips changed almost nothing. Adds pass "batch":
+# uv run --locked --extra cpu python experiments/run_timeloop_expr.py experiments/02-dataflow-pe-tiling/config4.yaml
+fpga: configs/zu9eg.yaml
+thresholds: configs/thresholds.yaml
+clock_mhz: 100
+output: experiments/02-dataflow-pe-tiling/results
+pooled: [conv1, conv2, conv3]
+common:
+  - timeloop/constraints/hardware.yaml
+  - experiments/02-dataflow-pe-tiling/timeloop/mapper.yaml
+passes:
+  batch: {search-size: 8000}
+axes:
+  layer:
+    conv1: [timeloop/prob/conv1_rgb8.yaml, experiments/02-dataflow-pe-tiling/timeloop/conv1_rgb8.yaml]
+    conv2: [timeloop/prob/conv2.yaml]
+    conv3: [timeloop/prob/conv3.yaml]
+  dataflow:
+    os: [timeloop/constraints/os.yaml]
+    rs: [timeloop/constraints/rs.yaml]
+  array:
+    8x8: [experiments/02-dataflow-pe-tiling/timeloop/arch_8x8.yaml, experiments/02-dataflow-pe-tiling/timeloop/ert_8x8.yaml]
+    16x16: [experiments/02-dataflow-pe-tiling/timeloop/arch_16x16.yaml, experiments/02-dataflow-pe-tiling/timeloop/ert_16x16.yaml]
+    12x32: [experiments/02-dataflow-pe-tiling/timeloop/arch_12x32.yaml, experiments/02-dataflow-pe-tiling/timeloop/ert_12x32.yaml]
+    16x32: [experiments/02-dataflow-pe-tiling/timeloop/arch_16x32.yaml, experiments/02-dataflow-pe-tiling/timeloop/ert_16x32.yaml]
+    24x32: [experiments/02-dataflow-pe-tiling/timeloop/arch_24x32.yaml, experiments/02-dataflow-pe-tiling/timeloop/ert_24x32.yaml]
+    32x32: [experiments/02-dataflow-pe-tiling/timeloop/arch_32x32.yaml, experiments/02-dataflow-pe-tiling/timeloop/ert_32x32.yaml]
+    48x32: [experiments/02-dataflow-pe-tiling/timeloop/arch_48x32.yaml, experiments/02-dataflow-pe-tiling/timeloop/ert_48x32.yaml]
+  strips:
+    1: [experiments/02-dataflow-pe-tiling/timeloop/tile_1.yaml]
+  batch:
+    1: [experiments/02-dataflow-pe-tiling/timeloop/batch_1.yaml]
+    2: [experiments/02-dataflow-pe-tiling/timeloop/batch_2.yaml]
+    4: [experiments/02-dataflow-pe-tiling/timeloop/batch_4.yaml]
+    8: [experiments/02-dataflow-pe-tiling/timeloop/batch_8.yaml]
+    16: [experiments/02-dataflow-pe-tiling/timeloop/batch_16.yaml]
+# Only the 8 designs listed here are searched (same PE layouts as config2/config3).
+# OS: M on the rows, Q x P on the columns. RS: 3 filter rows x C on the rows, M x P on the columns.
+layouts:
+  - {dataflow: os, array: 8x8, layer: conv1, factors: M=8 Q=8 P=1}
+  - {dataflow: os, array: 8x8, layer: conv2, factors: M=8 Q=8 P=1}
+  - {dataflow: os, array: 8x8, layer: conv3, factors: M=8 Q=8 P=1}
+  - {dataflow: os, array: 16x16, layer: conv1, factors: M=16 Q=16 P=1}
+  - {dataflow: os, array: 16x16, layer: conv2, factors: M=16 Q=16 P=1}
+  - {dataflow: os, array: 16x16, layer: conv3, factors: M=16 Q=8 P=2}
+  - {dataflow: os, array: 16x32, layer: conv1, factors: M=16 Q=32 P=1}
+  - {dataflow: os, array: 16x32, layer: conv2, factors: M=16 Q=16 P=2}
+  - {dataflow: os, array: 16x32, layer: conv3, factors: M=16 Q=8 P=4}
+  - {dataflow: os, array: 32x32, layer: conv1, factors: M=16 Q=32 P=1}
+  - {dataflow: os, array: 32x32, layer: conv2, factors: M=32 Q=16 P=2}
+  - {dataflow: os, array: 32x32, layer: conv3, factors: M=32 Q=8 P=4}
+  - {dataflow: rs, array: 12x32, layer: conv1, factors: C=3 M=16 P=2}
+  - {dataflow: rs, array: 12x32, layer: conv2, factors: C=4 M=32 P=1}
+  - {dataflow: rs, array: 12x32, layer: conv3, factors: C=4 M=32 P=1}
+  - {dataflow: rs, array: 24x32, layer: conv1, factors: C=3 M=16 P=2}
+  - {dataflow: rs, array: 24x32, layer: conv2, factors: C=8 M=32 P=1}
+  - {dataflow: rs, array: 24x32, layer: conv3, factors: C=8 M=32 P=1}
+  - {dataflow: rs, array: 32x32, layer: conv1, factors: C=3 M=16 P=2}
+  - {dataflow: rs, array: 32x32, layer: conv2, factors: C=8 M=32 P=1}
+  - {dataflow: rs, array: 32x32, layer: conv3, factors: C=8 M=32 P=1}
+  - {dataflow: rs, array: 48x32, layer: conv1, factors: C=3 M=16 P=2}
+  - {dataflow: rs, array: 48x32, layer: conv2, factors: C=16 M=32 P=1}
+  - {dataflow: rs, array: 48x32, layer: conv3, factors: C=16 M=32 P=1}

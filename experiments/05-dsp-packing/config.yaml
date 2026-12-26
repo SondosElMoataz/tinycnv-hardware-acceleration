@@ -1,0 +1,64 @@
+# AI-written: Claude Opus 5.5 (claude-opus-5-5). Prompt: "try to pipeine, dsp packing ... try to benfit from w4a4 foreach conv except conv1 ... wait for expr03 to finish and 04 then 05 then 06 with best seads from each"
+# DSP packing: every PE is one DSP48E2 doing `pack` 4-bit MACs per cycle; the lanes share the PE's input value
+# and take different output channels M. Only the W4A4 layers are packed (Conv2, Conv3, FC1); Conv1 has 8-bit
+# inputs and keeps experiment 04's arrays (its conv1b already uses both 4-bit halves at once).
+# Every experiment 04 stage array is searched again with the same MACs on cols/pack PEs, so the same work
+# needs pack times fewer DSPs. pipeline.py then fills the ZU9EG's 2,520 DSPs.
+# python experiments/05-dsp-packing/make_arch.py experiments/05-dsp-packing/config.yaml
+# uv run --locked --extra cpu python experiments/run_timeloop_expr.py experiments/05-dsp-packing/config.yaml
+fpga: configs/zu9eg.yaml
+thresholds: configs/thresholds.yaml
+clock_mhz: 100
+count_padding: true
+no_thresholds: [fc2]
+output: experiments/05-dsp-packing/results
+common:
+  - experiments/03-onchip-pool-fc/timeloop/hardware.yaml
+  - experiments/03-onchip-pool-fc/timeloop/mapper.yaml
+passes:
+  search: {search-size: 8000}
+axes:
+  layer:
+    conv2: [experiments/03-onchip-pool-fc/timeloop/shape.yaml, experiments/03-onchip-pool-fc/timeloop/conv2.yaml]
+    conv3: [experiments/03-onchip-pool-fc/timeloop/shape.yaml, experiments/03-onchip-pool-fc/timeloop/conv3.yaml]
+    fc1: [experiments/03-onchip-pool-fc/timeloop/shape.yaml, experiments/03-onchip-pool-fc/timeloop/fc1.yaml]
+  dataflow:
+    rs: [experiments/03-onchip-pool-fc/timeloop/rs.yaml]
+    ws: [experiments/03-onchip-pool-fc/timeloop/ws.yaml]
+  array: {12x16: [], 24x16: [], 48x16: [], 48x32: [], 96x32: [], 12x8: [], 24x8: [], 48x8: [], 96x16: [],
+          16x8: [], 32x16: [], 64x32: [], 16x4: [], 32x8: [], 64x16: []}
+  banks: {16: [], 64: []}
+  pack:
+    2: [experiments/05-dsp-packing/timeloop/pack_2.yaml]
+    4: [experiments/05-dsp-packing/timeloop/pack_4.yaml]
+  batch:
+    1: [experiments/02-dataflow-pe-tiling/timeloop/batch_1.yaml]
+arch: experiments/05-dsp-packing/timeloop/arch_{array}_b{banks}_p{pack}.yaml
+ert: experiments/05-dsp-packing/timeloop/ert_{array}_b{banks}_p{pack}.yaml
+# Experiment 04's layouts with M split into columns x lanes (the lanes are set by pack_N.yaml).
+layouts:
+  # Conv2, row stationary. exp04: 12x32 C4 M32 | 24x32 C8 M32 | 48x32 C16 M32 | 48x64 C16 M32 P2
+  - {layer: conv2, banks: 16, dataflow: rs, pack: 2, array: 12x16, factors: C=4 M=16 P=1}
+  - {layer: conv2, banks: 16, dataflow: rs, pack: 2, array: 24x16, factors: C=8 M=16 P=1}
+  - {layer: conv2, banks: 16, dataflow: rs, pack: 2, array: 48x16, factors: C=16 M=16 P=1}
+  - {layer: conv2, banks: 16, dataflow: rs, pack: 2, array: 48x32, factors: C=16 M=16 P=2}
+  - {layer: conv2, banks: 16, dataflow: rs, pack: 4, array: 12x8, factors: C=4 M=8 P=1}
+  - {layer: conv2, banks: 16, dataflow: rs, pack: 4, array: 24x8, factors: C=8 M=8 P=1}
+  - {layer: conv2, banks: 16, dataflow: rs, pack: 4, array: 48x8, factors: C=16 M=8 P=1}
+  - {layer: conv2, banks: 16, dataflow: rs, pack: 4, array: 48x16, factors: C=16 M=8 P=2}
+  # Conv3, row stationary. exp04: 24x32 C8 M32 | 48x32 C16 M32 | 48x64 C16 M64 | 96x64 C32 M64
+  - {layer: conv3, banks: 16, dataflow: rs, pack: 2, array: 24x16, factors: C=8 M=16 P=1}
+  - {layer: conv3, banks: 16, dataflow: rs, pack: 2, array: 48x16, factors: C=16 M=16 P=1}
+  - {layer: conv3, banks: 16, dataflow: rs, pack: 2, array: 48x32, factors: C=16 M=32 P=1}
+  - {layer: conv3, banks: 16, dataflow: rs, pack: 2, array: 96x32, factors: C=32 M=32 P=1}
+  - {layer: conv3, banks: 16, dataflow: rs, pack: 4, array: 24x8, factors: C=8 M=8 P=1}
+  - {layer: conv3, banks: 16, dataflow: rs, pack: 4, array: 48x8, factors: C=16 M=8 P=1}
+  - {layer: conv3, banks: 16, dataflow: rs, pack: 4, array: 48x16, factors: C=16 M=16 P=1}
+  - {layer: conv3, banks: 16, dataflow: rs, pack: 4, array: 96x16, factors: C=32 M=16 P=1}
+  # FC1, weight stationary. exp04: 16x16 C16 M16 | 32x32 C32 M32 | 64x64 C64 M64
+  - {layer: fc1, banks: 64, dataflow: ws, pack: 2, array: 16x8, factors: C=16 M=8}
+  - {layer: fc1, banks: 64, dataflow: ws, pack: 2, array: 32x16, factors: C=32 M=16}
+  - {layer: fc1, banks: 64, dataflow: ws, pack: 2, array: 64x32, factors: C=64 M=32}
+  - {layer: fc1, banks: 64, dataflow: ws, pack: 4, array: 16x4, factors: C=16 M=4}
+  - {layer: fc1, banks: 64, dataflow: ws, pack: 4, array: 32x8, factors: C=32 M=8}
+  - {layer: fc1, banks: 64, dataflow: ws, pack: 4, array: 64x16, factors: C=64 M=16}

@@ -1,0 +1,270 @@
+architecture_constraints:
+  targets:
+  - target: MainMemory
+    type: bypass
+    keep:
+    - Weights
+    - Inputs
+    - Outputs
+  - target: GLB
+    type: bypass
+    keep:
+    - Weights
+    - Inputs
+    - Outputs
+  - target: AccBuf
+    type: bypass
+    keep:
+    - Outputs
+    bypass:
+    - Weights
+    - Inputs
+  - target: PsumRF
+    type: bypass
+    bypass:
+    - Weights
+    - Inputs
+  - target: WeightRF
+    type: bypass
+    bypass:
+    - Inputs
+    - Outputs
+  - target: InputRF
+    type: bypass
+    bypass:
+    - Weights
+    - Outputs
+  - target: GLB
+    type: temporal
+    factors: C=1 R=1 S=1
+  - target: MainMemory
+    type: temporal
+    factors: C=1 R=1 S=1
+mapper:
+  algorithm: random-pruned
+  optimization-metrics:
+  - edp
+  num-threads: 16
+  timeout: 20000
+  search-size: 80000
+  victory-condition: 4000
+  max-permutations-per-if-visit: 16
+  live-status: false
+  diagnostics: false
+problem:
+  shape:
+    name: CNN-Layer
+    dimensions:
+    - C
+    - M
+    - R
+    - S
+    - N
+    - P
+    - Q
+    coefficients:
+    - name: Wstride
+      default: 1
+    - name: Hstride
+      default: 1
+    - name: Wdilation
+      default: 1
+    - name: Hdilation
+      default: 1
+    data-spaces:
+    - name: Weights
+      projection:
+      - - - C
+      - - - M
+      - - - R
+      - - - S
+    - name: Inputs
+      projection:
+      - - - N
+      - - - C
+      - - - R
+          - Wdilation
+        - - P
+          - Wstride
+      - - - S
+          - Hdilation
+        - - Q
+          - Hstride
+    - name: Outputs
+      projection:
+      - - - N
+      - - - M
+      - - - Q
+      - - - P
+      read-write: true
+  instance:
+    C: 32
+    M: 64
+    R: 3
+    S: 3
+    N: 1
+    P: 8
+    Q: 8
+    Wstride: 1
+    Hstride: 1
+    Wdilation: 1
+    Hdilation: 1
+mapspace_constraints:
+  targets:
+  - target: AccBuf
+    type: spatial
+    factors: R=0 S=1 Q=1 N=1
+    permutation: P M R C S Q N
+    split: 2
+  - target: AccBuf
+    type: temporal
+    factors: S=1
+  - target: InputRF
+    type: temporal
+    factors: S=0
+  - target: PsumRF
+    type: bypass
+    keep:
+    - Outputs
+  - target: WeightRF
+    type: bypass
+    keep:
+    - Weights
+  - target: InputRF
+    type: bypass
+    keep:
+    - Inputs
+  - target: MainMemory
+    type: temporal
+    factors: P=1 Q=1 M=1
+  - target: AccBuf
+    type: spatial
+    factors: C=2 M=8 P=1
+architecture:
+  version: 0.3
+  subtree:
+  - name: system
+    local:
+    - name: MainMemory
+      class: DRAM
+      attributes:
+        word-bits: 4
+        block-size: 32
+        width: 128
+        read_bandwidth: 32
+        write_bandwidth: 32
+    subtree:
+    - name: accelerator
+      local:
+      - name: GLB
+        class: SRAM
+        attributes:
+          depth: 512
+          width: 256
+          word-bits: 4
+          block-size: 64
+          read_bandwidth: 64
+          write_bandwidth: 64
+      - name: AccBuf
+        class: SRAM
+        attributes:
+          depth: 512
+          width: 144
+          word-bits: 18
+          block-size: 8
+          read_bandwidth: 8
+          write_bandwidth: 8
+          energy-per-hop: 0.0909
+      subtree:
+      - name: PE[0..71]
+        local:
+        - name: PsumRF
+          class: regfile
+          attributes:
+            depth: 32
+            width: 18
+            word-bits: 18
+            block-size: 1
+            meshX: 8
+        - name: WeightRF
+          class: regfile
+          attributes:
+            depth: 32
+            width: 4
+            word-bits: 4
+            block-size: 1
+            meshX: 8
+        - name: InputRF
+          class: regfile
+          attributes:
+            depth: 32
+            width: 4
+            word-bits: 4
+            block-size: 1
+            meshX: 8
+        - name: MAC
+          class: intmac
+          attributes:
+            datawidth: 4
+            meshX: 8
+ERT:
+  version: 0.3
+  tables:
+  - name: system.MainMemory
+    actions:
+    - name: read
+      energy: 1600
+    - name: write
+      energy: 1600
+    - name: idle
+      energy: 0
+  - name: system.accelerator.GLB
+    actions:
+    - name: read
+      energy: 36.95
+    - name: write
+      energy: 36.95
+    - name: idle
+      energy: 0
+  - name: system.accelerator.AccBuf
+    actions:
+    - name: read
+      energy: 15.59
+    - name: write
+      energy: 15.59
+    - name: idle
+      energy: 0
+  - name: system.accelerator.PE[0..71].PsumRF
+    actions:
+    - name: read
+      energy: 0.422
+    - name: write
+      energy: 0.422
+    - name: idle
+      energy: 0
+  - name: system.accelerator.PE[0..71].WeightRF
+    actions:
+    - name: read
+      energy: 0.044
+    - name: write
+      energy: 0.044
+    - name: idle
+      energy: 0
+  - name: system.accelerator.PE[0..71].InputRF
+    actions:
+    - name: read
+      energy: 0.044
+    - name: write
+      energy: 0.044
+    - name: idle
+      energy: 0
+  - name: system.accelerator.PE[0..71].MAC
+    actions:
+    - name: mac_random
+      energy: 0.33
+    - name: mac_reused
+      energy: 0.33
+    - name: mac_gated
+      energy: 0
+    - name: idle
+      energy: 0

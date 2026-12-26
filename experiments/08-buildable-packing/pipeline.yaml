@@ -1,0 +1,22 @@
+# AI-written: Claude Opus 5.5 (claude-opus-5-5). Prompt: "yes setup 08, try both ... did we start putting all layers in one chip or still assuming each has its own full chip"
+# Whole-chip pipeline with buildable packing only: experiment 04 (1 MAC per DSP), experiment 05 pack 2
+# (1x2: 2 weights in the A port, fields 22 bits apart) and experiment 08 (2x2). Experiment 05 pack 4 is left out.
+# Every array (and every copy) is charged its own DSPs, BRAM36 (its whole Timeloop buffer) and LUTs.
+# uv run --locked --extra cpu python experiments/08-buildable-packing/pipeline.py experiments/08-buildable-packing/pipeline.yaml
+clock_mhz: 100
+tables:
+  p1: experiments/04-layer-pipeline/results/results.csv
+  p2: experiments/05-dsp-packing/results/results.csv
+  2x2: experiments/08-buildable-packing/results/results.csv
+fc2_cycles: 4
+max_copies: 3
+chip: {dsp: 2520, bram36: 912, lut: 274080}
+products: {conv1: 27, conv2: 144, conv3: 288, fc1: 1024}   # products summed into one output
+step: {os: 1, rs: 3, ws: 1}     # products a PE adds before passing its sum on (RS: one filter row S=3)
+# Products one packed field can sum before it overflows into the next lane (2^(s-1) / largest product):
+#   unsigned: activations 0..15, product -120..105, 11-bit field -> 8
+#   centred:  activations stored as a-8 (-8..7, exact; 8*sum(w) goes into the threshold), product -56..64 -> 15
+#   1x2 packs have 22-bit fields: over 30,000 products, longer than any layer.
+chain: {unsigned: 8, centred: 15}
+lut_per_unpack: 30              # sign fix + 18-bit add per lane each time a packed sum leaves the DSPs (estimate)
+output: experiments/08-buildable-packing/results

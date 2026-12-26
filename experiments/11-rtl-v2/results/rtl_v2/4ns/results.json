@@ -1,0 +1,70 @@
+{
+  "implementation": {
+    "vivado": "2026.2",
+    "part": "xczu9eg-ffvb1156-2-e",
+    "stage": "full",
+    "period_ns": "4",
+    "wns_ns": "0.107",
+    "whs_ns": "0.019",
+    "routing_errors": "0"
+  },
+  "simulation": {
+    "tool": "Verilator, RTL",
+    "images": 16,
+    "sums_checked": 459936,
+    "buffer_words_checked": 42720,
+    "first_pixel_to_logits_cycles": 1584,
+    "last_pixel_to_logits_cycles": 1073,
+    "compute_cycles": 1070,
+    "interval_cycles": 1078,
+    "layer_cycles": "298/298/298/102/31"
+  },
+  "clock_mhz": 250.0,
+  "batch1": {
+    "latency_ms": 0.006336,
+    "fps": 157828.28282828283,
+    "energy_mj": 0.020224512,
+    "gops_per_watt": 283.60041517936247
+  },
+  "steady_state": {
+    "interval_ms": 0.004312,
+    "fps": 231910.9461966605,
+    "energy_mj": 0.013763904,
+    "gops_per_watt": 416.7189774064102
+  },
+  "utilization": {
+    "CLB LUTs": {
+      "used": 32966.0,
+      "available": 274080,
+      "percent": 12.03
+    },
+    "CLB Registers": {
+      "used": 28765.0,
+      "available": 548160,
+      "percent": 5.25
+    },
+    "Block RAM Tile": {
+      "used": 72.0,
+      "available": 912,
+      "percent": 7.89
+    },
+    "DSPs": {
+      "used": 1152.0,
+      "available": 2520,
+      "percent": 45.71
+    }
+  },
+  "conventions": {
+    "batch1": "first pixel to logits from idle x implemented clock period; fps = 1000 / latency; energy = power x latency",
+    "steady_state": "images streamed back to back, the next one loading during computation; energy = power x interval",
+    "power": "Vivado post-route on-chip power, activity of real images streamed through the routed netlist; also used for batch1",
+    "ops": "2 x multiply-accumulates of the network"
+  },
+  "power": {
+    "total_w": 3.192,
+    "dynamic_w": 2.557,
+    "static_w": 0.636,
+    "confidence": "High",
+    "nets_matched": "99%   (138008/139992)"
+  }
+}

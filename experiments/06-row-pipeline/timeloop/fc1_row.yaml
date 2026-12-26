@@ -1,0 +1,4 @@
+# AI-written: Claude Opus 5.5 (claude-opus-5-5). Prompt: "try to move data closer ... try to pipeine ... wait for expr03 to finish and 04 then 05 then 06 with best seads from each" (idea 4 of docs/refs/ideas.md)
+# FC1 on one row of Conv3's pooled output: 64 channels x 4 columns = 256 of its 1,024 inputs.
+problem:
+  instance: {C: 256}

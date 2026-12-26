@@ -1,0 +1,18 @@
+# AI-written: Claude Opus 5.5 (claude-opus-5-5). Prompt: "starting writing new expirment it should contain all fixes (it should put all W, A on BRAMs not DDR) it should work with batchs it should make FC1 use multiple BRAMs for banking ... I think we need to add pooling yes"
+# Convolution fused with its 2x2 max-pooling, also used for the FC layers (R=S=P=Q=U=V=1).
+# P, Q index the pooled output; U, V walk the 2x2 window. Input row = Pool*P + U + R (Pool = 2), so the
+# input window is the padded image. U, V are reduction loops like C, R, S: max instead of sum, same traffic.
+problem:
+  shape:
+    name: CNN-Layer-Pool
+    dimensions: [C, M, R, S, N, P, Q, U, V]
+    coefficients:
+    - {name: Pool, default: 2}
+    data-spaces:
+    - name: Weights
+      projection: [[[C]], [[M]], [[R]], [[S]]]
+    - name: Inputs
+      projection: [[[N]], [[C]], [[R], [P, Pool], [U]], [[S], [Q, Pool], [V]]]
+    - name: Outputs
+      projection: [[[N]], [[M]], [[Q]], [[P]]]
+      read-write: true

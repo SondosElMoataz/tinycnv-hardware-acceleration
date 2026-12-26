@@ -1,0 +1,29 @@
+{
+  "evidence": "RESOURCE ESTIMATE ONLY: post-synthesis, not placed or routed. Its timing is not an implementation result.",
+  "vivado": "2026.2",
+  "part": "xczu9eg-ffvb1156-2-e",
+  "period_ns": 4.0,
+  "utilization": {
+    "CLB LUTs": {
+      "used": 36172.0,
+      "available": 274080,
+      "percent": 13.2
+    },
+    "CLB Registers": {
+      "used": 28760.0,
+      "available": 548160,
+      "percent": 5.25
+    },
+    "Block RAM Tile": {
+      "used": 72.0,
+      "available": 912,
+      "percent": 7.89
+    },
+    "DSPs": {
+      "used": 1152.0,
+      "available": 2520,
+      "percent": 45.71
+    }
+  },
+  "pre_placement_wns_ns": 1.512
+}

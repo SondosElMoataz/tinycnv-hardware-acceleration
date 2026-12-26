@@ -1,0 +1,11 @@
+# AI-written: Claude Opus 5.5 (claude-opus-5-5). Prompt: "starting writing new expirment it should contain all fixes (it should put all W, A on BRAMs not DDR) it should work with batchs it should make FC1 use multiple BRAMs for banking ... I think we need to add pooling yes"
+# Weight stationary, for FC1 and FC2: input channels C on Y (reduced down the column), output neurons M and
+# batch N on X. Each PE keeps its weights while the batch streams past; partial sums go to AccBuf.
+mapspace_constraints:
+  targets:
+  - {target: AccBuf, type: spatial, factors: R=1 S=1 P=1 Q=1 U=1 V=1, permutation: M N C R S P Q U V, split: 2}
+  - {target: PsumRF, type: bypass, bypass: [Outputs]}
+  - {target: PsumRF, type: temporal, factors: C=1 M=1 R=1 S=1 N=1 P=1 Q=1 U=1 V=1}
+  - {target: WeightRF, type: bypass, keep: [Weights]}
+  - {target: WeightRF, type: temporal, factors: C=1 M=1 R=1 S=1}
+  - {target: InputRF, type: temporal, factors: C=1 M=1 R=1 S=1 N=1 P=1 Q=1 U=1 V=1}

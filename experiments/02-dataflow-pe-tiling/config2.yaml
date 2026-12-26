@@ -1,0 +1,49 @@
+# AI-written: Claude Opus 5.6 (claude-opus-5-6). Prompt: "can you make config2 fix the PE stlye and complete full search with promsing + RS on new PE grids?"
+# Promising designs of the quick pass, plus row stationary on 9x8 and 12x16, each with a fixed PE layout.
+# Adds its rows to the results.csv of config.yaml as pass "fixed". Run after config.yaml has stopped:
+# uv run --locked --extra cpu python experiments/run_timeloop_expr.py experiments/02-dataflow-pe-tiling/config2.yaml
+fpga: configs/zu9eg.yaml
+thresholds: configs/thresholds.yaml
+clock_mhz: 100                  # clock met by the 8x8 baseline RTL; assumed for the larger arrays
+output: experiments/02-dataflow-pe-tiling/results
+pooled: [conv1, conv2, conv3]   # followed by 2x2 max-pooling
+common:
+  - timeloop/constraints/hardware.yaml
+  - experiments/02-dataflow-pe-tiling/timeloop/mapper.yaml
+passes:
+  fixed: {search-size: 80000}
+axes:
+  layer:
+    conv1: [timeloop/prob/conv1_rgb8.yaml, experiments/02-dataflow-pe-tiling/timeloop/conv1_rgb8.yaml]
+    conv2: [timeloop/prob/conv2.yaml]
+    conv3: [timeloop/prob/conv3.yaml]
+  dataflow:
+    os: [timeloop/constraints/os.yaml]
+    rs: [timeloop/constraints/rs.yaml]
+  array:
+    9x8: [experiments/02-dataflow-pe-tiling/timeloop/arch_9x8.yaml, experiments/02-dataflow-pe-tiling/timeloop/ert_9x8.yaml]
+    12x16: [experiments/02-dataflow-pe-tiling/timeloop/arch_12x16.yaml, experiments/02-dataflow-pe-tiling/timeloop/ert_12x16.yaml]
+    16x16: [experiments/02-dataflow-pe-tiling/timeloop/arch_16x16.yaml, experiments/02-dataflow-pe-tiling/timeloop/ert_16x16.yaml]
+    32x32: [experiments/02-dataflow-pe-tiling/timeloop/arch_32x32.yaml, experiments/02-dataflow-pe-tiling/timeloop/ert_32x32.yaml]
+  strips:
+    1: [experiments/02-dataflow-pe-tiling/timeloop/tile_1.yaml]
+    2: [experiments/02-dataflow-pe-tiling/timeloop/tile_2.yaml]
+# Loops spread over the PEs; only the combinations listed here are searched.
+# OS: M output channels on the rows, Q columns x P rows of the output image on the columns.
+# RS: 3 filter rows (set in rs.yaml) x C input channels on the rows, M output channels x P output rows on the columns.
+layouts:
+  - {dataflow: os, array: 16x16, layer: conv1, factors: M=16 Q=16 P=1}
+  - {dataflow: os, array: 16x16, layer: conv2, factors: M=16 Q=16 P=1}
+  - {dataflow: os, array: 16x16, layer: conv3, factors: M=16 Q=8 P=2}
+  - {dataflow: os, array: 32x32, layer: conv1, factors: M=16 Q=32 P=1}
+  - {dataflow: os, array: 32x32, layer: conv2, factors: M=32 Q=16 P=2}
+  - {dataflow: os, array: 32x32, layer: conv3, factors: M=32 Q=8 P=4}
+  - {dataflow: rs, array: 9x8, layer: conv1, factors: C=3 M=8 P=1}
+  - {dataflow: rs, array: 9x8, layer: conv2, factors: C=2 M=8 P=1}
+  - {dataflow: rs, array: 9x8, layer: conv3, factors: C=2 M=8 P=1}
+  - {dataflow: rs, array: 12x16, layer: conv1, factors: C=3 M=16 P=1}
+  - {dataflow: rs, array: 12x16, layer: conv2, factors: C=4 M=16 P=1}
+  - {dataflow: rs, array: 12x16, layer: conv3, factors: C=4 M=16 P=1}
+  - {dataflow: rs, array: 32x32, layer: conv1, factors: C=3 M=16 P=2}
+  - {dataflow: rs, array: 32x32, layer: conv2, factors: C=8 M=32 P=1}
+  - {dataflow: rs, array: 32x32, layer: conv3, factors: C=8 M=32 P=1}

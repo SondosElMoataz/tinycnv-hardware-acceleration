@@ -1,0 +1,5 @@
+stage,row_cycles,rows,image_cycles,rows_x_row_cycles,input_codes_image,input_codes_rows
+Conv1,54,16,864,864,0,0
+Conv2,96,8,768,768,8192,1536
+Conv3,192,4,768,768,4096,1536
+FC1,64,4,260,256,2048,0

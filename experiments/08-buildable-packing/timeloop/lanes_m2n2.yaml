@@ -1,0 +1,5 @@
+# AI-written: Claude Opus 5.5 (claude-opus-5-5). Prompt: "yes setup 08, try both" (buildable DSP48E2 packing)
+# 2x2 packing for FC1: 2 output neurons x 2 images (batch 2), FC has no pixels to pair.
+mapspace_constraints:
+  targets:
+  - {target: InputRF, type: spatial, factors: M=2 N=2 C=1 R=1 S=1 P=1 Q=1 U=1 V=1}

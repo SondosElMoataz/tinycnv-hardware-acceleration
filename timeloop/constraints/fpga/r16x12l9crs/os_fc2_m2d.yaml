@@ -1,0 +1,6 @@
+# Output stationary, spatial factors pinned to the analytical mapping (X: {'Q': 1}, Y: {'M': 10}, lanes: {'C': 8, 'S': 1, 'R': 1}).
+mapspace_constraints:
+  targets:
+  - {target: FeatureBuf, type: spatial, factors: C=1 M=10 R=1 S=1 N=1 P=1 Q=1, permutation: Q M C R S N P, split: 1}
+  - {target: PsumRF, type: spatial, factors: C=8 M=1 R=1 S=1 N=1 P=1 Q=1, permutation: C S R M N P Q, split: 7}
+  - {target: PsumRF, type: bypass, keep: [Outputs], bypass: [Weights, Inputs]}

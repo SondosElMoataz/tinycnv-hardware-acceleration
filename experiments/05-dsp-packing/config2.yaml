@@ -1,0 +1,40 @@
+# AI-written: Claude Opus 5.5 (claude-opus-5-5). Prompt: "current status also continue on expirements" (Conv1 is the bottleneck of the pack-4 pipeline)
+# Packing for Conv1. conv1b already splits each 8-bit input into two 4-bit halves (B=2 on the PE rows), so every
+# PE multiplies a 4-bit weight by a 4-bit half: the same W4A4 product as the other layers, so the same 2 or 4
+# lanes per DSP apply (lanes take output channels M and share the input half).
+# Results go to the same results.csv; pipeline.py picks them up as Conv1 candidates.
+# python experiments/05-dsp-packing/make_arch.py experiments/05-dsp-packing/config2.yaml
+# uv run --locked --extra cpu python experiments/run_timeloop_expr.py experiments/05-dsp-packing/config2.yaml
+fpga: configs/zu9eg.yaml
+thresholds: configs/thresholds.yaml
+clock_mhz: 100
+count_padding: true
+no_thresholds: [fc2]
+output: experiments/05-dsp-packing/results
+common:
+  - experiments/03-onchip-pool-fc/timeloop/hardware.yaml
+  - experiments/03-onchip-pool-fc/timeloop/mapper.yaml
+passes:
+  search: {search-size: 8000}
+axes:
+  layer:
+    conv1b: [experiments/03-onchip-pool-fc/timeloop/shape_rgb8.yaml, experiments/03-onchip-pool-fc/timeloop/conv1.yaml, experiments/04-layer-pipeline/timeloop/conv1_bspatial.yaml]
+  dataflow:
+    os: [experiments/03-onchip-pool-fc/timeloop/os.yaml]
+  array: {16x32: [], 16x64: [], 16x128: [], 8x32: [], 8x64: [], 8x128: []}
+  banks: {16: []}
+  pack:
+    2: [experiments/05-dsp-packing/timeloop/pack_2.yaml]
+    4: [experiments/05-dsp-packing/timeloop/pack_4.yaml]
+  batch:
+    1: [experiments/02-dataflow-pe-tiling/timeloop/batch_1.yaml]
+arch: experiments/05-dsp-packing/timeloop/arch_{array}_b{banks}_p{pack}.yaml
+ert: experiments/05-dsp-packing/timeloop/ert_{array}_b{banks}_p{pack}.yaml
+# Rows: output channels per PE row x both input halves (M/pack x B2); columns: pooled Q16 x window U2 (x P, V).
+layouts:
+  - {pack: 2, array: 16x32, factors: M=8 B=2 Q=16 U=2 P=1 V=1}
+  - {pack: 2, array: 16x64, factors: M=8 B=2 Q=16 U=2 P=2 V=1}
+  - {pack: 2, array: 16x128, factors: M=8 B=2 Q=16 U=2 P=2 V=2}
+  - {pack: 4, array: 8x32, factors: M=4 B=2 Q=16 U=2 P=1 V=1}
+  - {pack: 4, array: 8x64, factors: M=4 B=2 Q=16 U=2 P=2 V=1}
+  - {pack: 4, array: 8x128, factors: M=4 B=2 Q=16 U=2 P=2 V=2}

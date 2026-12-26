@@ -1,0 +1,16 @@
+# AI-written: Claude Opus 5.5 (claude-opus-5-5). Prompt: "starting writing new expirment it should contain all fixes (it should put all W, A on BRAMs not DDR) it should work with batchs it should make FC1 use multiple BRAMs for banking ... I think we need to add pooling yes"
+# shape.yaml plus B (size 2): the 8-bit RGB input of Conv1 as two 4-bit passes, summed below OnChip.
+problem:
+  shape:
+    name: CNN-Layer-Pool-RGB8
+    dimensions: [C, M, R, S, N, P, Q, U, V, B]
+    coefficients:
+    - {name: Pool, default: 2}
+    data-spaces:
+    - name: Weights
+      projection: [[[C]], [[M]], [[R]], [[S]]]
+    - name: Inputs
+      projection: [[[N]], [[C]], [[B]], [[R], [P, Pool], [U]], [[S], [Q, Pool], [V]]]
+    - name: Outputs
+      projection: [[[N]], [[M]], [[Q]], [[P]]]
+      read-write: true

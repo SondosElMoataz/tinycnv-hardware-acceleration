@@ -1,0 +1,4 @@
+clock_mhz,interval,images_per_s,latency_image_us,latency_rows_us
+100,864,115741,26.6,13.58
+200,864,231481,13.3,6.79
+300,864,347222,8.87,4.53

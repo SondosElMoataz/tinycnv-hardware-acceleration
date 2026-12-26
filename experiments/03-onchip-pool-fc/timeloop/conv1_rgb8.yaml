@@ -1,0 +1,7 @@
+# AI-written: Claude Opus 5.5 (claude-opus-5-5). Prompt: "starting writing new expirment it should contain all fixes (it should put all W, A on BRAMs not DDR) it should work with batchs it should make FC1 use multiple BRAMs for banking ... I think we need to add pooling yes"
+# Conv1 only: both 4-bit halves of each 8-bit input (B) are summed inside the PE, one after the other.
+mapspace_constraints:
+  targets:
+  - {target: OnChip, type: temporal, factors: B=1}
+  - {target: AccBuf, type: spatial, factors: B=1}
+  - {target: AccBuf, type: temporal, factors: B=1}

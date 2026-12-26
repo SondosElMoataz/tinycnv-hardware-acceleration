@@ -1,0 +1,8 @@
+# AI-written: Claude Opus 5.5 (claude-opus-5-5). Prompt: "starting writing new expirment it should contain all fixes (it should put all W, A on BRAMs not DDR) it should work with batchs it should make FC1 use multiple BRAMs for banking ... I think we need to add pooling yes"
+# Output stationary: output channels M and batch N on Y; pooled output columns Q, rows P and the 2x2
+# window U, V on X. Neighbouring window PEs are max-reduced into AccBuf; C, R, S stay inside the PE.
+mapspace_constraints:
+  targets:
+  - {target: AccBuf, type: spatial, factors: C=1 R=1 S=1, permutation: Q P U V M N C R S, split: 4}
+  - {target: AccBuf, type: temporal, factors: C=1 R=1 S=1}
+  - {target: PsumRF, type: bypass, keep: [Outputs]}

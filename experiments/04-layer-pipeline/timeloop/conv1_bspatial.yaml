@@ -1,0 +1,7 @@
+# AI-written: Claude Opus 5.5 (claude-opus-5-5). Prompt: "try to benfit from w4a4 foreach conv except conv1" (idea 1 of docs/refs/ideas.md)
+# Conv1 with the two 4-bit halves (B) of each 8-bit input side by side on the PE rows instead of one after
+# the other: both halves are multiplied at once and shift-added on the way to AccBuf.
+mapspace_constraints:
+  targets:
+  - {target: OnChip, type: temporal, factors: B=1}
+  - {target: AccBuf, type: temporal, factors: B=1}

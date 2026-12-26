@@ -1,0 +1,11 @@
+# AI-written: Claude Opus 5.5 (claude-opus-5-5). Prompt: "starting writing new expirment it should contain all fixes (it should put all W, A on BRAMs not DDR) it should work with batchs it should make FC1 use multiple BRAMs for banking ... I think we need to add pooling yes"
+# Hardware rules shared by every dataflow. OnChip (BRAM) is the backing store: it keeps every data space.
+# OnChip holds 4-bit codes, so every reduction (C, R, S and the pooling window U, V) ends at AccBuf or below.
+architecture_constraints:
+  targets:
+  - {target: OnChip, type: bypass, keep: [Weights, Inputs, Outputs]}
+  - {target: AccBuf, type: bypass, keep: [Outputs], bypass: [Weights, Inputs]}
+  - {target: PsumRF, type: bypass, bypass: [Weights, Inputs]}
+  - {target: WeightRF, type: bypass, bypass: [Inputs, Outputs]}
+  - {target: InputRF, type: bypass, bypass: [Weights, Outputs]}
+  - {target: OnChip, type: temporal, factors: C=1 R=1 S=1 U=1 V=1}

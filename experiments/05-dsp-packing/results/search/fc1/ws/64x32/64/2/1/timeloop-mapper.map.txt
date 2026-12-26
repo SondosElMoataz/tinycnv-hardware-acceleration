@@ -1,0 +1,24 @@
+
+OnChip [ Weights:65536 (65536) Inputs:1024 (1024) Outputs:64 (64) ] 
+-------------------------------------------------------------------
+| for V in [0:1)
+
+AccBuf [ Outputs:64 (64) ] 
+--------------------------
+|   for C in [0:16)
+|     for C in [0:64) (Spatial-Y)
+|       for M in [0:32) (Spatial-X)
+
+InputRF [ ] 
+-----------
+|         for V in [0:1)
+|           for M in [0:2) (Spatial-X)
+
+PsumRF [ ] 
+----------
+|             for V in [0:1)
+
+WeightRF [ Weights:1 (1) ] 
+--------------------------
+|               for V in [0:1)
+

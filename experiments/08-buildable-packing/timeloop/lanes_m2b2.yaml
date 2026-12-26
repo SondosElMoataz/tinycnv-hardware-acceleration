@@ -1,0 +1,5 @@
+# AI-written: Claude Opus 5.5 (claude-opus-5-5). Prompt: "yes setup 08, try both" (buildable DSP48E2 packing)
+# Conv1: 2 output channels x both 4-bit halves = one 8-bit x 4-bit 1x2 packing (2 real MACs per DSP).
+mapspace_constraints:
+  targets:
+  - {target: InputRF, type: spatial, factors: M=2 B=2 C=1 R=1 S=1 N=1 P=1 Q=1 U=1 V=1}

@@ -1,0 +1,242 @@
+architecture_constraints:
+  targets:
+  - target: OnChip
+    type: bypass
+    keep:
+    - Weights
+    - Inputs
+    - Outputs
+  - target: AccBuf
+    type: bypass
+    keep:
+    - Outputs
+    bypass:
+    - Weights
+    - Inputs
+  - target: PsumRF
+    type: bypass
+    bypass:
+    - Weights
+    - Inputs
+  - target: WeightRF
+    type: bypass
+    bypass:
+    - Inputs
+    - Outputs
+  - target: InputRF
+    type: bypass
+    bypass:
+    - Weights
+    - Outputs
+  - target: OnChip
+    type: temporal
+    factors: C=1 R=1 S=1 U=1 V=1
+mapper:
+  algorithm: random-pruned
+  optimization-metrics:
+  - edp
+  num-threads: 16
+  timeout: 20000
+  search-size: 8000
+  victory-condition: 4000
+  max-permutations-per-if-visit: 16
+  live-status: false
+  diagnostics: false
+problem:
+  shape:
+    name: CNN-Layer-Pool
+    dimensions:
+    - C
+    - M
+    - R
+    - S
+    - N
+    - P
+    - Q
+    - U
+    - V
+    coefficients:
+    - name: Pool
+      default: 2
+    data-spaces:
+    - name: Weights
+      projection:
+      - - - C
+      - - - M
+      - - - R
+      - - - S
+    - name: Inputs
+      projection:
+      - - - N
+      - - - C
+      - - - R
+        - - P
+          - Pool
+        - - U
+      - - - S
+        - - Q
+          - Pool
+        - - V
+    - name: Outputs
+      projection:
+      - - - N
+      - - - M
+      - - - Q
+      - - - P
+      read-write: true
+  instance:
+    C: 32
+    M: 64
+    R: 3
+    S: 3
+    N: 1
+    P: 4
+    Q: 4
+    U: 2
+    V: 2
+mapspace_constraints:
+  targets:
+  - target: AccBuf
+    type: spatial
+    factors: R=0 S=1 Q=1 U=1 V=1
+    permutation: P M N R C S Q U V
+    split: 3
+  - target: AccBuf
+    type: temporal
+    factors: S=1
+  - target: InputRF
+    type: temporal
+    factors: S=0
+  - target: PsumRF
+    type: bypass
+    keep:
+    - Outputs
+  - target: WeightRF
+    type: bypass
+    keep:
+    - Weights
+  - target: InputRF
+    type: bypass
+    keep:
+    - Inputs
+  - target: InputRF
+    type: spatial
+    factors: M=2 C=1 R=1 S=1 N=1 P=1 Q=1 U=1 V=1
+  - target: AccBuf
+    type: spatial
+    factors: C=16 M=32 P=1
+architecture:
+  version: 0.3
+  subtree:
+  - name: system
+    local:
+    - name: OnChip
+      class: SRAM
+      attributes:
+        depth: 512
+        width: 1024
+        word-bits: 4
+        block-size: 256
+        read_bandwidth: 256
+        write_bandwidth: 256
+    subtree:
+    - name: accelerator
+      local:
+      - name: AccBuf
+        class: SRAM
+        attributes:
+          depth: 512
+          width: 1152
+          word-bits: 18
+          block-size: 64
+          read_bandwidth: 64
+          write_bandwidth: 64
+          energy-per-hop: 0.0909
+      subtree:
+      - name: PE[0..1535]
+        local:
+        - name: InputRF
+          class: regfile
+          attributes:
+            depth: 32
+            width: 4
+            word-bits: 4
+            block-size: 1
+            meshX: 32
+        subtree:
+        - name: Lane[0..1]
+          local:
+          - name: PsumRF
+            class: regfile
+            attributes:
+              depth: 32
+              width: 18
+              word-bits: 18
+              block-size: 1
+              meshX: 64
+          - name: WeightRF
+            class: regfile
+            attributes:
+              depth: 32
+              width: 4
+              word-bits: 4
+              block-size: 1
+              meshX: 64
+          - name: MAC
+            class: intmac
+            attributes:
+              datawidth: 4
+              meshX: 64
+ERT:
+  version: 0.3
+  tables:
+  - name: system.OnChip
+    actions:
+    - name: read
+      energy: 295.6
+    - name: write
+      energy: 295.6
+    - name: idle
+      energy: 0
+  - name: system.accelerator.AccBuf
+    actions:
+    - name: read
+      energy: 249.42
+    - name: write
+      energy: 249.42
+    - name: idle
+      energy: 0
+  - name: system.accelerator.PE[0..1535].InputRF
+    actions:
+    - name: read
+      energy: 0.044
+    - name: write
+      energy: 0.044
+    - name: idle
+      energy: 0
+  - name: system.accelerator.PE[0..1535].Lane[0..1].PsumRF
+    actions:
+    - name: read
+      energy: 0.422
+    - name: write
+      energy: 0.422
+    - name: idle
+      energy: 0
+  - name: system.accelerator.PE[0..1535].Lane[0..1].WeightRF
+    actions:
+    - name: read
+      energy: 0.044
+    - name: write
+      energy: 0.044
+    - name: idle
+      energy: 0
+  - name: system.accelerator.PE[0..1535].Lane[0..1].MAC
+    actions:
+    - name: mac_random
+      energy: 0.33
+    - name: mac_reused
+      energy: 0.33
+    - name: mac_gated
+      energy: 0
+    - name: idle
+      energy: 0

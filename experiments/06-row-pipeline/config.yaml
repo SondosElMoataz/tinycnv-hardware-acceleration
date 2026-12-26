@@ -1,0 +1,54 @@
+# AI-written: Claude Opus 5.5 (claude-opus-5-5). Prompt: "try to move data closer ... try to pipeine ... wait for expr03 to finish and 04 then 05 then 06 with best seads from each" (idea 4 of docs/refs/ideas.md)
+# Row pipeline: experiment 05's best design for 2,520 DSPs (packing up to 4), but a stage hands each finished
+# pooled row to the next stage at once instead of the whole image. Timeloop gives the cycles of one row on
+# each stage array; latency.py turns them into the latency of one image and the line-buffer sizes.
+# Seeds (exp05 results/pipeline.csv, budget 2520, pack <= 4): Conv1 32x32 conv1b, Conv2 48x8 pack 4,
+# Conv3 48x8 pack 4, FC 16x4 pack 4.
+# python experiments/05-dsp-packing/make_arch.py experiments/06-row-pipeline/config.yaml
+# uv run --locked --extra cpu python experiments/run_timeloop_expr.py experiments/06-row-pipeline/config.yaml
+# uv run --locked --extra cpu python experiments/06-row-pipeline/latency.py experiments/06-row-pipeline/config.yaml
+fpga: configs/zu9eg.yaml
+thresholds: configs/thresholds.yaml
+clock_mhz: 100
+count_padding: true
+no_thresholds: []
+output: experiments/06-row-pipeline/results
+common:
+  - experiments/03-onchip-pool-fc/timeloop/hardware.yaml
+  - experiments/03-onchip-pool-fc/timeloop/mapper.yaml
+passes:
+  search: {search-size: 8000}
+axes:
+  layer:
+    conv1b: [experiments/03-onchip-pool-fc/timeloop/shape_rgb8.yaml, experiments/03-onchip-pool-fc/timeloop/conv1.yaml, experiments/04-layer-pipeline/timeloop/conv1_bspatial.yaml]
+    conv2: [experiments/03-onchip-pool-fc/timeloop/shape.yaml, experiments/03-onchip-pool-fc/timeloop/conv2.yaml]
+    conv3: [experiments/03-onchip-pool-fc/timeloop/shape.yaml, experiments/03-onchip-pool-fc/timeloop/conv3.yaml]
+    fc1: [experiments/03-onchip-pool-fc/timeloop/shape.yaml, experiments/03-onchip-pool-fc/timeloop/fc1.yaml]
+  tile:
+    image: []
+    row: [experiments/06-row-pipeline/timeloop/row.yaml]
+    fc1_row: [experiments/06-row-pipeline/timeloop/fc1_row.yaml]
+  dataflow:
+    os: [experiments/03-onchip-pool-fc/timeloop/os.yaml]
+    rs: [experiments/03-onchip-pool-fc/timeloop/rs.yaml]
+    ws: [experiments/03-onchip-pool-fc/timeloop/ws.yaml]
+  array: {32x32: [], 48x8: [], 16x4: []}
+  banks: {16: [], 64: []}
+  pack:
+    1: []
+    4: [experiments/05-dsp-packing/timeloop/pack_4.yaml]
+  batch:
+    1: [experiments/02-dataflow-pe-tiling/timeloop/batch_1.yaml]
+arch: experiments/06-row-pipeline/timeloop/arch_{array}_b{banks}_p{pack}.yaml
+ert: experiments/06-row-pipeline/timeloop/ert_{array}_b{banks}_p{pack}.yaml
+# Experiment 05's layouts. "image" is the whole layer (checks that the lane arch reproduces exp04/05).
+# FC2 (64 -> 10) does not divide over 4 columns x 4 lanes; latency.py adds its experiment 04 time (4 cycles).
+layouts:
+  - {layer: conv1b, tile: image, dataflow: os, array: 32x32, banks: 16, pack: 1, factors: M=16 B=2 Q=16 U=2 P=1 V=1}
+  - {layer: conv1b, tile: row, dataflow: os, array: 32x32, banks: 16, pack: 1, factors: M=16 B=2 Q=16 U=2 P=1 V=1}
+  - {layer: conv2, tile: image, dataflow: rs, array: 48x8, banks: 16, pack: 4, factors: C=16 M=8 P=1}
+  - {layer: conv2, tile: row, dataflow: rs, array: 48x8, banks: 16, pack: 4, factors: C=16 M=8 P=1}
+  - {layer: conv3, tile: image, dataflow: rs, array: 48x8, banks: 16, pack: 4, factors: C=16 M=8 P=1}
+  - {layer: conv3, tile: row, dataflow: rs, array: 48x8, banks: 16, pack: 4, factors: C=16 M=8 P=1}
+  - {layer: fc1, tile: image, dataflow: ws, array: 16x4, banks: 64, pack: 4, factors: C=16 M=4}
+  - {layer: fc1, tile: fc1_row, dataflow: ws, array: 16x4, banks: 64, pack: 4, factors: C=16 M=4}

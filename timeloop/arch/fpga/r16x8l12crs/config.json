@@ -1,0 +1,15 @@
+{
+  "config": {
+    "rows": 16,
+    "cols": 8,
+    "lanes": 12,
+    "lane_mode": "crs",
+    "slots": 2,
+    "wbits": 2048,
+    "drain": "row",
+    "overlap": true,
+    "conv1": "nibble"
+  },
+  "selected_by": "fastest preferred point with LUT <= 25%",
+  "name": "r16x8l12crs"
+}

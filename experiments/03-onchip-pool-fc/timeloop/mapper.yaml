@@ -1,0 +1,12 @@
+# AI-written: Claude Opus 5.6 (claude-opus-5-6). Prompt: "I want per output stationary and row stationary I want to explore differint tiling techinches and different PE sizes 8x8 16x16 32x32 so we have 2 (os|rs) x 3 (pe sizes) x 4 tiling sizes"
+# mapper_explore.yaml with 16 threads. search-size is the total, shared by the threads.
+mapper:
+  algorithm: random-pruned
+  optimization-metrics: [edp]
+  num-threads: 16
+  timeout: 20000            # consecutive invalid mappings before a thread stops
+  search-size: 80000
+  victory-condition: 4000
+  max-permutations-per-if-visit: 16
+  live-status: false
+  diagnostics: false

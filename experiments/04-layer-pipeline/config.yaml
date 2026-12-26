@@ -1,0 +1,64 @@
+# AI-written: Claude Opus 5.5 (claude-opus-5-5). Prompt: "wait for expr03 to finish and 04 then 05 then 06 with best seads from each ... try to pipeine ... multiple pe arrays for different functions eg. convolutions"
+# Layer pipeline: every layer gets its own PE array (FC1 and FC2 share one), sized for that layer.
+# Each layer is searched on several array sizes with experiment 03's memory (OnChip BRAM, no DDR) and
+# its winning dataflow per layer; pipeline.py then picks one array per stage under a PE budget.
+# python experiments/04-layer-pipeline/make_arch.py experiments/04-layer-pipeline/config.yaml
+# uv run --locked --extra cpu python experiments/run_timeloop_expr.py experiments/04-layer-pipeline/config.yaml
+fpga: configs/zu9eg.yaml
+thresholds: configs/thresholds.yaml
+clock_mhz: 100
+count_padding: true
+no_thresholds: [fc2]
+output: experiments/04-layer-pipeline/results
+common:
+  - experiments/03-onchip-pool-fc/timeloop/hardware.yaml
+  - experiments/03-onchip-pool-fc/timeloop/mapper.yaml
+passes:
+  search: {search-size: 8000}
+axes:
+  layer:
+    conv1: [experiments/03-onchip-pool-fc/timeloop/shape_rgb8.yaml, experiments/03-onchip-pool-fc/timeloop/conv1.yaml, experiments/03-onchip-pool-fc/timeloop/conv1_rgb8.yaml]
+    conv1b: [experiments/03-onchip-pool-fc/timeloop/shape_rgb8.yaml, experiments/03-onchip-pool-fc/timeloop/conv1.yaml, experiments/04-layer-pipeline/timeloop/conv1_bspatial.yaml]
+    conv2: [experiments/03-onchip-pool-fc/timeloop/shape.yaml, experiments/03-onchip-pool-fc/timeloop/conv2.yaml]
+    conv3: [experiments/03-onchip-pool-fc/timeloop/shape.yaml, experiments/03-onchip-pool-fc/timeloop/conv3.yaml]
+    fc1: [experiments/03-onchip-pool-fc/timeloop/shape.yaml, experiments/03-onchip-pool-fc/timeloop/fc1.yaml]
+    fc2: [experiments/03-onchip-pool-fc/timeloop/shape.yaml, experiments/03-onchip-pool-fc/timeloop/fc2.yaml]
+  dataflow:
+    os: [experiments/03-onchip-pool-fc/timeloop/os.yaml]
+    rs: [experiments/03-onchip-pool-fc/timeloop/rs.yaml]
+    ws: [experiments/03-onchip-pool-fc/timeloop/ws.yaml]
+  array: {16x16: [], 16x32: [], 16x64: [], 12x32: [], 24x32: [], 48x32: [], 48x64: [], 96x64: [], 32x32: [], 32x64: [], 64x64: []}
+  banks: {16: [], 64: []}
+  batch:
+    1: [experiments/02-dataflow-pe-tiling/timeloop/batch_1.yaml]
+arch: experiments/04-layer-pipeline/timeloop/arch_{array}_b{banks}.yaml
+ert: experiments/04-layer-pipeline/timeloop/ert_{array}_b{banks}.yaml
+# Seeds from experiment 03: conv stages need at most 4 banks on a 32x32 / 48x32 array, so 16 banks leave room
+# for 4x bigger arrays; FC1 reads every weight once and needs 64 banks for one image (65 cycles on 32x32).
+# Batch 1: the pipeline overlaps images instead of batching them.
+# Loops spread over each stage's PEs (pooled coordinates as in experiment 03). Rows x columns.
+layouts:
+  # Conv1, output stationary: M16 on rows; pooled Q16 x window U2 x P on columns.
+  - {layer: conv1, banks: 16, dataflow: os, array: 16x16, factors: M=16 Q=16 U=1 P=1 V=1}
+  - {layer: conv1, banks: 16, dataflow: os, array: 16x32, factors: M=16 Q=16 U=2 P=1 V=1}
+  - {layer: conv1, banks: 16, dataflow: os, array: 16x64, factors: M=16 Q=16 U=2 P=2 V=1}
+  # conv1b: the same, with both 4-bit input halves B=2 also on the rows (B is not in the OS permutation, so it
+  # lands on Y after the split).
+  - {layer: conv1b, banks: 16, dataflow: os, array: 32x32, factors: M=16 B=2 Q=16 U=2 P=1 V=1}
+  - {layer: conv1b, banks: 16, dataflow: os, array: 32x64, factors: M=16 B=2 Q=16 U=2 P=2 V=1}
+  # Conv2 and Conv3, row stationary: C x 3 filter rows on rows; M (x P) on columns.
+  - {layer: conv2, banks: 16, dataflow: rs, array: 12x32, factors: C=4 M=32 P=1}
+  - {layer: conv2, banks: 16, dataflow: rs, array: 24x32, factors: C=8 M=32 P=1}
+  - {layer: conv2, banks: 16, dataflow: rs, array: 48x32, factors: C=16 M=32 P=1}
+  - {layer: conv2, banks: 16, dataflow: rs, array: 48x64, factors: C=16 M=32 P=2}
+  - {layer: conv3, banks: 16, dataflow: rs, array: 24x32, factors: C=8 M=32 P=1}
+  - {layer: conv3, banks: 16, dataflow: rs, array: 48x32, factors: C=16 M=32 P=1}
+  - {layer: conv3, banks: 16, dataflow: rs, array: 48x64, factors: C=16 M=64 P=1}
+  - {layer: conv3, banks: 16, dataflow: rs, array: 96x64, factors: C=32 M=64 P=1}
+  # FC1 and FC2 share one weight-stationary array: C on rows, M on columns.
+  - {layer: fc1, banks: 64, dataflow: ws, array: 16x16, factors: C=16 M=16}
+  - {layer: fc1, banks: 64, dataflow: ws, array: 32x32, factors: C=32 M=32}
+  - {layer: fc1, banks: 64, dataflow: ws, array: 64x64, factors: C=64 M=64}
+  - {layer: fc2, banks: 64, dataflow: ws, array: 16x16, factors: C=16 M=10}
+  - {layer: fc2, banks: 64, dataflow: ws, array: 32x32, factors: C=32 M=10}
+  - {layer: fc2, banks: 64, dataflow: ws, array: 64x64, factors: C=64 M=10}

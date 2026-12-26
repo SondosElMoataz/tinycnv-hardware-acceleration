@@ -1,0 +1,11 @@
+{
+  "tool": "Verilator, RTL",
+  "images": 16,
+  "sums_checked": 459936,
+  "buffer_words_checked": 42720,
+  "first_pixel_to_logits_cycles": 1584,
+  "last_pixel_to_logits_cycles": 1073,
+  "compute_cycles": 1070,
+  "interval_cycles": 1078,
+  "layer_cycles": "298/298/298/102/31"
+}

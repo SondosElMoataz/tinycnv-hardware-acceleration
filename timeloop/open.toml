@@ -1,0 +1,13 @@
+# Open-dataflow search, scripts/open_search.py: Timeloop chooses unrolling, loop order, tiling and where partial sums stay.
+# Every mapping it finds is ranked by the objective of explore.toml on the XCZU9EG; mappings that hardware cannot build are dropped.
+
+minutes = 20        # search budget per array and layer
+parallel = 4        # searches at a time, one thread each
+arrays = [          # rows, columns, multipliers per PE; each must fit the device
+    [32, 8, 27],
+    [16, 8, 36],
+    [128, 1, 48],
+    [128, 1, 36],
+    [48, 8, 12],
+    [24, 8, 24],
+]

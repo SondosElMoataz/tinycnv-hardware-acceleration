@@ -1,0 +1,29 @@
+# AI-written: Claude Opus 5.5 (claude-opus-5-5). Prompt: "let's think of DSPs, and LUTS how to distribute both on layers the best way ... yes do expr09 vivado is available"
+# Experiment 09: DSPs and LUTs together. synth.py measures what a LUT MAC costs (Vivado, out of context,
+# no DSPs); split.py then shares the chip's DSPs and LUTs between the layers.
+# source ~/tools/Xilinx/2026.2/Vivado/settings64.sh
+# uv run --locked --extra cpu python experiments/09-dsp-lut-split/synth.py experiments/09-dsp-lut-split/config.yaml
+# uv run --locked --extra cpu python experiments/09-dsp-lut-split/split.py experiments/09-dsp-lut-split/config.yaml
+part: xczu9eg-ffvb1156-2-e
+clock_ns: 10
+weights: artifacts/seed42-v1/hw/{layer}_weights.mem   # trained W4A4 codes, M x C x R x S
+output: experiments/09-dsp-lut-split/results/vivado
+blocks:
+  generic_a4: {kind: generic, lanes: 16, a_bits: 4}       # Conv2, Conv3, FC1: any weights
+  generic_a8: {kind: generic, lanes: 16, a_bits: 8}       # Conv1 (8-bit pixels)
+  const_conv1: {kind: const, layer: conv1, m: 16, a_bits: 8}
+  const_conv2: {kind: const, layer: conv2, m: 32, a_bits: 4}
+  const_conv3: {kind: const, layer: conv3, m: 64, a_bits: 4}
+
+# --- split.py ---
+clock_mhz: 100
+dsp_table: experiments/08-buildable-packing/pipeline.yaml   # experiment 08's DSP arrays and their costs
+chip: {dsp: 2520, bram36: 912, lut: 274080}
+lut_fill: 0.8                   # keep 20 % of the LUTs free for control, muxes and routing
+threshold_lut: 146              # one output per cycle: 15 comparators x 9 + 11 (configs/thresholds.yaml)
+layers:                         # MACs per image, output positions before pooling, blocks that can run it
+  conv1: {macs: 442368, positions: 1024, generic: generic_a8, const: const_conv1, outputs: 16, window_bits: 72}
+  conv2: {macs: 1179648, positions: 256, generic: generic_a4, const: const_conv2, outputs: 32, window_bits: 192}
+  conv3: {macs: 1179648, positions: 64, generic: generic_a4, const: const_conv3, outputs: 64, window_bits: 384}
+  fc1: {macs: 65536, positions: 1, generic: generic_a4, outputs: 64}
+# A const copy reads one new input column per cycle (R x C x a_bits = window_bits) from BRAM line buffers.

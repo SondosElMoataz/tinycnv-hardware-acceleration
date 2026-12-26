@@ -1,0 +1,66 @@
+# AI-written: Claude Opus 5.5 (claude-opus-5-5). Prompt: "starting writing new expirment it should contain all fixes (it should put all W, A on BRAMs not DDR) ... it should make FC1 use multiple BRAMs for banking so it doesnt need many cycles for it"
+# 32x32 array; weights and activations live on chip in OnChip: 64 BRAM36 banks of 64 data bits,
+# 128K codes (64 KiB) in total, so 1024 codes per cycle can be read and written. No DDR level: only the
+# 3 KB input image would come from DDR, once per image (not modelled).
+architecture:
+  version: 0.3
+  subtree:
+  - name: system
+    local:
+    - name: OnChip              # 64 BRAM36 banks side by side, one read and one write port each
+      class: SRAM
+      attributes:
+        depth: 128
+        width: 4096
+        word-bits: 4
+        block-size: 1024
+        read_bandwidth: 1024
+        write_bandwidth: 1024
+    subtree:
+    - name: accelerator
+      local:
+      - name: AccBuf            # 8 BRAM36 at 512 x 72: 32 partial sums of 18 bit per row.
+        class: SRAM             # Every output passes through it; thresholding happens on its read port.
+        attributes:
+          depth: 512
+          width: 576
+          word-bits: 18
+          block-size: 32
+          read_bandwidth: 32
+          write_bandwidth: 32
+          # Array network (AccBuf <-> PEs). v3 allows one word width per network, so the mapper is
+          # given the 4-bit operand cost per hop; scripts/summarize.py recomputes network energy with
+          # 18-bit partial sums. Value comes from the ERT calibration: 4 bits x 2/(16 x 5.5).
+          energy-per-hop: 0.0909
+      subtree:
+      - name: PE[0..1023]         # 32 x 32 array
+        local:
+        - name: PsumRF          # LUTRAM: a SLICEM is at least 32 deep, so 8 or 16 entries cost the same as 32.
+          class: regfile
+          attributes:
+            depth: 32
+            width: 18
+            word-bits: 18
+            block-size: 1
+            meshX: 32
+        - name: WeightRF
+          class: regfile
+          attributes:
+            depth: 32
+            width: 4
+            word-bits: 4
+            block-size: 1
+            meshX: 32
+        - name: InputRF
+          class: regfile
+          attributes:
+            depth: 32
+            width: 4
+            word-bits: 4
+            block-size: 1
+            meshX: 32
+        - name: MAC             # 4b x 4b multiply, 18-bit accumulate
+          class: intmac
+          attributes:
+            datawidth: 4
+            meshX: 32

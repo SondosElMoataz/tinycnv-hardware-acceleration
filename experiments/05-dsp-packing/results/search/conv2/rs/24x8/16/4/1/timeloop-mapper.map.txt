@@ -1,0 +1,27 @@
+
+OnChip [ Weights:4608 (4608) Inputs:5184 (5184) Outputs:2048 (2048) ] 
+---------------------------------------------------------------------
+| for P in [0:8)
+
+AccBuf [ Outputs:256 (256) ] 
+----------------------------
+|   for C in [0:2)
+|     for U in [0:2)
+|       for C in [0:8) (Spatial-Y)
+|         for R in [0:3) (Spatial-Y)
+|           for M in [0:8) (Spatial-X)
+
+InputRF [ Inputs:18 (18) ] 
+--------------------------
+|             for S in [0:3)
+|               for V in [0:2)
+|                 for M in [0:4) (Spatial-X)
+
+PsumRF [ Outputs:8 (8) ] 
+------------------------
+|                   for V in [0:1)
+
+WeightRF [ Weights:1 (1) ] 
+--------------------------
+|                     for Q in [0:8)
+

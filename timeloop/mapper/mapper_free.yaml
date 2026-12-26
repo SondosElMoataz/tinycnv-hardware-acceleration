@@ -1,0 +1,11 @@
+# Free-mapping search of scripts/explore.py: a fixed number of valid mappings, no early stop.
+mapper:
+  algorithm: random-pruned
+  optimization-metrics: [edp]
+  num-threads: 2
+  timeout: 0
+  search-size: 2000
+  victory-condition: 0
+  max-permutations-per-if-visit: 2
+  live-status: false
+  diagnostics: false

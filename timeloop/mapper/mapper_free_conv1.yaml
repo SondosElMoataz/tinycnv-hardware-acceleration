@@ -1,0 +1,12 @@
+# As mapper_free.yaml, with one thread. Timeloop splits the mapspace between threads, and for Conv1 with its nibble loop one
+# half holds almost no valid mapping: that thread never reaches its share, so the search would not end.
+mapper:
+  algorithm: random-pruned
+  optimization-metrics: [edp]
+  num-threads: 1
+  timeout: 0
+  search-size: 2000
+  victory-condition: 0
+  max-permutations-per-if-visit: 2
+  live-status: false
+  diagnostics: false

@@ -1,0 +1,36 @@
+# AI-written: Claude Opus 5.5 (claude-opus-5-5). Prompt: "starting writing new expirment it should contain all fixes (it should put all W, A on BRAMs not DDR) ... it should make FC1 use multiple BRAMs for banking so it doesnt need many cycles for it"
+# Same relative energy rule as timeloop/arch/ert.yaml. Not FPGA power.
+ERT:
+  version: 0.3
+  tables:
+  - name: system.OnChip                # 4096-bit access, 64 KiB
+    actions:
+    - {name: read, energy: 1182.41}
+    - {name: write, energy: 1182.41}
+    - {name: idle, energy: 0}
+  - name: system.accelerator.AccBuf    # 576-bit access, 36 KiB
+    actions:
+    - {name: read, energy: 124.71}
+    - {name: write, energy: 124.71}
+    - {name: idle, energy: 0}
+  - name: system.accelerator.PE[0..1023].PsumRF    # 18-bit access, 72 B
+    actions:
+    - {name: read, energy: 0.422}
+    - {name: write, energy: 0.422}
+    - {name: idle, energy: 0}
+  - name: system.accelerator.PE[0..1023].WeightRF  # 4-bit access, 16 B
+    actions:
+    - {name: read, energy: 0.044}
+    - {name: write, energy: 0.044}
+    - {name: idle, energy: 0}
+  - name: system.accelerator.PE[0..1023].InputRF   # 4-bit access, 16 B
+    actions:
+    - {name: read, energy: 0.044}
+    - {name: write, energy: 0.044}
+    - {name: idle, energy: 0}
+  - name: system.accelerator.PE[0..1023].MAC
+    actions:
+    - {name: mac_random, energy: 0.33}
+    - {name: mac_reused, energy: 0.33}
+    - {name: mac_gated, energy: 0}
+    - {name: idle, energy: 0}

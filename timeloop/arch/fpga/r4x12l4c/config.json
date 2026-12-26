@@ -1,0 +1,15 @@
+{
+  "config": {
+    "rows": 4,
+    "cols": 12,
+    "lanes": 4,
+    "lane_mode": "c",
+    "slots": 1,
+    "wbits": 128,
+    "drain": "row",
+    "overlap": true,
+    "conv1": "nibble"
+  },
+  "selected_by": "fastest preferred point with LUT <= 4%",
+  "name": "r4x12l4c"
+}
