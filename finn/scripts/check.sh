@@ -18,6 +18,7 @@ source /etc/os-release
 memory=$(awk '/MemTotal/ {print int($2 / 1048576 + 0.5)}' /proc/meminfo)
 note "$PRETTY_NAME, kernel $(uname -r), $(nproc) threads, $memory GiB memory, $NUM_DEFAULT_WORKERS parallel jobs"
 [ "$(uname -m)" = x86_64 ] && ok "x86_64" || need "an x86_64 processor"
+((memory >= 30)) || note "$(awk '/SwapTotal/ {print int($2 / 1048576 + 0.5)}' /proc/meminfo) GiB swap; Vivado needed up to 10.5 GiB for RTL V2, so run one build at a time"
 ((memory >= 15)) && ok "memory" || need "memory: $memory GiB, 16 GB is the minimum"
 [ "$(id -u)" != 0 ] && ok "not root" || need "a normal user: FINN's image cannot be built for root"
 for tool in git python3 tar flock tmux; do command -v "$tool" >/dev/null && ok "$tool" || need "$tool"; done

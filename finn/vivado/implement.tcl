@@ -2,7 +2,8 @@
 #
 #   vivado -mode batch -source finn/vivado/implement.tcl -tclargs <stitched_ip_dir> <out_dir> <period_ns>
 #
-# A checkpoint follows every stage. A rerun continues from the last one; delete <out_dir> to start over.
+# Each call runs one stage (synthesis, placement, routing, reports), saves a checkpoint and exits, which releases
+# its memory; finn/scripts/implement.sh repeats it. Delete <out_dir> to start over.
 if {[llength $argv] != 3} { error "usage: -tclargs <stitched_ip_dir> <out_dir> <period_ns>" }
 lassign $argv stitched out period
 set part xczu9eg-ffvb1156-2-e
@@ -39,11 +40,12 @@ if {$resume eq "none"} {
     set_property top $top [current_fileset]
     set_property -name {STEPS.SYNTH_DESIGN.ARGS.MORE OPTIONS} -value {-mode out_of_context} -objects [get_runs synth_1]
     reset_run synth_1
-    launch_runs synth_1 -jobs 2
+    launch_runs synth_1 -jobs 1
     wait_on_run synth_1
     if {[get_property PROGRESS [get_runs synth_1]] ne "100%"} { error "Synthesis failed" }
     open_run synth_1
     save $out post_synth
+    exit
 } else {
     open_checkpoint [file join $out $resume.dcp]
 }
@@ -51,17 +53,19 @@ if {$resume eq "none"} {
 if {[llength [get_clocks -quiet]] != 1 || [get_property PERIOD [get_clocks]] != $period} {
     error "Expected exactly one clock of $period ns, found: [get_clocks -quiet]"
 }
-if {$resume in {none post_synth}} {
+if {$resume eq "post_synth"} {
     stage placement
     opt_design
     place_design
     phys_opt_design
     save $out post_place
+    exit
 }
-if {$resume ne "post_route"} {
+if {$resume eq "post_place"} {
     stage routing
     route_design
     save $out post_route
+    exit
 }
 
 stage reports

@@ -5,6 +5,7 @@
 #   finn/run.sh fetch                    unpack (or clone) FINN and its dependencies at the pinned commits
 #   finn/run.sh image                    build the FINN Docker image (large download)
 #   finn/run.sh toolcheck                test Vivado and Vitis with FINN on toy designs
+#   finn/run.sh widecheck                decide between v2_throughput and v2_throughput_narrow (about a minute)
 #   finn/run.sh test                     correctness tests of the graph conversion
 #   finn/run.sh estimate <config>        graph conversion, checks and analytical estimates
 #   finn/run.sh explore [options]        PE/SIMD exploration; rewrites finn/configs/ and the estimates
@@ -109,14 +110,20 @@ run_stage() {
     implement)
       need_xilinx
       [ -f "$build/sim/stream.vh" ] || die "run first: finn/run.sh hardware $name"
-      if grep -qs '^whs_ns' "$build/impl/timing.txt"; then echo "Implementation is already complete"; return; fi
+      # IMPLEMENT_NS relaxes the clock of a finished hardware build whose timing failed.
+      local period=$CLOCK_NS started
+      [ ! -f "$root/finn/configs/$name/clock_ns" ] || period=$(<"$root/finn/configs/$name/clock_ns")
+      started=$(grep -oPs -- '-period \K[0-9.]+' "$build/impl/clock.xdc" || true)
+      period=${IMPLEMENT_NS:-${started:-$period}}
+      [ -z "$started" ] || [ "$started" = "$period" ] || die "$build/impl was started at $started ns; move it away to implement at $period ns"
+      if grep -qs '^whs_ns' "$build/impl/timing.txt"; then echo "Implementation is already complete at $period ns"; return; fi
       mkdir -p "$build/impl"
-      in_container vivado -mode batch -nojournal -log "$build/impl/vivado.log" -source "$root/finn/vivado/implement.tcl" \
-        -tclargs "$build/hardware/stitched_ip" "$build/impl" "$CLOCK_NS"
+      in_container bash "$root/finn/scripts/implement.sh" "$build/hardware/stitched_ip" "$build/impl" "$period"
       ;;
     power)
       need_xilinx
       grep -qs '^whs_ns' "$build/impl/timing.txt" || die "run first: finn/run.sh implement $name"
+      ! grep -qE '^w[nh]s_ns -' "$build/impl/timing.txt" || die "timing is not met; see 'Timing is not met' in finn/README.md"
       if [ -f "$build/impl/power.rpt" ]; then echo "Power report is already complete"; return; fi
       local window
       window=$(python3 "$root/finn/flow/report.py" --build "$build" --window)
@@ -167,6 +174,13 @@ case $command in
     ;;
   image) USE_BUILT_IMAGE=0 in_container true ;;
   toolcheck) need_xilinx; in_container bash "$root/finn/toolcheck/run.sh" ;;
+  widecheck)
+    need_xilinx
+    mkdir -p "$builds"
+    in_container vivado -mode batch -nojournal -nolog -source "$root/finn/toolcheck/wide_stream.tcl" >"$builds/widecheck.log" 2>&1 || true
+    grep '^WIDE_STREAM' "$builds/widecheck.log" || die "no result; see $builds/widecheck.log"
+    grep -q '^WIDE_STREAM result: build' "$builds/widecheck.log" || die "see $builds/widecheck.log"
+    ;;
   test) in_container python -m pytest -q -p no:cacheprovider "$root/finn/tests" ;;
   explore)
     [ -f "$builds/base/estimate/report/estimate_network_performance.json" ] || die "run first: finn/run.sh estimate base"

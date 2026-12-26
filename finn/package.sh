@@ -22,7 +22,7 @@ dependencies "$cache/finn" | while read -r dependency url commit; do add "$depen
 
 files=(
   finn docs/FINN_PLAN.md artifacts/seed42-v1/qonnx artifacts/seed42-v1/hw
-  results/seed42-v1/integer-test.json results/rtl/gating0/results.json results/finn
+  results/seed42-v1/integer-test.json results/rtl/gating0/results.json results/rtl_v2/simulation.json results/rtl_v2/4ns/results.json results/finn
 )
 tar -cf - --exclude=__pycache__ --exclude=finn/site.env "${files[@]}" | tar -xf - -C "$package"
 (cd "$package" && find . -type f ! -name SHA256SUMS ! -path './results/finn/*' ! -path './finn/configs/*' -print0 | sort -z | xargs -0 sha256sum >"$stage/sums" && mv "$stage/sums" SHA256SUMS)

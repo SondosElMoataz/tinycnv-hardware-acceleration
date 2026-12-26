@@ -107,7 +107,7 @@ def saif_window(performance, period_ns, images=2):
     latency, interval = performance["latency_cycles"], performance["interval_cycles"]
     warmup = 40 + latency + interval
     window = images * interval
-    return {"WARMUP_NS": math.ceil(warmup * period_ns), "WINDOW_NS": round(window * period_ns), "FRAMES": math.ceil((warmup + window) / interval) + 1}
+    return {"PERIOD_PS": round(period_ns * 1000), "WARMUP_NS": math.ceil(warmup * period_ns), "WINDOW_NS": round(window * period_ns), "FRAMES": math.ceil((warmup + window) / interval) + 1}
 
 
 def derive(performance, timing, power):
@@ -218,13 +218,13 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     parser.add_argument("--build", type=Path, required=True)
     parser.add_argument("--output", type=Path, help="Result directory of the configuration")
-    parser.add_argument("--window", action="store_true", help="Print WARMUP_NS, WINDOW_NS and FRAMES")
+    parser.add_argument("--window", action="store_true", help="Print PERIOD_PS, WARMUP_NS, WINDOW_NS and FRAMES")
     args = parser.parse_args()
     if args.window:
         performance = simulated_performance(args.build / "hardware")
         if performance is None:
             parser.error("The hardware stage has no simulated performance yet")
-        period = float(read_json(args.build / "hardware/build.json")["pins"]["CLOCK_NS"])
+        period = parse_timing((args.build / "impl/timing.txt").read_text())["period_ns"]
         print("\n".join(f"{key}={value}" for key, value in saif_window(performance, period).items()))
         return
     results = collect(args.build)

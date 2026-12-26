@@ -13,24 +13,24 @@ conventions are in [finn/README.md](../finn/README.md).
 | --- | --- | --- | --- | --- |
 | F01 | Execution environment | Target machine with Vivado and Vitis 2026.2, licence, Docker | `finn/run.sh check` ends with `Ready`; `toolcheck` and `test` pass on the target machine | in_progress |
 | F02 | Graph conversion | F01 (container) | All layers become FINN hardware in one block; integer input and output; every parameter and all sums, codes and logits of 16 golden images equal the integer reference, in the container | in_progress |
-| F03 | Folding exploration | F02 | Cycles and resources for two multiplier types over the cycle range; configurations matching the RTL's throughput and its resources; regenerated in the container | in_progress |
+| F03 | Folding exploration | F02 | Cycles and resources for two multiplier types over the cycle range; configurations matching the throughput and the resources of RTL V2 and of the baseline; regenerated in the container | in_progress |
 | F04 | Hardware generation and simulation | F01, F03 | C++ and stitched-IP RTL simulation return the golden logits; FIFO depths fixed; latency and initiation interval measured | pending |
-| F05 | Implementation | F04 | Routed at 10 ns with WNS and WHS >= 0; timing and utilization reports retained | pending |
+| F05 | Implementation | F04 | Routed at 4 ns (partners of RTL V2), or at a documented longer period, with WNS and WHS >= 0; timing and utilization reports retained | pending |
 | F06 | SAIF power | F05 | The routed netlist returns the golden logits; power report uses its SAIF, with the matched-net share stated | pending |
 | F07 | Results and paper input | F04-F06 | `results.json` retained with evidence labels; estimates compared with post-route values; comparison table and FINN paper section filled | pending |
 
-**Order of builds.** `rtl_throughput_lut` first: it matches the RTL in throughput and also uses no DSPs. Then
-`rtl_resources_lut` or `rtl_throughput_dsp` for the folding discussion. The `design_budget_*` points are comparison
-partners for a larger RTL design, which now exists as [`rtl_v2/`](../rtl_v2/README.md): 1,584 cycles from first pixel to logits, 1,078 between images, 250 MHz, 1,152 DSPs. They have not been checked
-against its measured size; do that before building one.
+**Order of builds.** `v2_resources` first: it meets the course requirement of a matched folding and is the smaller design. Then `widecheck`, and
+`v2_throughput` or `v2_throughput_narrow`. If the tools fail on these, `rtl_throughput_lut` is the smallest test of the whole flow.
+[Estimates and reasons](../finn/README.md#partners-of-rtl-v2).
 
 ## Evidence so far
 
 - **F02:** FINN's conversion steps ran on the real graph outside the container, with the pinned FINN and QONNX commits.
   All 21 accelerator nodes form one block. No parameter differs, and 16 golden images match in every sum, code and logit
   ([graph_checks.json](../results/finn/graph_checks.json)). The container run is outstanding.
-- **F03:** 18 design points and five configurations ([folding.csv](../results/finn/estimates/folding.csv)), all analytical
-  estimates.
+- **F03:** 24 design points and six configurations ([folding.csv](../results/finn/estimates/folding.csv)), all analytical estimates. The three
+  partners of RTL V2 passed the graph checks with 16 golden images at 4 ns, outside the container with the pinned FINN sources.
+- **Changed stages:** staged implementation, resumption and the clock override ran with stand-ins for the AMD tools; the stream testbench ran in Verilator on a toy design.
 - **Package:** `finn/package.sh` creates it with the pinned sources. Unpacked in another directory, with a stand-in for
   Docker, it passed source unpacking, tests, estimates, interruption and resumption, reporting and export. The hardware
   stages were exercised only with stub AMD tools, which tests their control flow and not the tools.
@@ -54,8 +54,11 @@ against its measured size; do that before building one.
 | Fallback to 2024.2 | The two designs are no longer directly comparable | Rerun the RTL implementation with 2024.2 |
 | FINN release is an alpha | Generated hardware may be wrong | Accept only simulated results; v0.10.1 is a fallback, but needs its own tool versions and script changes |
 | Unusual SIMD values (6, 18) from the estimator | Extra width converters | Compare with divisors of the channel count if FIFO sizing or timing is poor |
-| Long netlist simulation | The RTL needed 13 minutes for 81,000 cycles; FINN needs several times as many | Run overnight; it restarts from the beginning if interrupted |
-| Resource estimates are lower bounds | A "matched" design may exceed the RTL's budget | Decide on post-route values, then adjust the folding once |
+| Long netlist simulation | RTL V2 took about 80 minutes, mostly to list its signals | Run in tmux; it restarts from the beginning if interrupted |
+| LUT estimate is a rough model | `v2_resources` may exceed RTL V2 (0.89x estimated) | Decide on post-route values, then adjust the folding once |
+| 4 ns is not reached | No result at 250 MHz | Implement the same hardware at 5 ns with `IMPLEMENT_NS`; report both clocks |
+| Vivado runs out of memory (15 GiB) | Build stops | Stages are separate processes with checkpoints; repeat the command, one build at a time |
+| Weight stream over 512 bytes is refused | `v2_throughput` cannot be stitched | `widecheck` beforehand; `v2_throughput_narrow` |
 
 ## Course requirements
 

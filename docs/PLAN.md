@@ -127,8 +127,8 @@ Against the [course specification](../CMP627_DNN_Hardware_Acceleration_Project.p
 Milestone report and current table use different boundaries: the report gives the baseline 0.810 ms and 0.585 mJ from start to done with the image loaded, and GPU energy over the whole
 measurement window (17.81 mJ). The paper should use [comparison.md](../results/comparison.md).
 
-To settle for the paper: which RTL design fills the RTL column and which FINN folding matches it. `rtl_throughput_lut` matches the baseline; RTL V2 needs a
-`design_budget_*` point. FINN is configured for 10 ns and RTL V2 runs at 4 ns, so state both clocks.
+The FINN partners of RTL V2 are [chosen](../finn/README.md#partners-of-rtl-v2): one matches its resources, one comes within 7% of its throughput, both at 4 ns by estimate. To settle for the
+paper: whether RTL V2 or the baseline fills the RTL column.
 
 ## Deferred engineering
 

@@ -23,21 +23,23 @@ finn/run.sh toolcheck                        # Vivado and Vitis with FINN on toy
 finn/run.sh test                             # correctness tests of the graph conversion
 
 tmux new -s finn                             # keeps the build alive when the connection drops
-finn/run.sh estimate base                    # 16 golden images against the integer reference
-finn/run.sh explore                          # optional: regenerates finn/configs/ and the estimates
-finn/run.sh estimate  rtl_throughput_lut     # conversion, checks, analytical estimates
-finn/run.sh hardware  rtl_throughput_lut     # C++ simulation, HLS and IP, FIFO sizing, RTL simulation
-finn/run.sh implement rtl_throughput_lut     # synthesis, placement, routing
-finn/run.sh power     rtl_throughput_lut     # netlist simulation with SAIF, power
-finn/run.sh report    rtl_throughput_lut     # result directory
+finn/run.sh hardware  v2_resources           # conversion and checks, C++ simulation, IP, FIFO sizing, RTL simulation
+finn/run.sh implement v2_resources           # synthesis, placement, routing; one Vivado process each
+finn/run.sh power     v2_resources           # netlist simulation with SAIF, power
+finn/run.sh report    v2_resources           # result directory
+finn/run.sh widecheck                        # about a minute: which throughput partner can be built?
+finn/run.sh all v2_throughput                # or v2_throughput_narrow, as widecheck says
 finn/run.sh export                           # dist/finn-results-<date>.tar.gz
 
 # Back in the repository root
 tar -xzf finn-results-<date>.tar.gz          # unpacks into results/finn/
+python3 -m analysis.benchmark_table          # adds the implemented designs to results/comparison.md
 ```
 
-`finn/run.sh all <config>` runs the five build stages in order. Repeat them for `rtl_resources_lut` or
-`rtl_throughput_dsp` to compare foldings.
+A clone works like the package; `fetch` then clones the pinned sources. `finn/run.sh all <config>` runs all stages of a configuration. Any
+command can be repeated after an interruption and continues. Build one configuration at a time: Vivado needed up to 10.5 GiB for RTL V2, and
+the FINN designs have not been measured. `finn/run.sh explore` regenerates `finn/configs/` and the estimates after `estimate base`; the
+committed files need no rerun.
 
 ## Tool compatibility
 
@@ -131,7 +133,7 @@ The container uses the host's network so that a node-locked licence sees the hos
 | Need | How |
 | --- | --- |
 | Progress | `finn/run.sh status`: completed steps, current step and state of each stage |
-| Logs | `<build root>/<config>/logs/<stage>.log`; details in `hardware/build_dataflow.log` and `impl/vivado.log` |
+| Logs | `<build root>/<config>/logs/<stage>.log`; details in `hardware/build_dataflow.log` and `impl/vivado_<time>.log` |
 | Resume | Run the same command again. `estimate` and `hardware` continue after the last completed FINN step, `implement` after synthesis, placement or routing. Finished stages are skipped. The netlist simulation in `power` starts over |
 | Repeat a stage | Move away `<config>/hardware` **with** `sim` and `impl`, or only `<config>/impl` |
 
@@ -147,7 +149,7 @@ The container uses the host's network so that a node-locked licence sees the hos
 | `Simulation differs from the integer logits` | The generated hardware is wrong. Keep the build directory and compare with 2024.2 |
 | Process killed during synthesis | Out of memory. Set `NUM_DEFAULT_WORKERS=1` and resume |
 | `RTL simulation timed out` | Resume with a larger limit, for example `LIVENESS_THRESHOLD=1000000 finn/run.sh hardware <config>`, or examine the FIFO depths |
-| `Timing is not met` | The report is refused. Choose another folding or a longer clock period in `versions.env` |
+| `Timing is not met` | Power and report are refused. Keep the hardware build and implement it again at a longer period: `mv <build root>/<config>/impl <build root>/<config>/impl_4ns`, then `IMPLEMENT_NS=5.0 finn/run.sh implement <config>`. Later stages use the new period |
 | `another process is working on` | A build of the same configuration is running |
 
 ## Results
@@ -204,23 +206,45 @@ that the generated hardware implements the graph.
 
 ## Folding exploration
 
-[`explore.py`](flow/explore.py) covers nine reachable cycle targets for two multiplier types: `dsp` (FINN's RTL matrix unit)
+[`explore.py`](flow/explore.py) covers twelve reachable cycle targets for two multiplier types: `dsp` (FINN's RTL matrix unit)
 and `lut` (its HLS matrix unit). For each target, every compute layer gets the cheapest PE x SIMD pair according to
 FINN's estimators, and the other nodes follow. Table: [folding.csv](../results/finn/estimates/folding.csv).
 
-**Analytical estimates** at 100 MHz:
+### Partners of RTL V2
+
+[RTL V2](../rtl_v2/README.md) is the design to compare with: 250 MHz, 1,078 cycles between images, 1,584 cycles from first pixel to logits, 32,966 LUTs,
+72 BRAM36, 1,152 DSPs. Both designs pack W4A4 products into DSPs. The FINN designs get the same 4 ns clock target, set in `clock_ns` of each configuration.
+
+**Analytical estimates**; relative values are against the measured RTL V2:
+
+| Configuration | Match | Cycles between images | FPS at 250 MHz | LUT | BRAM36 | DSP | Widest weight stream |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| `v2_resources` | Fastest within the LUTs, BRAM and DSPs of RTL V2 | 3,072 | 81,380 (0.35x) | 29,482 (0.89x) | 8.5 (0.12x) | 255 (0.22x) | 192 bytes |
+| `v2_throughput` | Closest throughput | 1,158 | 215,889 (0.93x) | 74,177 (2.25x) | 8.0 (0.11x) | 723 (0.63x) | 576 bytes |
+| `v2_throughput_narrow` | The same with streams up to 512 bytes | 1,536 | 162,760 (0.70x) | 57,527 (1.75x) | 8.0 (0.11x) | 563 (0.49x) | 384 bytes |
+
+- **The throughput of RTL V2 is out of reach at the same clock.** The padding and window units of Conv1 take the 34 x 34 padded pixels one by one,
+  so no folding is faster than 1,158 cycles.
+- **LUTs limit the resource match, not DSPs.** FINN's matrix unit adds the products of its DSPs in LUTs; RTL V2 adds them in the DSP cascade.
+- **Weight streams.** AMD documents 512 bytes as the limit of AXI4-Stream IP ([PG085](https://docs.amd.com/r/en-US/pg085-axi4stream-infrastructure/Slave-Interface-Signal-Properties)).
+  Whether it applies to the blocks FINN connects is unknown; `widecheck` tests it with a toy design.
+- **Weight memories** of up to 64 words are placed in LUTs. In FINN's default they would fill 153 mostly empty block RAMs in `v2_throughput`.
+
+The explorer corrects two of FINN's estimators: Conv1 packs three products per DSP because its inputs have 8 bits, not four, and the matrix units get LUTs, where FINN
+reports none. The LUT correction is a rough model and decides which design counts as resource-matched, so **check the match again after routing**. FIFOs, width converters
+and pools are not included.
+
+### Partners of the baseline RTL
+
+**Analytical estimates** at 100 MHz. Optional, and useful as a small first build:
 
 | Configuration | Purpose | Cycles per image | FPS | LUT | BRAM36 | DSP |
 | --- | --- | ---: | ---: | ---: | ---: | ---: |
-| `rtl_throughput_lut` | Throughput of the RTL (80,974 cycles), no DSPs like the RTL | 73,728 | 1,356 | 6,304 | 12.0 | 0 |
-| `rtl_throughput_dsp` | The same with DSPs | 73,728 | 1,356 | 2,792 | 13.0 | 14 |
-| `rtl_resources_lut` | Fastest within the RTL's 10,679 LUTs, 15.5 BRAM and 0 DSPs | 36,864 | 2,713 | 8,257 | 13.5 | 0 |
-| `design_budget_lut` | Fastest within 35% LUT, 25% BRAM, 25% DSP | 2,304 | 43,403 | 66,007 | 77.5 | 0 |
-| `design_budget_dsp` | The same with DSPs | 1,536 | 65,104 | 4,089 | 118.0 | 509 |
+| `rtl_throughput_lut` | Throughput of the baseline (80,974 cycles), no DSPs like the baseline | 73,728 | 1,356 | 6,304 | 12.0 | 0 |
+| `rtl_throughput_dsp` | The same with DSPs | 73,728 | 1,356 | 3,883 | 14.0 | 13 |
+| `rtl_resources_lut` | Fastest within its 10,679 LUTs, 15.5 BRAM and 0 DSPs | 36,864 | 2,713 | 8,305 | 12.5 | 0 |
 
-Resources are lower bounds: FIFOs are not included, and FINN reports zero LUTs for the pooling and padding nodes. The
-match points use the [measured RTL baseline](../results/rtl/gating0/results.json); after an RTL change, run
-`finn/run.sh explore --rtl <absolute path of results.json>`.
+The match points come from the measured [baseline](../results/rtl/gating0/results.json) and [RTL V2](../results/rtl_v2/4ns/results.json).
 
 ## Evidence and conventions
 
@@ -231,14 +255,15 @@ cycle counts, and an implementation by another Vivado release than the build.
 | --- | --- | --- |
 | `analytical_estimate` | FINN formulas | Choosing foldings; never in the comparison table |
 | `simulation` | Stitched-IP RTL simulation | Latency and initiation interval in cycles |
-| `post_implementation` | Routed design at 10 ns | Slack, resources, SAIF power |
+| `post_implementation` | Routed design at the clock of the configuration | Slack, resources, SAIF power |
 | `derived` | The two rows above | ms, FPS, mJ, GOPS/W |
 
-- **Latency** is the time of one image through an empty pipeline. **Throughput** is one image per initiation interval.
+- **Latency** is the time from the first input to the last logit of one image in an empty pipeline, the same boundary as the batch-1 latency of the RTL.
+  **Throughput** is one image per initiation interval.
   In a pipeline these are not reciprocal. RTL V2 also overlaps images, so compare its batch-1 figures with this latency and its steady state
   with this throughput ([comparison](../results/comparison.md)).
 - **Energy** is reported twice: power x latency, as the course table defines it, and power x initiation interval, the
   cost per image when streaming.
 - **Power** uses the routed netlist fed with CIFAR-10 test images, recorded over two whole images after the pipeline has
   filled. RTL V2 is recorded the same way; the baseline RTL figure covers one image including memory loading.
-- **Implementation** uses the recipe of the RTL: out of context, 10 ns clock, physical optimization after placement.
+- **Implementation** uses the recipe of the RTL: out of context, physical optimization after placement. RTL V2 partners run at 4 ns, baseline partners at 10 ns.

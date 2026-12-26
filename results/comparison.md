@@ -12,7 +12,7 @@ RTL latency runs from the first pixel to the logits, starting idle.
 | Top-1 accuracy | 83.74% | 81.63% | 81.62% | 81.62% |
 | Clock | 1,590 MHz boost | 1,590 MHz boost | 100 MHz (Fmax 109) | 250 MHz (Fmax 257) |
 | Latency, ms per image | 0.561 | 10.3 | 0.84 | 0.00634 |
-| Throughput, FPS (GPU measured; RTL 1000 / latency) | 1,627 | 96.9 | 1,190 | 157,828 |
+| Throughput, FPS (GPU measured; RTL 1000 / latency; FINN pipeline interval) | 1,627 | 96.9 | 1,190 | 157,828 |
 | Power, W | 28.7 | 30.8 | 0.723 | 3.19 |
 | Energy, mJ = power x latency | 16.1 | 316 | 0.608 | 0.0202 |
 | GOPS/W | 0.357 | 0.0182 | 9.44 | 284 |
@@ -25,7 +25,7 @@ RTL latency runs from the first pixel to the logits, starting idle.
 | --- | ---: | ---: |
 | Top-1 accuracy | 83.74% | 81.53% |
 | Latency, ms per image | 0.0118 | 0.161 |
-| Throughput, FPS (GPU measured; RTL 1000 / latency) | 77,853 | 6,157 |
+| Throughput, FPS (GPU measured; RTL 1000 / latency; FINN pipeline interval) | 77,853 | 6,157 |
 | Power, W | 51.6 | 34.7 |
 | Energy, mJ = power x latency | 0.609 | 5.57 |
 | GOPS/W | 9.42 | 1.03 |

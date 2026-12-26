@@ -32,10 +32,12 @@ MODEL = ROOT / "artifacts/seed42-v1/qonnx/tinycnv_w4a4.onnx"
 HW = ROOT / "artifacts/seed42-v1/hw"
 
 
-def pins():
-    """Pinned versions; the driver passes the tool release actually selected."""
+def pins(config=None):
+    """Pinned versions, with the clock of a configuration; the driver passes the tool release actually selected."""
     lines = (ROOT / "finn/versions.env").read_text().splitlines()
     values = dict(line.split("=", 1) for line in lines if line and not line.startswith("#"))
+    if config and (config / "clock_ns").is_file():
+        values["CLOCK_NS"] = (config / "clock_ns").read_text().strip()
     values["XILINX_VERSION"] = os.environ.get("XILINX_VERSION", values["XILINX_VERSION"])
     return values
 
@@ -143,7 +145,7 @@ def step_name(step):
 def fingerprint(config, stage, images):
     """Hash of everything that determines the result, so a resumed build cannot mix inputs."""
     digest = hashlib.sha256(f"{stage} {images}".encode())
-    digest.update(json.dumps(pins(), sort_keys=True).encode())
+    digest.update(json.dumps(pins(config), sort_keys=True).encode())
     inputs = [MODEL, HW / "manifest.json", Path(__file__), Path(graph.__file__), config / "folding.json", config / "specialize.json"]
     for path in inputs:
         digest.update(path.read_bytes())
@@ -176,7 +178,7 @@ def main():
     output = (args.output / args.stage).resolve()
     steps = ESTIMATE_STEPS if args.stage == "estimate" else HARDWARE_STEPS
     names = [step_name(s) for s in steps]
-    identity = {"fingerprint": fingerprint(args.config, args.stage, args.images), "stage": args.stage, "config": args.config.name, "steps": names, "pins": pins()}
+    identity = {"fingerprint": fingerprint(args.config, args.stage, args.images), "stage": args.stage, "config": args.config.name, "steps": names, "pins": pins(args.config)}
     record = output / "build.json"
     start = None
     if record.exists():
@@ -217,7 +219,7 @@ def main():
         verify_steps=verify or None,
         verify_input_npy=str(output / "input.npy"),
         verify_expected_output_npy=str(output / "expected.npy"),
-        rtlsim_batch_size=4,
+        rtlsim_batch_size=10,  # several more images than the pipeline holds, so that the last interval is settled
         enable_build_pdb_debug=False,
     )
     cfg.golden_images = args.images

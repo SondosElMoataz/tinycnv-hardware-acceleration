@@ -6,6 +6,7 @@ Element 0 of a transfer is in the least significant bits, as in FINN's own simul
 """
 
 import argparse
+import json
 from pathlib import Path
 
 import numpy as np
@@ -13,7 +14,7 @@ import tinycnv_graph as graph
 from qonnx.core.modelwrapper import ModelWrapper
 from qonnx.custom_op.registry import getCustomOp
 
-from build import HW, pins
+from build import HW
 
 
 def pack(values, bits):
@@ -57,7 +58,7 @@ def main():
         "IN_WORDS": len(pixels[0]),
         "OUT_WORDS": len(logits[0]),
         "IMAGES": args.images,
-        "CLOCK_NS": pins()["CLOCK_NS"],
+        "CLOCK_NS": json.loads((args.build / "build.json").read_text())["pins"]["CLOCK_NS"],
     }
     (args.output / "stream.vh").write_text("".join(f"`define {k} {v}\n" for k, v in defines.items()))
     print(defines)

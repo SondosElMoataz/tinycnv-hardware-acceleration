@@ -103,6 +103,7 @@ def test_saif_window_covers_whole_images_after_the_pipeline_is_full():
     window = report.saif_window({"latency_cycles": 1000, "interval_cycles": 300}, period_ns=10.0)
     assert window["WINDOW_NS"] == 2 * 300 * 10
     assert window["WARMUP_NS"] >= (1000 + 300) * 10
+    assert window["PERIOD_PS"] == 10000
     # Inputs must still be arriving when recording stops.
     assert window["FRAMES"] * 300 * 10 >= window["WARMUP_NS"] + window["WINDOW_NS"]
 
@@ -116,3 +117,30 @@ def test_result_directory_separates_evidence_and_has_valid_checksums(tmp_path):
     assert expected <= set(listed)
     for name, digest in listed.items():
         assert hashlib.sha256((output / name).read_bytes()).hexdigest() == digest
+
+
+def test_comparison_takes_latency_and_throughput_from_different_cycles(tmp_path):
+    sys.path.insert(0, str(ROOT))
+    from analysis import benchmark_table as table
+
+    results = {**report.collect(fake_build(tmp_path)), "config": "x", "functional": {"accuracy": 0.8162}}
+    column = table.finn(results)
+    assert column["batch1"]["latency_ms"] == pytest.approx(2.0)
+    assert column["steady"]["fps"] == pytest.approx(1e8 / 73728)
+    assert column["batch1"]["energy_mj"] == pytest.approx(results["derived"]["energy_mj_power_x_latency"])
+    # An estimate must not appear as a column.
+    (tmp_path / "out/x").mkdir(parents=True)
+    (tmp_path / "out/x/results.json").write_text(json.dumps({"config": "x", "analytical_estimate": {}}))
+    assert table.finn_columns(tmp_path / "out") == {}
+
+
+def test_rtl_v2_partners_match_the_measured_design():
+    selected = json.loads((ROOT / "results/finn/estimates/selected.json").read_text())
+    reference, chosen = selected["rtl_v2_reference"], selected["selected"]
+    v2 = json.loads((ROOT / "results/rtl_v2/4ns/results.json").read_text())
+    assert reference["interval_cycles"] == v2["simulation"]["interval_cycles"]
+    assert reference["dsp"] == v2["utilization"]["DSPs"]["used"]
+    assert all(chosen["v2_resources"][key] <= reference[key] for key in ("lut", "bram36", "dsp"))
+    assert chosen["v2_throughput_narrow"]["widest_stream_bytes"] <= 512 < chosen["v2_throughput"]["widest_stream_bytes"]
+    for name in ("v2_throughput", "v2_throughput_narrow", "v2_resources"):
+        assert float((ROOT / "finn/configs" / name / "clock_ns").read_text()) == 1000 / v2["clock_mhz"]

@@ -6,11 +6,12 @@
 // Works on the stitched RTL and, with NETLIST defined, on the routed functional netlist.
 //
 //   +DIR=<directory with in.hex and out.hex>  +FRAMES=<n>
+//   +PERIOD_PS=<clock of the implementation, if it differs from the build>
 `timescale 1ns / 1ps
 `include "stream.vh"
 
 module tb_finn_stream;
-  localparam real HALF_PERIOD = `CLOCK_NS / 2.0;
+  real half_period = `CLOCK_NS / 2.0;
   localparam int MAX_FRAMES = 64;
 
   logic clk = 0;
@@ -28,6 +29,7 @@ module tb_finn_stream;
   longint last_activity = 0;
   longint timeout = 5_000_000;
   int frames = 1;
+  int period_ps;
   int sent = 0;
   int received = 0;
   int errors = 0;
@@ -45,7 +47,10 @@ module tb_finn_stream;
       .m_axis_0_tready(1'b1)
   );
 
-  always #HALF_PERIOD clk = ~clk;
+  initial begin
+    if ($value$plusargs("PERIOD_PS=%d", period_ps)) half_period = period_ps / 2000.0;
+    forever #(half_period) clk = ~clk;
+  end
 
   initial begin
     void'($value$plusargs("DIR=%s", dir));

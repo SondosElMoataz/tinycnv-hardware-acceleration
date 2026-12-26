@@ -10,7 +10,8 @@
   "MVAU_hls_0": {
     "PE": 4,
     "SIMD": 3,
-    "resType": "lut"
+    "resType": "lut",
+    "ram_style": "distributed"
   },
   "Thresholding_rtl_0": {
     "PE": 1

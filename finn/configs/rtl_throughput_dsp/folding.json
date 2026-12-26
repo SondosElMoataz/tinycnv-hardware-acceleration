@@ -8,8 +8,8 @@
     "parallel_window": 0
   },
   "MVAU_rtl_0": {
-    "PE": 8,
-    "SIMD": 1,
+    "PE": 2,
+    "SIMD": 3,
     "resType": "auto"
   },
   "Thresholding_rtl_0": {
@@ -53,7 +53,7 @@
   },
   "MVAU_rtl_2": {
     "PE": 4,
-    "SIMD": 6,
+    "SIMD": 4,
     "resType": "auto"
   },
   "Thresholding_rtl_2": {
