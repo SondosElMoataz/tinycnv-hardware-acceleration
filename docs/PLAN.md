@@ -112,15 +112,20 @@ Against the [course specification](../CMP627_DNN_Hardware_Acceleration_Project.p
 | Timeloop comparison of two or more dataflows on Conv2/Conv3 | Met | TL-03, TL-07 |
 | RTL verified against golden tensors on all layers | Met | RTL-01, RTL-03, RTL-05 |
 | **Week 14** | | |
-| Specialization with an ablation | Met with zero gating | RTL-02, RTL-04. DSP packing is implemented and measured, but its ablation (V1) has not run |
+| Specialization with an ablation | Met by the baseline with zero gating (Track A) | RTL-02, RTL-04: routed with gating off and on; gating raised power by 2% |
+| The same for RTL V2: DSP packing (Track C) | **Pending** | Packing is implemented and measured; its ablation has not run ([V1](../experiments/synthesis/README.md#dsp-packing-ablation-pending)). Needed if RTL V2 fills the RTL column |
 | Custom RTL routed, WNS >= 0, SAIF power | Met | RTL-04, RTL-06 |
 | FINN build with tuned folding | **Open** | Folding is estimated; no hardware (F04) |
 | FINN verified with C++ or RTL simulation | **Open** | Graph checks only (F02) |
 | FINN routed on the same part with SAIF power | **Open** | F05, F06 |
-| Three-way comparison table | **Open** | GPU and RTL columns are [filled](../README.md#measured-comparison) |
+| Three-way comparison table | **Open** | GPU and RTL columns are [filled](../results/comparison.md) with the formulas of the specification; FINN is missing |
+| GPU SM utilization | Partly met | NVML busy time is reported; SM occupancy was not measured |
 | IEEE paper, 6-8 pages | **Open** | `paper/` is empty |
 | Live demo | **Open** | No script or plan |
 | Reproducible repository | Met except FINN | [Commands](../README.md#reproduce-from-a-fresh-clone) |
+
+Milestone report and current table use different boundaries: the report gives the baseline 0.810 ms and 0.585 mJ from start to done with the image loaded, and GPU energy over the whole
+measurement window (17.81 mJ). The paper should use [comparison.md](../results/comparison.md).
 
 To settle for the paper: which RTL design fills the RTL column and which FINN folding matches it. `rtl_throughput_lut` matches the baseline; RTL V2 needs a
 `design_budget_*` point. FINN is configured for 10 ns and RTL V2 runs at 4 ns, so state both clocks.
@@ -355,13 +360,13 @@ deferred and non-blocking.
 
 ## Custom RTL
 
-RTL-05 evidence: [simulation.json](../results/rtl_v2/simulation.json). 1,070 cycles from the
-start of Conv1 to the logits, 1,078 between images (baseline: 80,974); 459,936 sums and
+RTL-05 evidence: [simulation.json](../results/rtl_v2/simulation.json). From the first pixel to the
+logits 1,584 cycles, from the last pixel 1,073, from the start of Conv1 1,070 (baseline: 80,974); 1,078 between images; 459,936 sums and
 42,720 buffer words match. Seven reset cases pass.
 
 RTL-06 evidence: [results.json](../results/rtl_v2/4ns/results.json), Vivado 2026.2 at 4 ns. WNS +0.107 ns, WHS +0.019 ns, no routing errors; 32,966 LUTs, 28,765 FFs,
 72 BRAM36, 1,152 DSPs. Three images in the routed netlist return the golden logits; power uses the SAIF of the last two (99% of nets, confidence High): 3.192 W
-total, 2.557 W dynamic, 0.0138 mJ per image. Synthesis to routing used the [low-memory run](../optional/rtl_v2_lowmem/README.md), power the main flow.
+total, 2.557 W dynamic; 0.0202 mJ per image at batch 1 (power x latency), 0.0138 mJ when streaming. Synthesis to routing used the [low-memory run](../optional/rtl_v2_lowmem/README.md), power the main flow.
 
 | ID | Task | Dependencies | Acceptance criteria | Status |
 | --- | --- | --- | --- | --- |
@@ -384,7 +389,7 @@ image and component checks. RTL-03: the exported H03 vectors (test images
 RTL-04 (Vivado 2026.2, `xczu9eg-ffvb1156-2-e`, 10 ns,
 [gating0](../results/rtl/gating0), [gating1](../results/rtl/gating1)): WNS
 +0.850 / +0.766 ns; 10,679 / 13,065 LUTs, 9,474 / 9,473 FFs, 15.5 BRAM tiles,
-0 DSPs; 0.810 ms and 1,235 FPS per image. Power uses SAIF from the routed
+0 DSPs; 0.810 ms and 1,235 FPS per image from start to done, pixels already loaded. Power uses SAIF from the routed
 funcsim netlist on one CIFAR-10 image (99% of nets, confidence High): 0.723 /
 0.736 W total, 0.102 / 0.115 W dynamic, 0.585 / 0.596 mJ per image. Gating
 raises dynamic power despite 45.8% fewer accumulator writes. Behavioral SAIF

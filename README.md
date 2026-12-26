@@ -52,32 +52,40 @@ Model and quantization settings are defined in [configs/model.yaml](configs/mode
 | Model, integer reference, `.hex` and QONNX exports | Done | [Results](results/seed42-v1), [artifacts](artifacts/seed42-v1) |
 | Workload analysis, Roofline, GPU benchmark | Done | [Report](docs/first-milestone/first_milestone_report.pdf), [GPU results](results/gpu) |
 | Baseline RTL, 8x8 array | Done, measured | [results/rtl](results/rtl) |
-| RTL V2, 16x8x36 array with DSP packing | Done, measured | [results/rtl_v2](results/rtl_v2/4ns/results.json) |
+| RTL V2, 16x8x36 array with DSP packing | Done, measured; **DSP packing ablation pending** | [results/rtl_v2](results/rtl_v2/4ns/results.json) |
 | Dataflow exploration | Dataflow settled; array size open between two designs | [Calibration](results/timeloop/explore/calibration.md) |
 | FINN accelerator | Prepared; **no hardware built** | [Plan](docs/FINN_PLAN.md) |
 | Three-way comparison, paper, demo | Not started | [Specification audit](docs/PLAN.md#specification-audit) |
 
 ### Measured comparison
 
-| Metric | GPU, FP32, batch 1 | GPU, FP32, batch 64 | Baseline RTL | RTL V2 | FINN |
+Batch 1, as the course table defines it. RTL latency runs from the **first pixel to the logits**, starting idle.
+
+| Metric | GPU FP32 | GPU W4A4 (simulated) | Baseline RTL | RTL V2 | FINN |
 | --- | ---: | ---: | ---: | ---: | --- |
-| Top-1 accuracy | 83.74% | 83.74% | 81.62% (a) | 81.62% (a) | Pending |
-| Clock | up to 1,590 MHz | up to 1,590 MHz | 100 MHz | 250 MHz | Pending |
-| Latency | 0.561 ms | 0.0118 ms per image | 0.810 ms | **0.00428 ms** | Pending |
-| Images per second | 1,627 | 77,853 | 1,235 | **231,911** | Pending |
-| Power (b) | 28.7 W | 51.6 W | 0.723 W | 3.19 W | Pending |
-| Energy per image | 17.8 mJ | 0.673 mJ | 0.585 mJ | **0.0138 mJ** | Pending |
-| GOPS/W | 0.32 | 8.5 | 9.8 | **417** | Pending |
-| LUT / FF | - | - | 3.9% / 1.7% | 12.0% / 5.2% | Pending |
-| BRAM / DSP | - | - | 1.7% / 0% | 7.9% / 45.7% | Pending |
+| Top-1 accuracy | 83.74% | 81.63% | 81.62% | 81.62% | Pending |
+| Clock | 1,590 MHz boost | 1,590 MHz boost | 100 MHz (Fmax 109) | 250 MHz (Fmax 257) | Pending |
+| Latency | 0.561 ms | 10.3 ms | 0.840 ms | **0.00634 ms** | Pending |
+| FPS (GPU measured; RTL 1000 / latency) | 1,627 | 96.9 | 1,190 | **157,828** | Pending |
+| Power | 28.7 W | 30.8 W | 0.723 W | 3.19 W | Pending |
+| Energy = power x latency | 16.1 mJ | 316 mJ | 0.608 mJ | **0.0202 mJ** | Pending |
+| GOPS/W | 0.357 | 0.0182 | 9.44 | **284** | Pending |
+| LUT / FF; GPU: VRAM | 132 MiB | 133 MiB | 3.9% / 1.7% | 12.0% / 5.2% | Pending |
+| BRAM / DSP; GPU: busy | 29% | 19% | 1.7% / 0% | 7.9% / 45.7% | Pending |
 
-(a) Accuracy of the [integer reference](results/seed42-v1/integer-test.json) on 10,000 test images; the RTL matches it bit for bit on the 16 images simulated.
-(b) GPU: Tesla T4 board power, including memory and cooling. FPGA: chip power from Vivado, post-route, with switching activity of real images. The two are not
-the same boundary.
+Steady state, with images following each other without a pause:
 
-FPGA latency is simulated cycles x post-route clock period with positive slack. RTL V2 is implemented out of context: no processor system, AXI or
-off-chip memory, and the image must arrive at up to 48 bits per cycle. The W4A4 model on the GPU is a floating-point simulation and slower than FP32:
-10.3 ms at batch 1.
+| Metric | GPU FP32, batch 64 | Baseline RTL | RTL V2 |
+| --- | ---: | ---: | ---: |
+| FPS | 77,853 | 1,190 | **231,911** |
+| Energy = power / FPS | 0.663 mJ | 0.608 mJ | **0.0138 mJ** |
+
+- **Input transfer:** GPU images are already in GPU memory. The closest RTL figure is last pixel to logits: 0.810 ms and 0.00429 ms.
+- **Power boundary:** the GPU (Tesla T4) figure is board power with memory and cooling; the RTL figure is chip power from Vivado, post-route, with activity of real
+  images. RTL V2 is out of context: no processor system, AXI or off-chip memory, and it takes 48 bits per cycle.
+- **RTL V2 batch-1 energy** uses power recorded while streaming and probably overstates a single image.
+
+[results/comparison.md](results/comparison.md) has batch 64 of both models, every latency definition and the basis of each figure. `python3 -m analysis.benchmark_table` generates it.
 
 **Labels used in this repository:** *measured* means GPU timing, RTL simulation or a post-route report. Cycles, resources and energy from Timeloop or
 `fpga_model.py`, every number in `results/finn/`, and `results/rtl_v2/4ns_size/` (synthesis only) are *estimates*.

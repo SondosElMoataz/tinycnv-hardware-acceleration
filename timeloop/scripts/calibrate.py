@@ -29,7 +29,7 @@ def main():
              "drain": ex.SPACE["drain"].index("row4"), "mult": ex.SPACE["multiplier"].index("cascade")}
     (i,) = np.flatnonzero(np.logical_and.reduce([x[k] == v for k, v in built.items()]))
     measured = json.loads((RESULTS / "4ns/results.json").read_text())
-    used, cycles = {k: v["used"] for k, v in measured["utilization"].items()}, measured["simulation"]["latency_cycles"]
+    used, cycles = {k: v["used"] for k, v in measured["utilization"].items()}, measured["simulation"]["compute_cycles"]
     estimate = {"Cycles": (x["cycles"][i], cycles), "LUT": (x["lut"][i], used["CLB LUTs"]), "FF": (x["ff"][i], used["CLB Registers"]),
                 "BRAM36": (x["bram36"][i], used["Block RAM Tile"]), "DSP": (x["dsp"][i], used["DSPs"])}
     overlapped = x["cycles"] - fm.TILE_OVERHEAD * x["tiles"]

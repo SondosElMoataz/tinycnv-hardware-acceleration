@@ -235,9 +235,10 @@ cycle counts, and an implementation by another Vivado release than the build.
 | `derived` | The two rows above | ms, FPS, mJ, GOPS/W |
 
 - **Latency** is the time of one image through an empty pipeline. **Throughput** is one image per initiation interval.
-  In a pipeline these are not reciprocal, unlike in the RTL.
+  In a pipeline these are not reciprocal. RTL V2 also overlaps images, so compare its batch-1 figures with this latency and its steady state
+  with this throughput ([comparison](../results/comparison.md)).
 - **Energy** is reported twice: power x latency, as the course table defines it, and power x initiation interval, the
   cost per image when streaming.
 - **Power** uses the routed netlist fed with CIFAR-10 test images, recorded over two whole images after the pipeline has
-  filled. The RTL figure instead covers one image including memory loading.
+  filled. RTL V2 is recorded the same way; the baseline RTL figure covers one image including memory loading.
 - **Implementation** uses the recipe of the RTL: out of context, 10 ns clock, physical optimization after placement.

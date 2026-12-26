@@ -14,6 +14,19 @@ Fourteen out-of-context Vivado runs that replace the exploration's assumptions o
 LUTs, and the complete accelerator has exactly the expected 1,152 DSPs. Next: `S_32x8x27_fixed` and `S_16x8x36_fixed`, which decide the array size, then V1 as the
 DSP packing ablation. A clone runs the same commands as the package.
 
+## DSP packing ablation: pending
+
+RTL V2 packs four W4A4 products into each DSP48E2 (Track C of the specification). V1 implements the same four PEs with nine multipliers each in three ways:
+
+| Run | Multipliers |
+| --- | --- |
+| `V1_lut_9` | LUTs only: the reference without DSPs |
+| `V1_split_9` | Packed DSPs, every product unpacked |
+| `V1_chain_9` | Packed DSPs, sums in the cascade: the version in RTL V2 |
+
+It is done when all three are routed with this source and `results/synthesis/summary.md` gives their LUTs, DSPs and clock. Two limits: it compares a slice, not the complete accelerator, and no
+run uses one DSP per product, so the factor of four per DSP follows from the DSP count and not from a comparison.
+
 | Path | Content |
 | --- | --- |
 | `rtl/pe_group.sv` | Four PEs with 9-36 multipliers each: LUT multipliers, packed DSPs unpacked per product, or a DSP cascade |

@@ -83,9 +83,10 @@ def simulate():
     with ThreadPoolExecutor(2) as pool:
         logs = dict(pool.map(lambda case: bench(*case), cases))
     facts = {name: passed(text, name) for name, text in logs.items()}["images"]
-    first = re.search(r"first image: (\d+) cycles from the first pixel", logs["images"])
+    first, last = re.search(r"first image: (\d+) cycles from the first pixel, (\d+) from the last", logs["images"]).groups()
     record = {"tool": "Verilator, RTL", "images": int(facts["images"]), "sums_checked": int(facts["sums"]), "buffer_words_checked": int(facts["words"]),
-              "latency_cycles": int(facts["latency"]), "interval_cycles": int(facts["interval"]), "cycles_with_image_loading": int(first[1]), "layer_cycles": facts["layers"]}
+              "first_pixel_to_logits_cycles": int(first), "last_pixel_to_logits_cycles": int(last), "compute_cycles": int(facts["latency"]),
+              "interval_cycles": int(facts["interval"]), "layer_cycles": facts["layers"]}
     RESULTS.mkdir(parents=True, exist_ok=True)
     (RESULTS / "simulation.json").write_text(json.dumps(record, indent=2) + "\n")
 
@@ -184,24 +185,26 @@ def report(period):
     facts, used = summary(period, "full")
     if float(facts["wns_ns"]) < 0 or float(facts["whs_ns"]) < 0 or facts["routing_errors"] != "0":
         sys.exit("no results: timing is not met or the routing has errors")
-    latency, interval = sim["latency_cycles"] * period * 1e-6, sim["interval_cycles"] * period * 1e-6  # ms
-    out = {"implementation": facts, "simulation": sim, "clock_mhz": 1000 / period, "latency_ms": latency, "throughput_fps": 1000 / interval,
+    latency, interval = sim["first_pixel_to_logits_cycles"] * period * 1e-6, sim["interval_cycles"] * period * 1e-6  # ms
+    out = {"implementation": facts, "simulation": sim, "clock_mhz": 1000 / period,
+           "batch1": {"latency_ms": latency, "fps": 1000 / latency}, "steady_state": {"interval_ms": interval, "fps": 1000 / interval},
            "utilization": {n: {"used": used[n], "available": a, "percent": round(100 * used[n] / a, 2)} for n, (a, _) in CHIP.items()},
-           "conventions": {"latency": "RTL cycles from the start of Conv1 to the logits x implemented clock period; the image is already loaded",
-                           "throughput": "images streamed back to back; the next image loads while the current one is computed",
-                           "power": "Vivado post-route on-chip power with activity of real images from the routed netlist", "energy": "total power x interval between images",
+           "conventions": {"batch1": "first pixel to logits from idle x implemented clock period; fps = 1000 / latency; energy = power x latency",
+                           "steady_state": "images streamed back to back, the next one loading during computation; energy = power x interval",
+                           "power": "Vivado post-route on-chip power, activity of real images streamed through the routed netlist; also used for batch1",
                            "ops": "2 x multiply-accumulates of the network"}}
     if (source / "power.rpt").is_file():
         text = (source / "power.rpt").read_text()
         names = {"Total On-Chip Power (W)": "total_w", "Dynamic (W)": "dynamic_w", "Device Static (W)": "static_w", "Confidence Level": "confidence", "Design Nets Matched": "nets_matched"}
         found = {names[c[0]]: c[1] for c in rows(text) if len(c) > 1 and c[0] in names}
         out["power"] = {k: float(v) if k.endswith("_w") else v for k, v in found.items()}
-        out["energy_mj_per_image"] = out["power"]["total_w"] * interval
-        out["gops_per_watt"] = 2 * MACS / (out["energy_mj_per_image"] * 1e-3) / 1e9
+        for point, time in ((out["batch1"], latency), (out["steady_state"], interval)):
+            point["energy_mj"] = out["power"]["total_w"] * time
+            point["gops_per_watt"] = 2 * MACS / (point["energy_mj"] * 1e-3) / 1e9
     else:
         print("no power.rpt: run power for energy per image")
     (source / "results.json").write_text(json.dumps(out, indent=2) + "\n")
-    print(json.dumps({k: v for k, v in out.items() if not isinstance(v, dict) or k == "power"}, indent=2))
+    print(json.dumps({k: v for k, v in out.items() if not isinstance(v, dict) or k in ("power", "batch1", "steady_state")}, indent=2))
 
 
 def package():

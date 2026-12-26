@@ -8,16 +8,21 @@ implements the `16x8x36_fixed` design of the [exploration](../results/timeloop/o
 
 | | Baseline `rtl/` | RTL V2 | Ratio |
 | --- | ---: | ---: | ---: |
-| Cycles per image (simulated) | 80,974 | 1,070; 1,078 between images | 76x fewer |
+| Cycles, first pixel to logits | 84,047 (derived) | 1,584 | 53x fewer |
+| Cycles, last pixel to logits | 80,976 (derived) | 1,073 | 75x fewer |
+| Cycles between images | 84,048 (derived) | 1,078 | 78x fewer |
 | Clock; setup / hold slack | 100 MHz; +0.850 ns setup | 250 MHz; +0.107 / +0.019 ns | 2.5x |
-| Latency | 0.810 ms | 0.00428 ms | 189x shorter |
-| Images per second | 1,235 | 231,911 | 188x |
+| Batch-1 latency, first pixel to logits | 0.840 ms | 0.00634 ms | 133x shorter |
+| Batch-1 FPS = 1000 / latency | 1,190 | 157,828 | 133x |
+| Steady-state FPS | 1,190 | 231,911 | 195x |
 | LUT / FF | 10,679 / 9,474 | 32,966 / 28,765 | 3.1x / 3.0x |
 | BRAM36 / DSP | 15.5 / 0 | 72 / 1,152 | |
 | Power, total / dynamic | 0.723 / 0.102 W | 3.192 / 2.557 W | 4.4x / 25x |
-| Energy per image | 0.585 mJ | 0.0138 mJ | 43x less |
+| Batch-1 energy = power x latency | 0.608 mJ | 0.0202 mJ | 30x less |
+| Steady-state energy = power x interval | 0.608 mJ | 0.0138 mJ | 44x less |
 
-Most of the speedup comes from 72x more multipliers. Power uses the activity of two real images in the routed netlist (99% of nets matched, confidence High). DSPs take
+Computation alone, from the start of Conv1, takes 1,070 cycles (baseline: 80,974). [comparison.md](../results/comparison.md) explains the definitions. Most of the speedup comes from
+72x more multipliers. Power uses the activity of two real images in the routed netlist (99% of nets matched, confidence High). DSPs take
 0.73 W, signals 0.56 W, logic 0.49 W, clocks 0.40 W and block RAM 0.39 W.
 
 ```text
@@ -84,7 +89,8 @@ With 16 GB of memory use the [low-memory run](../optional/rtl_v2_lowmem/README.m
 ## Limits
 
 - All 16 images and the reset cases ran on the RTL with Verilator; the routed netlist ran three images in XSim, with their logits checked.
-- The DSP cascade has not been compared in Vivado with LUT multipliers or unpacked products; the [V1 runs](../experiments/synthesis/README.md) are prepared for that.
+- **The DSP packing ablation is pending.** 4,608 multipliers in 1,152 DSPs are measured, but no version without packing has been implemented. The
+  [V1 runs](../experiments/synthesis/README.md#dsp-packing-ablation-pending) are prepared for that.
 - The layer registers of the array have a four-cycle timing exception: they change at least six cycles before `start_i`.
 - The feature-map borders rely on block RAM starting at zero, which the bitstream provides.
 - Implementation is out of context: no processor system, AXI or board I/O. The host must supply up to 48 bits per cycle.
