@@ -1,0 +1,1 @@
+PASS positions=4096 sums=131072 latency=12

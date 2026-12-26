@@ -1,0 +1,23 @@
+# AI-written: Claude Opus 5.5 (claude-opus-5-5). Prompt: "start building RTL for best combination setup from results 10, 9, 8 ... yes do it and run vivado on it after you run testbench"
+# RTL of experiment 09's best split (100 MHz estimate: 781k images/s), built stage by stage.
+# Step 1: the weights-wired Conv1 and Conv2 copies alone, verified on the exported images, then placed and
+# routed out of context at `period_ns`.
+# uv run --locked --extra cpu python experiments/12-pipeline-rtl/run.py experiments/12-pipeline-rtl/config.yaml vectors sim
+# source ~/tools/Xilinx/2026.2/Vivado/settings64.sh
+# uv run --locked --extra cpu python experiments/12-pipeline-rtl/run.py experiments/12-pipeline-rtl/config.yaml vivado
+period_ns: 4.0                  # 250 MHz, as RTL V2 (experiment 11)
+images: 16                      # artifacts/seed42-v1/hw/<i>_pixels.hex
+hw: artifacts/seed42-v1/hw
+build: build/exp12
+output: experiments/12-pipeline-rtl/results
+layers:                         # input of the layer in the integer reference trace; K = C x 3 x 3
+  conv1: {input: pixels, channels: 3, size: 32, outputs: 16, a_bits: 8}
+  conv2: {input: conv1, channels: 16, size: 16, outputs: 32, a_bits: 4}
+out_bits: 24                    # each sum, sign-extended
+# SAIF power (run.py pipeline_power): RTL simulation of the images back to back, activity of full frames only
+power:
+  verilator: ~/tools/verilator-5.054/bin/verilator   # 5.054: --trace-saif (XSim took > 45 min to elaborate Conv3)
+  strip_path: tb_pipeline/dut   # SAIF instance of the design
+  checkpoint: build/exp12/pipeline/vivado_v1/post_route.dcp   # routed design of the first build (timing met)
+  warmup_frames: 4          # reset and pipeline fill (latency 640 cycles)
+  window_frames: 12         # frames 4 .. 15, every stage busy

@@ -1,0 +1,78 @@
+Copyright 1986-2022 Xilinx, Inc. All Rights Reserved. Copyright 2022-2026 Advanced Micro Devices, Inc. All Rights Reserved.
+---------------------------------------------------------------------------------------------------------------------------------------------
+| Tool Version : Vivado v.2026.2 (lin64) Build 6713330 Sat Nov 07 07:29:37 UTC 2026
+| Date         : Sat Dec 26 18:41:35 2026
+| Host         : DESKTOP-0TKDNAF running 64-bit Ubuntu 24.04.2 LTS
+| Command      : report_utilization -hierarchical -hierarchical_depth 2 -file build/exp12/pipeline/vivado/utilization_hierarchy.rpt
+| Design       : tinycnv_pipeline
+| Device       : xczu9eg-ffvb1156-2-e
+| Speed File   : -2
+| Design State : Physopt postRoute
+---------------------------------------------------------------------------------------------------------------------------------------------
+
+Utilization Design Information
+
+Table of Contents
+-----------------
+1. Utilization by Hierarchy
+
+1. Utilization by Hierarchy
+---------------------------
+
++-----------------------+---------------+------------+------------+---------+------+--------+--------+--------+------+------------+
+|        Instance       |     Module    | Total LUTs | Logic LUTs | LUTRAMs | SRLs |   FFs  | RAMB36 | RAMB18 | URAM | DSP Blocks |
++-----------------------+---------------+------------+------------+---------+------+--------+--------+--------+------+------------+
+| tinycnv_pipeline      |         (top) |     153733 |     150893 |    2580 |  260 | 124777 |     14 |      1 |    0 |       1152 |
+|   (tinycnv_pipeline)  |         (top) |         11 |         11 |       0 |    0 |    198 |      0 |      0 |    0 |          0 |
+|   u_conv1             |   stage_conv1 |      38916 |      38844 |      64 |    8 |  32270 |      0 |      0 |    0 |          0 |
+|     (u_conv1)         |   stage_conv1 |       6703 |       6633 |      64 |    6 |   4990 |      0 |      0 |    0 |          0 |
+|     g_copy[0].u_layer |   wired_conv1 |       9459 |       9458 |       0 |    1 |   7099 |      0 |      0 |    0 |          0 |
+|     g_copy[1].u_layer | wired_conv1_0 |       7825 |       7824 |       0 |    1 |   6679 |      0 |      0 |    0 |          0 |
+|     g_copy[2].u_layer | wired_conv1_1 |       7807 |       7807 |       0 |    0 |   6740 |      0 |      0 |    0 |          0 |
+|     g_copy[3].u_layer | wired_conv1_2 |       7122 |       7122 |       0 |    0 |   6762 |      0 |      0 |    0 |          0 |
+|   u_conv2             |   stage_conv2 |      44030 |      43939 |      64 |   27 |  47737 |      0 |      0 |    0 |          0 |
+|     (u_conv2)         |   stage_conv2 |      10079 |      10006 |      64 |    9 |   5686 |      0 |      0 |    0 |          0 |
+|     u_layer           |   wired_conv2 |      33951 |      33933 |       0 |   18 |  42051 |      0 |      0 |    0 |          0 |
+|   u_conv3             |   stage_conv3 |      49325 |      46821 |    2304 |  200 |  30933 |      0 |      0 |    0 |       1152 |
+|     (u_conv3)         |   stage_conv3 |      34186 |      34185 |       0 |    1 |  25275 |      0 |      0 |    0 |          0 |
+|     g_group[0].u_pe   |      pe_group |        461 |        388 |      72 |    1 |    165 |      0 |      0 |    0 |         36 |
+|     g_group[10].u_pe  |    pe_group_0 |        442 |        370 |      72 |    0 |    164 |      0 |      0 |    0 |         36 |
+|     g_group[11].u_pe  |    pe_group_1 |        435 |        363 |      72 |    0 |    164 |      0 |      0 |    0 |         36 |
+|     g_group[12].u_pe  |    pe_group_2 |        438 |        366 |      72 |    0 |    164 |      0 |      0 |    0 |         36 |
+|     g_group[13].u_pe  |    pe_group_3 |        450 |        377 |      72 |    1 |    166 |      0 |      0 |    0 |         36 |
+|     g_group[14].u_pe  |    pe_group_4 |        436 |        363 |      72 |    1 |    165 |      0 |      0 |    0 |         36 |
+|     g_group[15].u_pe  |    pe_group_5 |        430 |        357 |      72 |    1 |    167 |      0 |      0 |    0 |         36 |
+|     g_group[16].u_pe  |    pe_group_6 |        437 |        365 |      72 |    0 |    164 |      0 |      0 |    0 |         36 |
+|     g_group[17].u_pe  |    pe_group_7 |        436 |        364 |      72 |    0 |    164 |      0 |      0 |    0 |         36 |
+|     g_group[18].u_pe  |    pe_group_8 |        435 |        363 |      72 |    0 |    164 |      0 |      0 |    0 |         36 |
+|     g_group[19].u_pe  |    pe_group_9 |        451 |        379 |      72 |    0 |    164 |      0 |      0 |    0 |         36 |
+|     g_group[1].u_pe   |   pe_group_10 |        457 |        384 |      72 |    1 |    166 |      0 |      0 |    0 |         36 |
+|     g_group[20].u_pe  |   pe_group_11 |        436 |        363 |      72 |    1 |    165 |      0 |      0 |    0 |         36 |
+|     g_group[21].u_pe  |   pe_group_12 |        431 |        358 |      72 |    1 |    165 |      0 |      0 |    0 |         36 |
+|     g_group[22].u_pe  |   pe_group_13 |        434 |        362 |      72 |    0 |    164 |      0 |      0 |    0 |         36 |
+|     g_group[23].u_pe  |   pe_group_14 |        432 |        359 |      72 |    1 |    165 |      0 |      0 |    0 |         36 |
+|     g_group[24].u_pe  |   pe_group_15 |        440 |        368 |      72 |    0 |    164 |      0 |      0 |    0 |         36 |
+|     g_group[25].u_pe  |   pe_group_16 |        447 |        373 |      72 |    2 |    182 |      0 |      0 |    0 |         36 |
+|     g_group[26].u_pe  |   pe_group_17 |        443 |        370 |      72 |    1 |    168 |      0 |      0 |    0 |         36 |
+|     g_group[27].u_pe  |   pe_group_18 |        432 |        359 |      72 |    1 |    165 |      0 |      0 |    0 |         36 |
+|     g_group[28].u_pe  |   pe_group_19 |        430 |        357 |      72 |    1 |    166 |      0 |      0 |    0 |         36 |
+|     g_group[29].u_pe  |   pe_group_20 |        426 |        354 |      72 |    0 |    165 |      0 |      0 |    0 |         36 |
+|     g_group[2].u_pe   |   pe_group_21 |        462 |        389 |      72 |    1 |    165 |      0 |      0 |    0 |         36 |
+|     g_group[30].u_pe  |   pe_group_22 |        443 |        370 |      72 |    1 |    167 |      0 |      0 |    0 |         36 |
+|     g_group[31].u_pe  |   pe_group_23 |        434 |        361 |      72 |    1 |    166 |      0 |      0 |    0 |         36 |
+|     g_group[3].u_pe   |   pe_group_24 |        457 |        384 |      72 |    1 |    165 |      0 |      0 |    0 |         36 |
+|     g_group[4].u_pe   |   pe_group_25 |        460 |        384 |      72 |    4 |    204 |      0 |      0 |    0 |         36 |
+|     g_group[5].u_pe   |   pe_group_26 |        450 |        378 |      72 |    0 |    164 |      0 |      0 |    0 |         36 |
+|     g_group[6].u_pe   |   pe_group_27 |        446 |        374 |      72 |    0 |    164 |      0 |      0 |    0 |         36 |
+|     g_group[7].u_pe   |   pe_group_28 |        439 |        367 |      72 |    0 |    164 |      0 |      0 |    0 |         36 |
+|     g_group[8].u_pe   |   pe_group_29 |        442 |        369 |      72 |    1 |    165 |      0 |      0 |    0 |         36 |
+|     g_group[9].u_pe   |   pe_group_30 |        441 |        368 |      72 |    1 |    165 |      0 |      0 |    0 |         36 |
+|     g_skew[0].u_skew  |          skew |        832 |        720 |       0 |  112 |    201 |      0 |      0 |    0 |          0 |
+|     g_skew[1].u_skew  |       skew_31 |        227 |        163 |       0 |   64 |    122 |      0 |      0 |    0 |          0 |
+|   u_fc                |      stage_fc |      21456 |      21283 |     148 |   25 |  13639 |     14 |      1 |    0 |          0 |
+|     (u_fc)            |      stage_fc |      16482 |      16309 |     148 |   25 |   6389 |     14 |      1 |    0 |          0 |
+|     u_fc2             |     wired_fc2 |       4974 |       4974 |       0 |    0 |   7250 |      0 |      0 |    0 |          0 |
++-----------------------+---------------+------------+------------+---------+------+--------+--------+--------+------+------------+
+* Note: The sum of lower-level cells may be larger than their parent cells total, due to cross-hierarchy LUT combining
+
+

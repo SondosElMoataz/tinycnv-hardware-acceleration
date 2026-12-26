@@ -1,0 +1,10 @@
+vivado 2026.2
+top tinycnv_pipeline
+period_ns 4.0
+wns_ns 0.022
+whs_ns 0.039
+routing_errors 0
+lut 153733
+ff 124777
+bram 14.5
+dsp 1152

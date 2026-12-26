@@ -1,0 +1,25 @@
+# AI-written: Claude Opus 5.5 (claude-opus-5-5). Prompt: "expr10 will be advanced buffering ... yes start"
+# Buffers of experiment 09's best design (DSP + weights-wired LUT layers, 128 cycles per image at 100 MHz).
+# buffers.py sizes every activation and weight buffer in BRAM36 under 4 schemes, each adding one idea.
+# uv run --locked --extra cpu python experiments/10-buffering/buffers.py experiments/10-buffering/config.yaml
+clock_mhz: 100
+interval: 128                   # cycles per image of the whole pipeline (experiment 09)
+bram: {bits: 36864, port_bits: 72}   # BRAM36; simple dual port: one 72-bit read and one 72-bit write per cycle
+# Stages in order. cycles: one copy, one image. rows: pooled output rows. split: how its copies share work
+# (rows: one image, different rows, possible when rows divide by copies; images: each copy its own image).
+# input: channels, rows, columns, bits of the stage's input. read_bits: input bits one copy reads per cycle
+# (const: one new input column; DSP arrays: Timeloop's OnChip input reads / cycles, from `stats`).
+stages:
+  conv1: {copies: 8, cycles: 1024, rows: 16, input: [3, 32, 32, 8], read_bits: 72}
+  conv2: {copies: 2, cycles: 256, rows: 8, input: [16, 16, 16, 4], read_bits: 192}
+  conv3: {copies: 3, cycles: 384, rows: 4, input: [32, 8, 8, 4],
+          stats: experiments/08-buildable-packing/results/search/conv3/rs/48x16/16/m2q2/1/timeloop-mapper.stats.txt}
+  fc1: {copies: 3, cycles: 516, rows: 4, input: [64, 4, 4, 4], batch: 2,
+        stats: experiments/08-buildable-packing/results/search/fc1/ws/16x4/64/m2n2/2/timeloop-mapper.stats.txt}
+window_rows: 4                  # input rows behind one pooled output row of a 3x3 convolution with 2x2 pooling
+schemes:                        # each adds one idea to the one before
+  ping-pong: "every copy: two whole input images (one written, one read) and its own weight memory"
+  line buffers: "split by rows where rows divide by copies; a circular buffer of the rows still needed"
+  one image + rows: "copies split by images keep one image and the next image's first rows, not two images"
+  lock-step weights: "copies split by images run in step and read each weight once for all of them"
+output: experiments/10-buffering/results

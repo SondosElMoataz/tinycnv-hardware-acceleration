@@ -1,0 +1,9 @@
+vivado 2026.2
+top wired_conv1
+period_ns 4.0
+wns_ns 2.105
+whs_ns 0.042
+routing_errors 0
+lut 5321
+ff 7200
+dsp 0

@@ -1,0 +1,2 @@
+checked conv1 65536, conv2 32768, conv3 16384, fc1 1024 codes, 160 logits
+PASS images=16 latency=640 interval=256

@@ -1,0 +1,5 @@
+scheme,idea,bram36,act_bram36,weight_bram36,latency_cycles,latency_us
+ping-pong,"every copy: two whole input images (one written, one read) and its own weight memory",88,31,57,2050,20.5
+line buffers,split by rows where rows divide by copies; a circular buffer of the rows still needed,80,23,57,648,6.49
+one image + rows,"copies split by images keep one image and the next image's first rows, not two images",80,23,57,648,6.49
+lock-step weights,copies split by images run in step and read each weight once for all of them,42,23,19,1160,11.61

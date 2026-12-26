@@ -1,0 +1,17 @@
+scheme,stage,copies,split,activations,act_bram36,weight_bram36,read_bits_per_cycle,weight_read_bits
+ping-pong,conv1,8,images,8 x 2 images,16,0,72.0,0.0
+ping-pong,conv2,2,images,2 x 2 images,6,0,192.0,0.0
+ping-pong,conv3,3,images,3 x 2 images,6,33,80.0,768.0
+ping-pong,fc1,3,images,3 x 2 images,3,24,16.0,512.0
+line buffers,conv1,8,rows,34-row ring shared by 8 copies,8,0,72.0,0.0
+line buffers,conv2,2,rows,10-row ring shared by 2 copies,6,0,192.0,0.0
+line buffers,conv3,3,images,3 x 2 images,6,33,80.0,768.0
+line buffers,fc1,3,images,3 x 2 images,3,24,16.0,512.0
+one image + rows,conv1,8,rows,34-row ring shared by 8 copies,8,0,72.0,0.0
+one image + rows,conv2,2,rows,10-row ring shared by 2 copies,6,0,192.0,0.0
+one image + rows,conv3,3,images,3 x (image + 4 rows),6,33,80.0,768.0
+one image + rows,fc1,3,images,3 x (image + 4 rows),3,24,16.0,512.0
+lock-step weights,conv1,8,rows,34-row ring shared by 8 copies,8,0,72.0,0.0
+lock-step weights,conv2,2,rows,10-row ring shared by 2 copies,6,0,192.0,0.0
+lock-step weights,conv3,3,images,3 x (image + 4 rows),6,11,80.0,768.0
+lock-step weights,fc1,3,images,3 x (image + 4 rows),3,8,16.0,512.0
