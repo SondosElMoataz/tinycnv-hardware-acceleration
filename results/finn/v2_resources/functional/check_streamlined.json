@@ -1,0 +1,37 @@
+{
+  "parameters": {
+    "conv1_weights": 0,
+    "conv2_weights": 0,
+    "conv3_weights": 0,
+    "fc1_weights": 0,
+    "fc2_weights": 0,
+    "conv1_thresholds": 0,
+    "conv2_thresholds": 0,
+    "conv3_thresholds": 0,
+    "fc1_thresholds": 0
+  },
+  "images": {
+    "0": {
+      "conv1_sums": 0,
+      "conv1_codes": 0,
+      "conv2_sums": 0,
+      "conv2_codes": 0,
+      "conv3_sums": 0,
+      "conv3_codes": 0,
+      "fc1_sums": 0,
+      "fc1_codes": 0,
+      "fc2_sums": 0
+    },
+    "1": {
+      "conv1_sums": 0,
+      "conv1_codes": 0,
+      "conv2_sums": 0,
+      "conv2_codes": 0,
+      "conv3_sums": 0,
+      "conv3_codes": 0,
+      "fc1_sums": 0,
+      "fc1_codes": 0,
+      "fc2_sums": 0
+    }
+  }
+}

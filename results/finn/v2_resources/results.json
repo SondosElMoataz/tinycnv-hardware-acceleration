@@ -1,0 +1,95 @@
+{
+  "config": "v2_resources",
+  "pins": {
+    "FINN_REPO": "https://github.com/Xilinx/finn.git",
+    "FINN_TAG": "v1.0.0-alpha",
+    "FINN_COMMIT": "38c42bf95abbdad493db0b0f5053060074698908",
+    "QONNX_COMMIT": "f5c9819bd00f01f41e70639b8461c8e4b39432f7",
+    "XILINX_VERSION": "2026.2",
+    "FPGA_PART": "xczu9eg-ffvb1156-2-e",
+    "CLOCK_NS": "4.0"
+  },
+  "fingerprint": "a604a6ae47be35d50de07810d798c6bac8cf06eb71bb7254bf68444a28594472",
+  "analytical_estimate": {
+    "evidence": "analytical_estimate",
+    "interval_cycles": 3072,
+    "latency_cycles_upper": 41233,
+    "resources": {
+      "BRAM_18K": 29.0,
+      "LUT": 7453.0,
+      "URAM": 0.0,
+      "DSP": 237.0
+    }
+  },
+  "functional": {
+    "graph_checks": "all weights, thresholds, golden sums, codes and logits equal the integer reference",
+    "accuracy": 0.8162,
+    "accuracy_basis": "10,000-image result of the integer model, whose parameters this design contains bit for bit; simulation covers only the images counted below"
+  },
+  "simulation": {
+    "evidence": "simulation",
+    "latency_cycles": 6822,
+    "interval_cycles": 3142,
+    "images_verified": {
+      "stitched_ip_rtlsim": {
+        "passed": 2,
+        "failed": 0
+      },
+      "folded_hls_cppsim": {
+        "passed": 2,
+        "failed": 0
+      }
+    }
+  },
+  "post_implementation": {
+    "evidence": "post_implementation",
+    "timing": {
+      "vivado_version": "2026.2",
+      "part": "xczu9eg-ffvb1156-2-e",
+      "period_ns": 4.0,
+      "wns_ns": 0.633,
+      "whs_ns": 0.004
+    },
+    "utilization": {
+      "luts": {
+        "used": 24690.0,
+        "available": 274080.0,
+        "percent": 9.01
+      },
+      "ffs": {
+        "used": 42433.0,
+        "available": 548160.0,
+        "percent": 7.74
+      },
+      "bram_tiles": {
+        "used": 17.5,
+        "available": 912.0,
+        "percent": 1.92
+      },
+      "dsps": {
+        "used": 255.0,
+        "available": 2520.0,
+        "percent": 10.12
+      }
+    },
+    "power": {
+      "total_w": 2.976,
+      "dynamic_w": 2.342,
+      "static_w": 0.634,
+      "confidence": "High",
+      "design_nets_matched": "100%   (97202/97488)"
+    },
+    "netlist_frames_verified": 7
+  },
+  "derived": {
+    "evidence": "derived",
+    "clock_mhz": 250.0,
+    "fmax_estimate_mhz": 297.000297000297,
+    "latency_ms": 0.027288,
+    "throughput_fps": 79567.1546785487,
+    "energy_mj_power_x_latency": 0.081209088,
+    "energy_mj_per_image_streaming": 0.037402368,
+    "gops_per_watt_single_image": 70.62854837133499,
+    "gops_per_watt_streaming": 153.35071832885018
+  }
+}

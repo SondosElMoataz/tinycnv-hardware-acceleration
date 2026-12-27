@@ -54,41 +54,43 @@ Model and quantization settings are defined in [configs/model.yaml](configs/mode
 | Baseline RTL, 8x8 array | Done, measured | [results/rtl](results/rtl) |
 | RTL V2, 16x8x36 array with DSP packing | Done, measured; **DSP packing ablation pending** | [results/rtl_v2](results/rtl_v2/4ns/results.json) |
 | Dataflow exploration | Dataflow settled; array size open between two designs | [Calibration](results/timeloop/explore/calibration.md) |
-| FINN accelerator | Prepared; **no hardware built** | [Plan](docs/FINN_PLAN.md) |
-| Three-way comparison, paper, demo | Not started | [Specification audit](docs/PLAN.md#specification-audit) |
+| FINN accelerator | Two designs routed, verified and measured | [Results](finn/README.md#implemented-designs), [plan](docs/FINN_PLAN.md) |
+| Three-way comparison | Done | [results/comparison.md](results/comparison.md) |
+| Paper, demo | Not started | [Specification audit](docs/PLAN.md#specification-audit) |
 
 ### Measured comparison
 
 Batch 1, as the course table defines it. RTL latency runs from the **first pixel to the logits**, starting idle.
 
-| Metric | GPU FP32 | GPU W4A4 (simulated) | Baseline RTL | RTL V2 | FINN |
-| --- | ---: | ---: | ---: | ---: | --- |
-| Top-1 accuracy | 83.74% | 81.63% | 81.62% | 81.62% | Pending |
-| Clock | 1,590 MHz boost | 1,590 MHz boost | 100 MHz (Fmax 109) | 250 MHz (Fmax 257) | Pending |
-| Latency | 0.561 ms | 10.3 ms | 0.840 ms | **0.00634 ms** | Pending |
-| FPS (GPU measured; RTL 1000 / latency) | 1,627 | 96.9 | 1,190 | **157,828** | Pending |
-| Power | 28.7 W | 30.8 W | 0.723 W | 3.19 W | Pending |
-| Energy = power x latency | 16.1 mJ | 316 mJ | 0.608 mJ | **0.0202 mJ** | Pending |
-| GOPS/W | 0.357 | 0.0182 | 9.44 | **284** | Pending |
-| LUT / FF; GPU: VRAM | 132 MiB | 133 MiB | 3.9% / 1.7% | 12.0% / 5.2% | Pending |
-| BRAM / DSP; GPU: busy | 29% | 19% | 1.7% / 0% | 7.9% / 45.7% | Pending |
+| Metric | GPU FP32 | GPU W4A4 (simulated) | Baseline RTL | RTL V2 | FINN `v2_resources` | FINN `v2_throughput_optimized` |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Top-1 accuracy | 83.74% | 81.63% | 81.62% | 81.62% | 81.62% | 81.62% |
+| Clock | 1,590 MHz boost | 1,590 MHz boost | 100 MHz (Fmax 109) | 250 MHz (Fmax 257) | 250 MHz (Fmax 297) | 333 MHz (Fmax 386) |
+| Latency | 0.561 ms | 10.3 ms | 0.840 ms | **0.00634 ms** | 0.0273 ms | 0.00669 ms |
+| FPS (GPU measured; RTL 1000 / latency; FINN pipeline interval) | 1,627 | 96.9 | 1,190 | 157,828 | 79,567 | **288,101** |
+| Power | 28.7 W | 30.8 W | 0.723 W | 3.19 W | 2.98 W | 7.41 W |
+| Energy = power x latency | 16.1 mJ | 316 mJ | 0.608 mJ | **0.0202 mJ** | 0.0812 mJ | 0.0496 mJ |
+| GOPS/W | 0.357 | 0.0182 | 9.44 | **284** | 70.6 | 116 |
+| LUT / FF; GPU: VRAM | 132 MiB | 133 MiB | 3.9% / 1.7% | 12.0% / 5.2% | 9.0% / 7.7% | 21.6% / 19.5% |
+| BRAM / DSP; GPU: busy | 29% | 19% | 1.7% / 0% | 7.9% / 45.7% | 1.9% / 10.1% | 1.2% / 30.6% |
 
 Steady state, with images following each other without a pause:
 
-| Metric | GPU FP32, batch 64 | Baseline RTL | RTL V2 |
-| --- | ---: | ---: | ---: |
-| FPS | 77,853 | 1,190 | **231,911** |
-| Energy = power / FPS | 0.663 mJ | 0.608 mJ | **0.0138 mJ** |
+| Metric | GPU FP32, batch 64 | Baseline RTL | RTL V2 | FINN `v2_resources` | FINN `v2_throughput_optimized` |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| FPS | 77,853 | 1,190 | 231,911 | 79,567 | **288,101** |
+| Energy = power / FPS | 0.663 mJ | 0.608 mJ | **0.0138 mJ** | 0.0374 mJ | 0.0257 mJ |
 
 - **Input transfer:** GPU images are already in GPU memory. The closest RTL figure is last pixel to logits: 0.810 ms and 0.00429 ms.
 - **Power boundary:** the GPU (Tesla T4) figure is board power with memory and cooling; the RTL figure is chip power from Vivado, post-route, with activity of real
   images. RTL V2 is out of context: no processor system, AXI or off-chip memory, and it takes 48 bits per cycle.
-- **RTL V2 batch-1 energy** uses power recorded while streaming and probably overstates a single image.
+- **RTL V2 and FINN batch-1 energy** uses power recorded while streaming and probably overstates a single image.
+- **FINN FPS** is that of the filled pipeline in both tables; compare it with the steady state of RTL V2.
 
 [results/comparison.md](results/comparison.md) has batch 64 of both models, every latency definition and the basis of each figure. `python3 -m analysis.benchmark_table` generates it.
 
 **Labels used in this repository:** *measured* means GPU timing, RTL simulation or a post-route report. Cycles, resources and energy from Timeloop or
-`fpga_model.py`, every number in `results/finn/`, and `results/rtl_v2/4ns_size/` (synthesis only) are *estimates*.
+`fpga_model.py`, every number in `results/finn/estimates/` and in the `analytical_estimate/` directories, and `results/rtl_v2/4ns_size/` (synthesis only) are *estimates*.
 
 ## Reproduce from a fresh clone
 
@@ -106,7 +108,7 @@ Run everything from the repository root after the [setup](#setup). No path has t
 | Exploration against measurements | `uv run --locked --extra cpu python timeloop/scripts/calibrate.py` | - | 30 seconds after the screen |
 | Exploration, Timeloop runs | `uv run --locked --extra cpu python timeloop/scripts/explore.py` | [Timeloop v3.0.3](timeloop/README.md#running) | about 45 seconds per run |
 | GPU benchmark | `uv run --locked --extra gpu python -m gpu.benchmark --power nvml --output results/gpu/nvml-new` | CUDA GPU, CIFAR-10 | about 10 minutes |
-| FINN | [finn/README.md](finn/README.md#command-sequence) | Docker, Vivado and Vitis 2026.2 | not run |
+| FINN | [finn/README.md](finn/README.md#command-sequence) | Docker, Vivado and Vitis 2026.2 | about 3 hours for `v2_resources` |
 
 On the Vivado machine set `XILINXD_LICENSE_FILE` and source `settings64.sh` in every new terminal. Licences and checkpoints (`*.lic`, `*.dcp`) are ignored by Git.
 
@@ -456,8 +458,8 @@ pinned FINN container and Vivado/Vitis 2026.2. `finn/package.sh` creates a
 self-contained package for a machine that has these tools. FINN's converted graph is bit-identical to the integer
 reference ([checks](results/finn/graph_checks.json)), and the
 [folding table](results/finn/estimates/folding.csv) holds analytical estimates.
-Hardware generation, implementation and power are pending
-([plan](docs/FINN_PLAN.md)).
+Two designs are routed, and their netlists return the golden logits
+([results and limitations](finn/README.md#implemented-designs)).
 
 ## Timeloop Dataflow Exploration
 

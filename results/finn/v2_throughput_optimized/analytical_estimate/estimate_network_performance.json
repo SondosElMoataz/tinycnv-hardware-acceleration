@@ -1,0 +1,7 @@
+{
+  "critical_path_cycles": 16095,
+  "max_cycles": 1158,
+  "max_cycles_node_name": "ConvolutionInputGenerator_rtl_0",
+  "estimated_throughput_fps": 287852.6194588371,
+  "estimated_latency_ns": 48285.0
+}

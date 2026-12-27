@@ -1,0 +1,55 @@
+# xsim v2026.2 (64-bit)
+source xsim.dir/finn_netlist/xsim_script.tcl
+# xsim {finn_netlist} -testplusarg DIR=v2_throughput_optimized/sim -testplusarg FRAMES=6 -testplusarg PERIOD_PS=3000 -autoloadwcfg -tclbatch {finn/vivado/saif.tcl}
+Time resolution is 1 ps
+source finn/vivado/saif.tcl
+## foreach name {SAIF WARMUP_NS WINDOW_NS} {
+##     if {![info exists ::env($name)]} { error "Set the $name environment variable" }
+## }
+## run $::env(WARMUP_NS) ns
+ERROR frame=0 word=0 got=ffb40022 expected=ffbdffb2
+ERROR frame=0 word=1 got=001d0025 expected=0086fffe
+ERROR frame=0 word=2 got=ffec0041 expected=007cffe1
+ERROR frame=0 word=3 got=ffdf0001 expected=ffed0012
+ERROR frame=0 word=4 got=ffa8001a expected=ffcdffcd
+run: Time (s): cpu = 00:00:00.88 ; elapsed = 00:07:28 . Memory (MB): peak = 1260.160 ; gain = 8.004 ; free physical = 7337 ; free virtual = 21366
+## open_saif $::env(SAIF)
+get_objects: Time (s): cpu = 01:51:07 ; elapsed = 01:51:02 . Memory (MB): peak = 1388.160 ; gain = 128.000 ; free physical = 7284 ; free virtual = 21376
+## log_saif [get_objects -r /tb_finn_stream/dut/*]
+## run $::env(WINDOW_NS) ns
+ERROR frame=1 word=0 got=ffb40022 expected=0083005c
+ERROR frame=1 word=1 got=001d0025 expected=ffb0ffa6
+ERROR frame=1 word=2 got=ffec0041 expected=ff79ff66
+ERROR frame=1 word=3 got=ffdf0001 expected=ff7eff9d
+ERROR frame=1 word=4 got=ffa8001a expected=004d013b
+ERROR frame=2 word=0 got=ffb40022 expected=0066003f
+ERROR frame=2 word=1 got=001d0025 expected=ffb7ff93
+ERROR frame=2 word=2 got=ffec0041 expected=ff84ffa6
+ERROR frame=2 word=3 got=ffdf0001 expected=fff1ff82
+ERROR frame=2 word=4 got=ffa8001a expected=004e00e9
+run: Time (s): cpu = 00:00:04 ; elapsed = 00:32:47 . Memory (MB): peak = 1388.160 ; gain = 0.000 ; free physical = 7132 ; free virtual = 21232
+## close_saif
+## run all
+ERROR frame=3 word=0 got=ffb40022 expected=000a0077
+ERROR frame=3 word=1 got=001d0025 expected=ffdbfffb
+ERROR frame=3 word=2 got=ffec0041 expected=ff71ffdd
+ERROR frame=3 word=3 got=ffdf0001 expected=ffaaffe3
+ERROR frame=3 word=4 got=ffa8001a expected=fffe009c
+ERROR frame=4 word=0 got=ffb40022 expected=ffbdffb2
+ERROR frame=4 word=1 got=001d0025 expected=0086fffe
+ERROR frame=4 word=2 got=ffec0041 expected=007cffe1
+ERROR frame=4 word=3 got=ffdf0001 expected=ffed0012
+ERROR frame=4 word=4 got=ffa8001a expected=ffcdffcd
+ERROR frame=5 word=0 got=ffb40022 expected=0083005c
+ERROR frame=5 word=1 got=001d0025 expected=ffb0ffa6
+ERROR frame=5 word=2 got=ffec0041 expected=ff79ff66
+ERROR frame=5 word=3 got=ffdf0001 expected=ff7eff9d
+ERROR frame=5 word=4 got=ffa8001a expected=004d013b
+Fatal: 30 wrong transfers
+Time: 24208500 ps  Iteration: 0  Process: /tb_finn_stream/Always70_488409  Scope: tb_finn_stream  File: finn/vivado/tb_finn_stream.sv Line: 96
+$finish called at time : 24208500 ps
+run: Time (s): cpu = 00:00:00.51 ; elapsed = 00:04:08 . Memory (MB): peak = 1388.160 ; gain = 0.000 ; free physical = 7002 ; free virtual = 21255
+## quit
+INFO: Simulation Memory Usage: 1525324 KB (Peak: 1525324 KB)
+INFO: Simulation CPU Usage: 2671780 ms
+INFO: [Common 17-206] Exiting xsim at Sun Dec 27 10:01:44 2026...

@@ -91,12 +91,12 @@ and RTL tasks, except that the comparison needs both designs in the same Vivado 
 | ID | Task | Dependencies | Status |
 | --- | --- | --- | --- |
 | F01 | Execution environment: portable package, Docker, FINN v1.0.0-alpha, licensed Vivado and Vitis 2026.2 | Target machine | in_progress |
-| F02 | Graph conversion with bit-exact checks | H02–H04, F01 | in_progress |
+| F02 | Graph conversion with bit-exact checks | H02–H04, F01 | done |
 | F03 | PE/SIMD folding exploration | F02 | in_progress |
-| F04 | Hardware generation, C++ and RTL simulation | F01, F03 | pending |
-| F05 | Post-route implementation | F04 | pending |
-| F06 | SAIF power | F05 | pending |
-| F07 | Results and paper input | F04–F06 | pending |
+| F04 | Hardware generation, C++ and RTL simulation | F01, F03 | done |
+| F05 | Post-route implementation | F04 | done |
+| F06 | SAIF power | F05 | done |
+| F07 | Results and paper input | F04–F06 | in_progress |
 
 ## Specification audit
 
@@ -115,19 +115,19 @@ Against the [course specification](../CMP627_DNN_Hardware_Acceleration_Project.p
 | Specialization with an ablation | Met by the baseline with zero gating (Track A) | RTL-02, RTL-04: routed with gating off and on; gating raised power by 2% |
 | The same for RTL V2: DSP packing (Track C) | **Pending** | Packing is implemented and measured; its ablation has not run ([V1](../experiments/synthesis/README.md#dsp-packing-ablation-pending)). Needed if RTL V2 fills the RTL column |
 | Custom RTL routed, WNS >= 0, SAIF power | Met | RTL-04, RTL-06 |
-| FINN build with tuned folding | **Open** | Folding is estimated; no hardware (F04) |
-| FINN verified with C++ or RTL simulation | **Open** | Graph checks only (F02) |
-| FINN routed on the same part with SAIF power | **Open** | F05, F06 |
-| Three-way comparison table | **Open** | GPU and RTL columns are [filled](../results/comparison.md) with the formulas of the specification; FINN is missing |
+| FINN build with tuned folding | Met | F04: `v2_resources`, `v2_throughput_optimized` ([results](../finn/README.md#implemented-designs)) |
+| FINN verified with C++ or RTL simulation | Met | F04: C++ and stitched-IP RTL simulation; the routed netlists also return the golden logits |
+| FINN routed on the same part with SAIF power | Met | F05, F06 |
+| Three-way comparison table | Met | [comparison.md](../results/comparison.md), with the formulas of the specification |
 | GPU SM utilization | Partly met | NVML busy time is reported; SM occupancy was not measured |
 | IEEE paper, 6-8 pages | **Open** | `paper/` is empty |
 | Live demo | **Open** | No script or plan |
-| Reproducible repository | Met except FINN | [Commands](../README.md#reproduce-from-a-fresh-clone) |
+| Reproducible repository | Met except FINN | [Commands](../README.md#reproduce-from-a-fresh-clone); the current FINN scripts have no uninterrupted run in the container yet |
 
 Milestone report and current table use different boundaries: the report gives the baseline 0.810 ms and 0.585 mJ from start to done with the image loaded, and GPU energy over the whole
 measurement window (17.81 mJ). The paper should use [comparison.md](../results/comparison.md).
 
-The FINN partners of RTL V2 are [chosen](../finn/README.md#partners-of-rtl-v2): one matches its resources, one comes within 7% of its throughput, both at 4 ns by estimate. To settle for the
+The FINN partners of RTL V2 are [measured](../finn/README.md#implemented-designs): one stays within its LUTs, BRAM and DSPs, the other has 1.24 times its throughput. To settle for the
 paper: whether RTL V2 or the baseline fills the RTL column.
 
 ## Deferred engineering
@@ -263,7 +263,7 @@ separate metadata framework.
 Reference artifacts and their loading/evaluation handoff (P1-M08) are complete.
 FP32 results, QAT evaluation and QAT initialization provenance are verified.
 Integer/QONNX exports and golden vectors are complete (H02–H04). FINN's conversion
-steps accept the QONNX graph (F02); no hardware has been generated from it yet.
+steps accept the QONNX graph (F02), and two designs are implemented from it (F04-F06).
 
 - H01: [folding compiler and audit](../model/folding.py) and the
   [arithmetic contract](requirements.md#batchnorm-folding-reference-h01) preserve
@@ -301,7 +301,7 @@ steps accept the QONNX graph (F02); no hardware has been generated from it yet.
   (Brevitas 0.13.4, QONNX 1.0.0, onnxoptimizer added) to
   [artifacts/seed42-v1/qonnx](../artifacts/seed42-v1/qonnx).
   [Report](../results/seed42-v1/qonnx-export.json): both match Brevitas on 100
-  test images (same predictions, max logit difference 1.9e-6). No FINN build.
+  test images (same predictions, max logit difference 1.9e-6).
 
 The model workstream (SETUP-01, P1-M01–P1-M08, H01–H04) is complete. ENG-01 is
 deferred and non-blocking.

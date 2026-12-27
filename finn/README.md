@@ -128,6 +128,16 @@ The container uses the host's network so that a node-locked licence sees the hos
 | `implementation` | Device data, licence, synthesis to routing on the target part |
 | `netlist_saif`, `power` | Netlist simulation, SAIF and power report |
 
+## Unattended builds
+
+```bash
+finn/build.sh check <config>    # Docker, tools, memory, disk, mains power, sleep lock; changes nothing
+finn/build.sh start <config>    # check, then all stages in a detached tmux session; repeat to resume
+tmux -L finn-build attach           # watch; leave with Ctrl-b d
+```
+
+The build blocks sleep and the lid switch, resumes twice after an interruption, stops at once when a stage computes wrong values (`FUNCTIONAL FAILURE`, exit code 3) and logs to `<build root>/<config>/logs/build.log`. It ends when the user logs out.
+
 ## Progress, failures and resumption
 
 | Need | How |
@@ -147,10 +157,45 @@ The container uses the host's network so that a node-locked licence sees the hos
 | `The inputs changed since ...` | Model, configuration, scripts or tool release differ from the started build. Move the old build directory away |
 | `differs from the integer reference` | The converted graph is wrong. Do not continue |
 | `Simulation differs from the integer logits` | The generated hardware is wrong. Keep the build directory and compare with 2024.2 |
+| `FUNCTIONAL FAILURE: MVAU_...` | A weight memory is not built as expected; see [Weight memories of one word](#weight-memories-of-one-word) |
+| `FUNCTIONAL FAILURE: the netlist outputs differ` | The routed design is wrong although the RTL simulation passed. Find the first wrong layer before building again |
+| `activity covers only ...% of the nets` | The recorded names do not match the routed design; the power report is set aside as `power_low_coverage.rpt` |
 | Process killed during synthesis | Out of memory. Set `NUM_DEFAULT_WORKERS=1` and resume |
 | `RTL simulation timed out` | Resume with a larger limit, for example `LIVENESS_THRESHOLD=1000000 finn/run.sh hardware <config>`, or examine the FIFO depths |
-| `Timing is not met` | Power and report are refused. Keep the hardware build and implement it again at a longer period: `mv <build root>/<config>/impl <build root>/<config>/impl_4ns`, then `IMPLEMENT_NS=5.0 finn/run.sh implement <config>`. Later stages use the new period |
+| `Target of ... ns missed` | Not an error: the routed design is signed off at the shortest period it meets. `timing.txt` holds `target_period_ns` and `period_ns`; later stages use the latter |
+| `Timing is not met` | Hold time is violated, or the implementation predates the automatic sign-off. Keep the hardware build and implement it again: `mv <build root>/<config>/impl <build root>/<config>/impl_old`, then `IMPLEMENT_NS=5.0 finn/run.sh implement <config>` |
 | `another process is working on` | A build of the same configuration is running |
+
+### Weight memories of one word
+
+A matrix unit that uses all its weights in every cycle (Conv1 at 16 x 27 in `v2_throughput_optimized`) has a weight memory of one word. Vivado 2026.2 builds it from registers and loses the
+values of `$readmemh`, although it reports the file as read. The layer then multiplies by zero, and only a simulation of the netlist shows it. Before optimization,
+`implement.tcl` therefore sets the initial value of each such register from FINN's weight file, reads it back, and checks afterwards that no weight bit of value 1 is
+tied to ground. A deeper memory in registers stops the build. `impl/weights.txt` records the checks, and `run.sh` refuses to continue or report a placed design without them.
+
+To correct an implementation made before this check, keep its synthesis and repeat the rest. FINN's hardware stage and synthesis are not affected:
+
+```bash
+cd <build root>/<config>
+mv impl impl_failed && mkdir impl && cp impl_failed/{post_synth.dcp,clock.xdc} impl/
+finn/build.sh start <config>        # from the repository: restores the weights, places, routes, simulates, reports
+```
+
+### Switching activity
+
+The bench compares the logits of the routed netlist with the golden ones, stops at the first wrong frame, and records activity for two whole images only after four
+correct ones. It writes a VCD, which `flow/vcd2saif.py` converts: XSim's `log_saif` needs a list of all signals, which took 1 h 51 min for `v2_throughput_optimized`.
+XSim's VCD renumbers buses to start at bit 0, so the converter takes the ranges from the netlist. On part of the Conv1 unit both methods name the same 31,951
+signals and give equal toggle counts for 99.5% of them; in total the VCD holds 0.9% fewer toggles. A power report below 95% matched nets (as Vivado rounds it) is rejected.
+
+| Design | Method | Matched nets |
+| --- | --- | ---: |
+| `v2_resources` | `log_saif` (`vivado/saif.tcl`) | 97,202 of 97,488 |
+| `v2_throughput_optimized` | VCD, bus ranges as XSim writes them; rejected | 232,859 of 252,582 |
+| `v2_throughput_optimized` | VCD, bus ranges from the netlist | 239,341 of 252,582 |
+
+The correction changed the total power from 7.416 to 7.406 W. Of the 13,241 nets without activity, 12,952 belong to the weight memories and their unused loading port, where
+Vivado assumes default activity. Declaring them static gives 7.22 W, so the reported 7.41 W is probably up to 2.6% too high.
 
 ## Results
 
@@ -233,6 +278,79 @@ FINN's estimators, and the other nodes follow. Table: [folding.csv](../results/f
 The explorer corrects two of FINN's estimators: Conv1 packs three products per DSP because its inputs have 8 bits, not four, and the matrix units get LUTs, where FINN
 reports none. The LUT correction is a rough model and decides which design counts as resource-matched, so **check the match again after routing**. FIFOs, width converters
 and pools are not included.
+
+### Second search: LUTs, block RAM, clock and latency
+
+[`explore_v2.py`](flow/explore_v2.py) improves the method above, which takes the cheapest layer by share of the whole device. LUTs run out first against RTL V2, so
+the second search minimizes LUTs, uses the BRAM and DSPs that RTL V2 has as limits, places every weight memory in LUTs or block RAM, counts width converters, and spends
+remaining LUTs on FC1 and FC2. These two layers start on whole vectors: they do not limit throughput, but their cycles add to the latency of one image.
+
+**Analytical estimates**, all designs under the same accounting ([candidates](../results/finn/estimates/v2_candidates.json), [all points](../results/finn/estimates/v2_search.csv)).
+RTL V2 is measured. Latency is from the first pixel to the logits:
+
+| Design | Clock | FPS | Latency | LUT | BRAM36 | DSP | Conv1 / Conv2 / Conv3 / FC1 / FC2 (PE x SIMD) |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | --- |
+| RTL V2, measured | 4.0 ns | 231,911 | 6.3 us | 32,966 | 72 | 1,152 | |
+| `v2_resources` | 4.0 ns | 81,380 (0.35x) | 28.9 us | 30,529 (0.93x) | 8 | 255 | 16x9 / 8x48 / 4x96 / 4x8 / 1x1 |
+| **`v2_resources_latency`** | 4.0 ns | 81,380 (0.35x) | 20.7 us | 30,798 (0.93x) | 61 | 294 | 16x9 / 8x48 / 16x24 / 8x16 / 5x8 |
+| **`v2_resources_fast`** | 4.0 ns | 108,507 (0.47x) | 24.6 us | 35,715 (1.08x) | 65 | 346 | 8x27 / 32x16 / 32x16 / 4x8 / 1x1 |
+| `v2_throughput` | 4.0 ns | 215,889 (0.93x) | 14.2 us | 74,664 (2.26x) | 8 | 723 | 16x27 / 8x144 / 32x32 / 4x16 / 1x1 |
+| **`v2_throughput_equal`** | 3.7 ns | 233,394 (1.01x) | 9.1 us | 75,561 (2.29x) | 71.5 | 770 | 16x27 / 8x144 / 32x32 / 8x16 / 2x32 |
+| **`v2_throughput_narrow_latency`** | 3.7 ns | 175,957 (0.76x) | 10.9 us | 59,290 (1.80x) | 53 | 594 | 16x27 / 32x24 / 16x48 / 8x16 / 5x8 |
+
+**Which one to build** follows from the routed `v2_resources`, which measures the error of the LUT model:
+
+1. Its routed LUTs are at most 28,000: the model is not too low, and `v2_resources_fast` should fit within RTL V2. Otherwise build `v2_resources_latency`.
+2. `widecheck` accepts 576 bytes: build `v2_throughput_equal`. Otherwise `v2_throughput_narrow_latency`, which does not reach the throughput of RTL V2.
+3. Compare its `latency_cycles` with the 7,221 estimated here before quoting any latency of this table.
+
+What limits the options:
+
+- **Clock.** Equal throughput needs 3.72 ns or less at the 1,158-cycle floor. RTL V2 itself closes 4 ns with 0.107 ns of slack, so 3.7 ns is a risk; `IMPLEMENT_NS=4.0` implements
+  the same hardware build more slowly. RTL V2 has not been implemented below 4 ns, so report both clocks.
+- **Block RAM for weights** frees LUTs, but the FIFOs, sized during the hardware build, need memory too. `v2_throughput_equal` leaves 0.5 of the 72 BRAM36.
+- **Intervals between 1,158 and 1,536 cycles** do not exist: no PE x SIMD pair of Conv2 or Conv3 gives them.
+- **Not used:** two pixels per cycle (`M` of the window generator is not implemented in this release), DSPs at twice the clock (the adder trees would run at 500 MHz, and the
+  implementation scripts support one clock), and weights compiled into HLS units (no estimate, long synthesis).
+
+**Outcome.** The routed `v2_resources` uses 24,690 LUTs, 0.81 of the 30,529 in this table, and one image takes 6,822 cycles against 7,221 estimated. `widecheck`, run on the host, accepted 576 bytes. Only
+`v2_resources` and `v2_throughput_optimized`, below, were built.
+
+### Final configuration: v2_throughput_optimized
+
+`v2_throughput_optimized` is the folding of `v2_throughput_equal` with the Conv2 weights in LUTs and a 3.0 ns target. It uses only standard FINN layers and settings, and its
+estimated interval of 1,158 cycles is the lowest that this release supports for the network: the padding and window units of Conv1 take one pixel per cycle. Before the build, the
+Conv2 and Conv3 units routed alone at 3.0 ns, and all other blocks met 3.0 ns in the routed `v2_resources`.
+
+### Implemented designs
+
+Cycles come from RTL simulation, all other values from the routed designs. RTL V2 for comparison:
+
+| | [`v2_resources`](../results/finn/v2_resources/results.json) | [`v2_throughput_optimized`](../results/finn/v2_throughput_optimized/results.json) | [RTL V2](../results/rtl_v2/4ns/results.json) |
+| --- | ---: | ---: | ---: |
+| Clock period | 4.0 ns | 3.0 ns | 4.0 ns |
+| Setup / hold slack | 0.633 / 0.004 ns | 0.409 / 0.007 ns | 0.107 / 0.019 ns |
+| Interval / latency, cycles | 3,142 / 6,822 | 1,157 / 2,231 | 1,078 / 1,584 |
+| Throughput | 79,567 images/s | 288,101 images/s | 231,911 images/s |
+| Latency | 27.3 us | 6.69 us | 6.34 us |
+| LUT / FF | 24,690 / 42,433 | 59,178 / 107,035 | 32,966 / 28,765 |
+| BRAM36 / DSP | 17.5 / 255 | 11 / 770 | 72 / 1,152 |
+| Power, total / dynamic | 2.98 / 2.34 W | 7.41 / 6.74 W | 3.19 / 2.56 W |
+| Energy, power x latency | 81.2 uJ | 49.6 uJ | 20.2 uJ |
+| Energy, power x interval | 37.4 uJ | 25.7 uJ | 13.8 uJ |
+| Nets with recorded activity | 99.7% | 94.8% | 98.6% |
+| Golden images correct in the routed netlist | 4 | 8 | |
+
+`v2_throughput_optimized` has 1.24 times the throughput of RTL V2 and 1.87 times its energy per image when streaming.
+
+**Failed and corrected implementation.** The first implementation of `v2_throughput_optimized` met timing but had lost the Conv1 weights, and all its logits were wrong. Its figures are not
+results; [`v2_throughput_optimized_failed`](../results/finn/v2_throughput_optimized_failed/README.md) keeps the evidence. The table holds the corrected implementation, made from the same
+synthesis checkpoint.
+
+**Reproducibility.** For both designs, estimates, C++ and RTL simulation and synthesis ran in the FINN container. The placement, routing, netlist simulation and power of the corrected
+design ran with the same scripts and Vivado 2026.2 directly on the host, so the current scripts have not yet completed an uninterrupted run in the container.
+
+To repeat the search, open `finn/run.sh shell` and run the command in the header of `explore_v2.py`; `--reference` takes the post-route `results.json` of another RTL design.
 
 ### Partners of the baseline RTL
 

@@ -12,12 +12,12 @@ conventions are in [finn/README.md](../finn/README.md).
 | ID | Work | Depends on | Acceptance criteria | Status |
 | --- | --- | --- | --- | --- |
 | F01 | Execution environment | Target machine with Vivado and Vitis 2026.2, licence, Docker | `finn/run.sh check` ends with `Ready`; `toolcheck` and `test` pass on the target machine | in_progress |
-| F02 | Graph conversion | F01 (container) | All layers become FINN hardware in one block; integer input and output; every parameter and all sums, codes and logits of 16 golden images equal the integer reference, in the container | in_progress |
+| F02 | Graph conversion | F01 (container) | All layers become FINN hardware in one block; integer input and output; every parameter and all sums, codes and logits of 16 golden images equal the integer reference, in the container | done |
 | F03 | Folding exploration | F02 | Cycles and resources for two multiplier types over the cycle range; configurations matching the throughput and the resources of RTL V2 and of the baseline; regenerated in the container | in_progress |
-| F04 | Hardware generation and simulation | F01, F03 | C++ and stitched-IP RTL simulation return the golden logits; FIFO depths fixed; latency and initiation interval measured | pending |
-| F05 | Implementation | F04 | Routed at 4 ns (partners of RTL V2), or at a documented longer period, with WNS and WHS >= 0; timing and utilization reports retained | pending |
-| F06 | SAIF power | F05 | The routed netlist returns the golden logits; power report uses its SAIF, with the matched-net share stated | pending |
-| F07 | Results and paper input | F04-F06 | `results.json` retained with evidence labels; estimates compared with post-route values; comparison table and FINN paper section filled | pending |
+| F04 | Hardware generation and simulation | F01, F03 | C++ and stitched-IP RTL simulation return the golden logits; FIFO depths fixed; latency and initiation interval measured | done |
+| F05 | Implementation | F04 | Routed at 4 ns (partners of RTL V2), or at a documented longer period, with WNS and WHS >= 0; timing and utilization reports retained | done |
+| F06 | SAIF power | F05 | The routed netlist returns the golden logits; power report uses its SAIF, with the matched-net share stated | done |
+| F07 | Results and paper input | F04-F06 | `results.json` retained with evidence labels; estimates compared with post-route values; comparison table and FINN paper section filled | in_progress |
 
 **Order of builds.** `v2_resources` first: it meets the course requirement of a matched folding and is the smaller design. Then `widecheck`, and
 `v2_throughput` or `v2_throughput_narrow`. If the tools fail on these, `rtl_throughput_lut` is the smallest test of the whole flow.
@@ -30,11 +30,20 @@ conventions are in [finn/README.md](../finn/README.md).
   ([graph_checks.json](../results/finn/graph_checks.json)). The container run is outstanding.
 - **F03:** 24 design points and six configurations ([folding.csv](../results/finn/estimates/folding.csv)), all analytical estimates. The three
   partners of RTL V2 passed the graph checks with 16 golden images at 4 ns, outside the container with the pinned FINN sources.
+- **F03, second search:** four further candidates minimize LUTs within the BRAM and DSPs of RTL V2 and shorten the latency of one image
+  ([reasons and build order](../finn/README.md#second-search-luts-block-ram-clock-and-latency)). Each passed the graph checks with 16 golden images. The LUT and latency models
+  were checked against the routed `v2_resources`: 0.81 of the LUTs and 0.94 of the latency estimated by the second search.
+- **F04-F06:** `v2_resources` (79,567 images/s, 2.98 W) and `v2_throughput_optimized` (288,101 images/s, 7.41 W) are routed, and their netlists return the golden logits of 4 and 8 images
+  ([results](../finn/README.md#implemented-designs)). The first implementation of the second design lost its Conv1 weights and was corrected from its synthesis checkpoint
+  ([failure and repair](../results/finn/v2_throughput_optimized_failed/README.md)).
+- **F07:** the comparison table holds both designs; the paper section is outstanding.
+- **Container:** the graph checks, simulations and syntheses of both designs ran in it, and all of `v2_resources`. The corrected implementation, its netlist simulation and power ran on the
+  host with the same Vivado release, so the current scripts still need one complete run in the container.
 - **Changed stages:** staged implementation, resumption and the clock override ran with stand-ins for the AMD tools; the stream testbench ran in Verilator on a toy design.
 - **Package:** `finn/package.sh` creates it with the pinned sources. Unpacked in another directory, with a stand-in for
   Docker, it passed source unpacking, tests, estimates, interruption and resumption, reporting and export. The hardware
   stages were exercised only with stub AMD tools, which tests their control flow and not the tools.
-- **Not yet run:** the real container, `toolcheck`, and every step that calls Vivado or Vitis.
+- **Not yet run:** the exploration in the container (F03). `finn/run.sh check` ends with `Ready` and `toolcheck` reached its last step; no record of `finn/run.sh test` in the container was kept (F01).
 
 ## Execution environment
 
