@@ -1,0 +1,38 @@
+# Two-engine accelerator: each engine runs its layers in sequence; the engines work on consecutive images.
+# Schedules use the notation of experiments/synthesis/shared/plans.py. Status: the arrays are simulated; the top level that connects
+# two engines is not written, and nothing here is synthesized.
+part: xczu9eg-ffvb1156-2-e
+clock_ns: 4.0
+engines:
+  a:  # array of RTL V2 (plan 16x8x36_fixed), 1,152 DSPs
+    layers: [conv1, conv2]
+    array: [16, 8, 36]
+    banks: 30
+    channels: 4
+    chain: 9
+    slots: 8
+    schedule:  # cells, lanes, loops in time, outer loops that select a tile
+      conv1: ["M8 Q4", "R3 S3 C4", "P16 B2 P2 Q4", 1]
+      conv2: ["M8 Q4", "R3 S3 C4", "M2 P4 C4 P4 Q2", 2]
+  b:  # 768 DSPs
+    layers: [conv3, fc1, fc2]
+    array: [16, 8, 24]
+    banks: 24
+    channels: 4
+    chain: 8
+    slots: 8
+    schedule:
+      conv3: ["M8 Q4", "S3 C8", "M4 C4 R3 P8", 1]
+      fc1: ["M16 D2", "C24", "M2 C43", 1]
+      fc2: ["M16 D2", "C24", "C3", 0]
+buffers:  # both need two pages, so that one image is written while the previous one is read
+  image: 2         # loading takes 512 cycles; with one page Conv1 would block it and limit the interval to about 810 cycles
+  conv3_input: 2   # written by engine a, read by engine b
+evidence:
+  simulated_array_cycles: {conv1: 299, conv2: 299, conv3: 426, fc1: 114, fc2: 31}  # XSim, image 0, all sums match the golden values
+  estimated:  # about 10 cycles per layer change added, as measured in RTL V2; LUT and BRAM scaled from RTL V2 post-route
+    interval_cycles: 616
+    images_per_second: 406000
+    dsp: 1920
+    lut: 62000
+    bram36: 127
