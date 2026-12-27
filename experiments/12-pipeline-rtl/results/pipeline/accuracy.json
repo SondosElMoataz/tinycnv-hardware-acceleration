@@ -1,0 +1,7 @@
+{
+  "images": 10000,
+  "simulated": 10000,
+  "top1_rtl": 0.8162000179290771,
+  "top1_integer_reference": 0.8162000179290771,
+  "logits_equal_reference": 10000
+}

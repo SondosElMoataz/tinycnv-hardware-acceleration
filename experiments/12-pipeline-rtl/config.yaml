@@ -21,3 +21,7 @@ power:
   checkpoint: build/exp12/pipeline/vivado_v1/post_route.dcp   # routed design of the first build (timing met)
   warmup_frames: 4          # reset and pipeline fill (latency 640 cycles)
   window_frames: 2          # frames 4 and 5, every stage busy (VCD from the bench; xsim log_saif never returned)
+accuracy:                       # run.py pipeline_accuracy: all CIFAR-10 test images through the RTL (Verilator)
+  images: 10000
+  chunk: 250                    # images per simulation (image_o is 8 bits)
+  jobs: 8                       # simulations at once
