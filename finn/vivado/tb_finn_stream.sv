@@ -6,7 +6,7 @@
 // Works on the stitched RTL and, with NETLIST defined, on the routed functional netlist.
 //
 //   +DIR=<directory with in.hex and out.hex>  +FRAMES=<n>
-//   +PERIOD_PS=<clock of the implementation, if it differs from the build>
+//   +PERIOD_PS=<clock of the implementation, if it differs from the build>  +DEBUG_VCD
 `timescale 1ns / 1ps
 `include "stream.vh"
 
@@ -46,6 +46,12 @@ module tb_finn_stream;
       .m_axis_0_tvalid(out_valid),
       .m_axis_0_tready(1'b1)
   );
+
+  // +DEBUG_VCD: dump every stream between the FINN layers (one hierarchy level) to streams.vcd.
+  initial if ($test$plusargs("DEBUG_VCD")) begin
+    $dumpfile("streams.vcd");
+    $dumpvars(1, dut.finn_design_i);
+  end
 
   initial begin
     if ($value$plusargs("PERIOD_PS=%d", period_ps)) half_period = period_ps / 2000.0;

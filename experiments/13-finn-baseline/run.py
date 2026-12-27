@@ -2,6 +2,7 @@
 # Runs finn/run.sh with the settings of config.yaml.
 #   uv run --locked --extra cpu python experiments/13-finn-baseline/run.py experiments/13-finn-baseline/config.yaml setup
 #   uv run --locked --extra cpu python experiments/13-finn-baseline/run.py experiments/13-finn-baseline/config.yaml build
+#   ... config.yaml build debug        only the given stages (debug: one-frame RTL vs netlist stream comparison)
 import os
 import subprocess
 import sys
@@ -15,7 +16,7 @@ env = dict(os.environ, FINN_BUILD_ROOT=os.path.abspath(cfg["build_root"]), FINN_
 if sys.argv[2] == "setup":
     commands = [[step] for step in cfg["setup"]]
 else:
-    commands = [[stage, name] for name in cfg["configs"] for stage in cfg["stages"]]
+    commands = [[stage, name] for name in cfg["configs"] for stage in sys.argv[3:] or cfg["stages"]]
 for command in commands:
     print("==", " ".join(command), flush=True)
     subprocess.run(["bash", cfg["finn"], *command], env=env, check=True)

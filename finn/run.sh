@@ -12,6 +12,7 @@
 #   finn/run.sh hardware <config>        C++ simulation, IP generation, FIFO sizing, RTL simulation
 #   finn/run.sh implement <config>       synthesis, placement and routing
 #   finn/run.sh power <config>           netlist simulation with SAIF, then post-route power
+#   finn/run.sh debug <config>           one frame on the stitched RTL and the routed netlist; compares the streams
 #   finn/run.sh report <config>          write the result directory of the configuration
 #   finn/run.sh all <config>             estimate, hardware, implement, power and report
 #   finn/run.sh status                   progress of all builds
@@ -130,6 +131,11 @@ run_stage() {
       printf '%s\n' "$window" "BUILD=$build" "FINN=$root/finn" >"$build/sim/window.env"
       in_container bash "$root/finn/scripts/netsim.sh" "$build/sim/window.env"
       ;;
+    debug)
+      need_xilinx
+      grep -qs '^whs_ns' "$build/impl/timing.txt" || die "run first: finn/run.sh implement $name"
+      in_container bash "$root/finn/scripts/debugsim.sh" "$build" "$root/finn"
+      ;;
     report) python3 "$root/finn/flow/report.py" --build "$build" --output "$results/$name" ;;
   esac
 }
@@ -138,7 +144,7 @@ command=${1:-}
 name=${2:-}
 build=$builds/$name
 case $command in
-  estimate | hardware | implement | power | report | all)
+  estimate | hardware | implement | power | debug | report | all)
     [ -n "$name" ] && [ -f "$root/finn/configs/$name/folding.json" ] || die "unknown configuration '$name'; available: $(ls "$root/finn/configs" | tr '\n' ' ')"
     mkdir -p "$build/logs"
     exec 9>"$build/.lock"

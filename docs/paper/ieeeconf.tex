@@ -29,6 +29,8 @@
 \usepackage{siunitx}
 \robustify\bfseries
 \usepackage{booktabs}
+\usepackage{amsmath}
+\newcommand{\port}[1]{\textbf{\textit{#1}}} % DSP48E2 port names
 \usepackage{pgfplots}
 \pgfplotsset{compat=1.18}
 \usetikzlibrary{positioning,decorations.pathreplacing}
@@ -127,13 +129,37 @@ becomes memory-bound: low-bit arithmetic only pays off if weights and activation
 \subsubsection{DSP48E2 Packing}
 \label{sec:dsp48e2-packing}
 
-One DSP48E2 computes $(w_0 + 2^{22}w_1)(a_0 + 2^{11}a_1)$, four 4-bit MACs (\cref{fig:dsp-packing}). A+D (27 bit)
-holds $w_0$ at bit 0 and $w_1$ at bit 22; B (18 bit) holds $a_0$ at bit 0 and $a_1$ at bit 11. P (48 bit) holds
-$w_0a_0$, $w_0a_1$, $w_1a_0$ and $w_1a_1$ in 11-bit fields at bits 0, 11, 22 and 33. Nine DSPs add their fields
-through the cascade (PCOUT$\to$PCIN), and the four sums are unpacked once, each field taking the borrow of the field
-below. Weights are $-7$ to $7$ and activations $0$ to $15$, so per field $9 \times 7 \cdot 15 = 945 \le 1{,}023$; a
-tenth DSP would overflow ($1{,}050$). Conv3 uses 32 groups $\times$ 4 chains $\times$ 9 DSPs = 1,152 DSPs, and
-$\times$ 4 MACs gives 4,608 MACs per cycle: Conv3's 1.18\,M MACs in 256 cycles.
+A DSP48E2 multiplies a 27-bit operand by an 18-bit operand into a 48-bit accumulator \port{P}~\cite{amd2025ug579}. The
+27-bit operand is the output of its pre-adder, $\bm{A+D}$, which adds the \port{A} and \port{D} inputs. Its \port{PCOUT} port feeds \port{P} to the
+\port{PCIN} port of the next DSP.
+
+\paragraph*{Chain length}
+Weights are narrow-range 4-bit and activations unsigned 4-bit:
+\begin{equation*}
+  |w| \le 7, \qquad 0 \le a \le 15 \quad\Rightarrow\quad |w\,a| \le 105 .
+\end{equation*}
+A signed 11-bit field holds $-1024$ to $1023$, so a sum of $N$ products fits if
+\begin{equation*}
+  105\,N \le 1023 \quad\Rightarrow\quad N \le 9 ,
+\end{equation*}
+
+\paragraph*{Packing}
+Two weights share the 27-bit operand and two activations the 18-bit operand:
+\begin{align*}
+  \bm{A+D} &= w_0 + 2^{22} w_1, \qquad \bm{B} = a_0 + 2^{11} a_1, \\
+  \bm{P} &= (\bm{A+D})\,\bm{B} \\
+    &= w_0a_0 + 2^{11} w_0a_1 + 2^{22} w_1a_0 + 2^{33} w_1a_1 .
+\end{align*}
+
+
+\paragraph*{Mapping to Conv3}
+A chain covers the $3{\times}3$ taps of one input channel, for two output channels ($w_0, w_1$) at two positions
+($a_0, a_1$). A group has 4 chains (4 input channels), 36 DSPs:
+\begin{align*}
+  32 \text{ groups} \times 4 \text{ chains} \times 9 \text{ DSPs} &= 1{,}152 \text{ DSPs}, \\
+  1{,}152 \text{ DSPs} \times 4 \text{ MACs} &= 4{,}608 \text{ MACs/cycle}, \\
+  1{,}179{,}648 \text{ MACs} \,/\, 4{,}608 &= 256 \text{ cycles}.
+\end{align*}
 
 \begin{figure}[!htb]
   \centering
