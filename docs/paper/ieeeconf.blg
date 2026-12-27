@@ -4,7 +4,7 @@ The top-level auxiliary file: ieeeconf.aux
 The style file: ieee.bst
 Database file #1: refs.bib
 Warning--entry type for "brevitas" isn't style-file defined
---line 149 of file refs.bib
+--line 141 of file refs.bib
 You've used 21 entries,
             2120 wiz_defined-function locations,
             587 strings with 7173 characters,

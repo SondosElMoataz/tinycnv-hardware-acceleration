@@ -386,12 +386,13 @@ FINN and 72$\times$ less than the T4. It is bit-exact, with 81.62\% top-1.
 % Text by Claude Opus 5.5 (claude-opus-5-5). Prompt: same as the method paragraph of Sec. 2.2, rewritten after
 % "paragraph mention many details can be dropped", "we can set baseline or define it first", "update paragraph".
 % Sources: experiments/00-04 READMEs.
+% 3,237 corrected to 3,233 (batch 4, 64 banks, evidence.md E6) by Claude Opus 5.5 (claude-opus-5-5). Prompt: "yes for 2, 3, 4".
 
 Our baseline is a generic $8{\times}8$ output-stationary array of 64 PEs with 4-bit MACs in LUTs, which runs
 the layers in turn from a 16\,KiB global buffer over 64-bit ports. Built at 100\,MHz, it takes 84,048 cycles
 per image. The best single array is OS $32{\times}32$ at 4,032 cycles per image; OS also beats WS on the
 baseline. The convolutions are compute-bound, while FC1 is bandwidth-bound: it falls from 1,040 to 65 cycles
-from 4 to 64 BRAM banks. Batching four images reuses the FC1 weights and gives 3,237 cycles. One array per
+from 4 to 64 BRAM banks. Batching four images reuses the FC1 weights and gives 3,233 cycles. One array per
 layer, each with its best dataflow, does better without batching: 1,728 cycles per image, $1.9\times$ the
 batched single array (\cref{tab:modeled-designs}).
 
@@ -413,7 +414,7 @@ between stages halves the latency of one image (2,660 to 1,358 cycles).
     Design step & Cycles & Images/s & DSP & LUT & BRAM36 \\
     \midrule
     Best single array ($32{\times}32$, OS) & 4,032 & 24.8k & -- & & \\
-    Whole network on chip, batch 4 & 3,237 & 30.9k & -- & & \\
+    Whole network on chip, batch 4 & 3,233 & 30.9k & -- & & \\
     One array per layer, pipelined & 1,728 & 57.9k & 2,304 & & \\
     Four MACs per DSP ($2{\times}2$) & 432 & 231.5k & 2,112 & & \\
     Rows between stages & 432 & 231.5k & 2,112 & & \\
