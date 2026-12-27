@@ -78,6 +78,18 @@ The tables above use the core alone. This one adds the AXI DMA path to external 
 
 Batch 1 takes 0.00681 ms from the first read address to the last write response, against 0.00634 ms from the first pixel to the logits of the core. The memory is a simulation model; power excludes it, its controller and the processor.
 
+## DSP packing ablation
+
+One block of four PEs with the parameters of RTL V2, post-route. Power, energy and slack of the block must not be scaled to an accelerator; only the DSP count carries over: 4,608 multipliers with one DSP each would not fit the 2,520 of the chip.
+
+| Metric | Packing on | Packing off |
+| --- | ---: | ---: |
+| Multipliers | 144 | 144 |
+| DSP48E2 | 36 | 144 |
+| LUT / FF | 824 / 1,423 | 768 / 1,439 |
+| Setup / hold slack at 4 ns, ns | +1.106 / +0.039 | +1.341 / +0.047 |
+| Dynamic power, block / its DSPs, W | 0.083 / 0.024 | 0.173 / 0.110 |
+
 ## Basis of the figures
 
 - **Timing boundary.** GPU images are already in GPU memory, so its latency has no input transfer. The closest RTL figure is last pixel to logits.
