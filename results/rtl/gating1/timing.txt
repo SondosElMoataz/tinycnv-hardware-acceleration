@@ -3,4 +3,4 @@ part xczu9eg-ffvb1156-2-e
 zero_gating 1
 period_ns 10
 wns_ns 0.766
-saif /home/aliaagheis/master-study/arch/tinycnv-hardware-acceleration/build/rtl/net_gating1.saif
+saif build/rtl/net_gating1.saif

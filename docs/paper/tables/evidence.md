@@ -40,7 +40,7 @@ Top-1 accuracy on the 10,000 test images (M):
 | W4A4 Brevitas | In the integer comparison | 81.54% | `results/seed42-v1/integer-test.json` |
 | **W4A4 integer model** | Reference of all hardware; 9,978 of 10,000 predictions equal Brevitas | **81.62%** | `results/seed42-v1/integer-test.json` |
 
-The pipeline RTL (12) was simulated on all 10,000 test images: 81.62%, all logits equal the integer reference (`origin/main:experiments/12-pipeline-rtl/results/pipeline/accuracy.json`, commit 6b21b80, not on this branch yet). The accuracy of the other FPGA designs is the integer model's. Images compared are in E10.
+The pipeline RTL (12) was simulated on all 10,000 test images: 81.62%, all logits equal the integer reference (`experiments/12-pipeline-rtl/results/pipeline/accuracy.json`). The accuracy of the other FPGA designs is the integer model's. Images compared are in E10.
 
 ## E2 Quantization
 

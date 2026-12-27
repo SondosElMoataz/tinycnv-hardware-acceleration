@@ -154,3 +154,9 @@ rebuild. The power window starts after them.
 
 The bus register on the worst path (Conv2 → Conv3) was tried. The rerun was stopped for FINN at an intermediate
 routing result of +0.007 ns, so the register was removed and the results above are for the first build (`results/pipeline_v1_no_bus_register/`).
+
+## Accuracy on the full test set (`run.py pipeline_accuracy`)
+
+All 10,000 CIFAR-10 test images through the RTL in Verilator (`tb/tb_accuracy.sv`, 250 images per simulation, 8 at
+once, about 3 min): **top-1 81.62 %**, and the logits of all 10,000 images equal the integer reference bit for bit
+(`results/pipeline/accuracy.json`).

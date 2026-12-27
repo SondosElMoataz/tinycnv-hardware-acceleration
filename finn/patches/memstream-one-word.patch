@@ -1,0 +1,18 @@
+AI-written: Claude Opus 5.5 (claude-opus-5-5). Prompt: "yes patch fix and run it"
+A one-word memstream (all weights of a layer in one word, e.g. Conv1 of e12_max) is built as registers, and
+Vivado drops its INIT_FILE contents: the weights become 0 in the netlist. Two words keep it a memory with its contents.
+
+diff --git a/finn-rtllib/memstream/hdl/memstream.sv b/finn-rtllib/memstream/hdl/memstream.sv
+index 8d99ca2..22a0340 100644
+--- a/finn-rtllib/memstream/hdl/memstream.sv
++++ b/finn-rtllib/memstream/hdl/memstream.sv
+@@ -187,7 +187,8 @@ module memstream #(
+ 	data_t  Dat3 = 'x; /* absorbed register */
+ 	if(1) begin : blkMem
+ 		(* RAM_STYLE = RAM_STYLE *)
+-		data_t  Mem[SETS*DEPTH];
++		// tinycnv patch: a one-word Mem is built as registers and Vivado drops its INIT_FILE contents (weights become 0).
++		data_t  Mem[SETS*DEPTH < 2? 2 : SETS*DEPTH];
+ 
+ 		// Optional Memory Initialization
+ 		if(INIT_FILE != "")  initial $readmemh(INIT_FILE, Mem);

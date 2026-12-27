@@ -1,0 +1,33 @@
+% AI-written: Claude Opus 5.5 (claude-opus-5-5). Prompt: "I am thinking of adding Finn vs ours table or diagram or
+% histogram plot I dont know be creative"
+% Busy cycles per image of each layer. FINN highest-throughput folding: MVAU cycles from FINN's estimate
+% (results/finn/v2_throughput_optimized/analytical_estimate/estimate_layer_cycles.json); its interval, 1,157 cycles,
+% is set by the Conv1 input window generator (1,158). Layer pipeline: experiment 12 schedule (Conv1 4 positions/cycle,
+% Conv2 1 position/cycle, Conv3 8 cycles per position pair, FC1 4 inputs/cycle, FC2 1 cycle).
+\begin{tikzpicture}
+\begin{axis}[
+    scale only axis, width=0.78\columnwidth, height=3.6cm,
+    xbar=0pt, bar width=5pt,
+    xmin=0, xmax=1400,
+    ytick=data, y dir=reverse,
+    yticklabels={Conv1, Conv2, Conv3, FC1, FC2},
+    yticklabel style={font=\scriptsize}, xticklabel style={font=\scriptsize},
+    xlabel={Cycles per image}, xlabel style={font=\footnotesize},
+    axis lines*=left, axis line style={black!45}, xmajorgrids, grid style={black!10},
+    tick align=outside, y tick style={draw=none},
+    enlarge y limits=0.15, clip=false,
+    nodes near coords style={font=\scriptsize, text=black},
+    legend style={font=\scriptsize, draw=none, at={(0.5,-0.32)}, anchor=north, legend columns=2}, reverse legend,
+    legend image code/.code={\draw[#1] (0cm,-0.08cm) rectangle (0.25cm,0.08cm);},
+]
+\addplot[fill=blue!10, draw=blue!60!black, nodes near coords] coordinates {(1024,0) (1024,1) (1152,2) (512,3) (10,4)};
+\addplot[fill=orange!22, draw=orange!85!black] coordinates {(256,0) (256,1) (256,2) (256,3) (1,4)};
+\legend{{FINN, highest throughput}, Ours}
+
+% Interval of each design: one image leaves every so many cycles.
+\draw[blue!60!black, densely dashed] (axis cs:1157,-0.6) -- (axis cs:1157,4.6)
+    node[pos=0, anchor=south, font=\scriptsize, text=black] {FINN interval 1,157};
+\draw[orange!85!black, densely dashed] (axis cs:256,-0.6) -- (axis cs:256,4.6)
+    node[pos=0, anchor=south, font=\scriptsize, text=black] {Our interval 256};
+\end{axis}
+\end{tikzpicture}

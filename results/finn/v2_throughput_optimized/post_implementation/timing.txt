@@ -1,0 +1,6 @@
+vivado_version 2026.2
+part xczu9eg-ffvb1156-2-e
+target_period_ns 3.0
+period_ns 3.000
+wns_ns 0.409
+whs_ns 0.007

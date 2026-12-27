@@ -1,0 +1,43 @@
+input file: timeloop/arch/m2/rs12x8l9crs/tinycnv.yaml
+input file: timeloop/arch/m2/rs12x8l9crs/ert.yaml
+input file: timeloop/prob/m2/rs12x8l9crs/conv1_rgb8.yaml
+input file: timeloop/constraints/m2/hardware_rgb8_acc.yaml
+input file: timeloop/constraints/m2/rs12x8l9crs/rs_conv1_rgb8.yaml
+input file: timeloop/mapper/mapper_m2.yaml
+  _______                __                
+ /_  __(_)___ ___  ___  / /___  ____  ____ 
+  / / / / __ `__ \/ _ \/ / __ \/ __ \/ __ \
+ / / / / / / / / /  __/ / /_/ / /_/ / /_/ /
+/_/ /_/_/ /_/ /_/\___/_/\____/\____/ .___/ 
+                                  /_/      
+
+Problem configuration complete.
+Found Accelergy ERT (energy reference table), replacing internal energy model.
+Architecture configuration complete.
+Sparse optimization configuration complete.
+Using threads = 2
+Mapper configuration complete.
+Initializing Index Factorization subspace.
+  Factorization options along problem dimension C = 1
+  Factorization options along problem dimension M = 3
+  Factorization options along problem dimension R = 1
+  Factorization options along problem dimension S = 1
+  Factorization options along problem dimension N = 1
+  Factorization options along problem dimension P = 3
+  Factorization options along problem dimension Q = 1
+  Factorization options along problem dimension B = 1
+Mapspace Dimension [IndexFactorization] Size: 9
+Mapspace Dimension [LoopPermutation] Size: 106562062388507443200000
+Mapspace Dimension [Spatial] Size: 1
+Mapspace Dimension [DatatypeBypass] Size: 1
+Mapspace split! Per-split Mapping Dimension [IndexFactorization] Size: 5 Residue: 1
+Mapspace construction complete.
+Search configuration complete.
+[  0] Utilization = 1.00 | pJ/Compute =    0.326 | L6[WIO] B1 - L5[W] B1 - L4[IO] M4 P4 - L3[O] B2 Q32 M4Y R3Y P8X - L2[O] B1 S3X C3X - L1[W] B1 - L0[I] B1 
+[  1] Utilization = 1.00 | pJ/Compute =    0.326 | L6[WIO] B1 - L5[W] M2 - L4[IO] M2 P4 - L3[O] B2 Q32 M4Y R3Y P8X - L2[O] B1 S3X C3X - L1[W] B1 - L0[I] B1 
+[  1] STATEMENT: 500 suboptimal mappings found since the last upgrade, terminating search.
+[  0] STATEMENT: 500 suboptimal mappings found since the last upgrade, terminating search.
+
+
+Summary stats for best mapping found by mapper:
+  Utilization = 1.00 | pJ/Compute =    0.326

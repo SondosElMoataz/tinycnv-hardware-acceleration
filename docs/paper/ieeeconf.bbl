@@ -23,28 +23,13 @@
 \bibitem{krizhevsky2009cifar}
 A.~Krizhevsky, ``Learning multiple layers of features from tiny images,'' University of Toronto, Tech. Rep., 2009.
 
-\bibitem{brevitas}
+\bibitem{amd2025ds891}
 \BIBentryALTinterwordspacing
-G.~Franco, P.~Monteagudo-Lago, I.~Colbert, A.~Pappalardo, and N.~J. Fraser, ``{Xilinx/brevitas},'' 2026. [Online]. Available: \url{https://doi.org/10.5281/zenodo.3333552}
-\BIBentrySTDinterwordspacing
-
-\bibitem{williams2009roofline}
-S.~Williams, A.~Waterman, and D.~Patterson, ``Roofline: An insightful visual performance model for multicore architectures,'' \emph{Communications of the ACM}, vol.~52, no.~4, pp. 65--76, 2009.
-
-\bibitem{nvidia2019t4}
-\BIBentryALTinterwordspacing
-{NVIDIA}, \emph{{NVIDIA T4} Tensor Core {GPU} Datasheet}, NVIDIA, 2019. [Online]. Available: \url{https://www.nvidia.com/content/dam/en-zz/Solutions/Data-Center/tesla-t4/t4-tensor-core-datasheet-951643.pdf}
-\BIBentrySTDinterwordspacing
-
-\bibitem{nvidia2020t4brief}
-\BIBentryALTinterwordspacing
-------, \emph{{NVIDIA T4 70W} Low Profile {PCIe} {GPU} Accelerator: Product Brief}, NVIDIA, 2020. [Online]. Available: \url{https://www.nvidia.com/content/dam/en-zz/Solutions/Data-Center/tesla-t4/t4-tensor-core-product-brief.pdf}
+{AMD}, \emph{Zynq {UltraScale+} {MPSoC} Data Sheet: Overview}, AMD, {DS891}. [Online]. Available: \url{https://docs.amd.com/v/u/en-US/ds891-zynq-ultrascale-plus-overview}
 \BIBentrySTDinterwordspacing
 
 \bibitem{amd2025ug579}
-\BIBentryALTinterwordspacing
-{AMD}, \emph{{UltraScale} Architecture {DSP} Slice User Guide}, AMD, {UG579}. [Online]. Available: \url{https://docs.amd.com/r/en-US/ug579-ultrascale-dsp}
-\BIBentrySTDinterwordspacing
+------, \emph{{UltraScale} Architecture {DSP} Slice User Guide}, AMD, {UG579}.
 
 \bibitem{parashar2019timeloop}
 A.~Parashar, P.~Raina, Y.~S. Shao, Y.-H. Chen, V.~A. Ying \emph{et~al.}, ``Timeloop: A systematic approach to {DNN} accelerator evaluation,'' in \emph{Proc. IEEE Int. Symp. Performance Analysis of Systems and Software (ISPASS)}, 2019.
@@ -56,7 +41,7 @@ Y.-H. Chen, J.~Emer, and V.~Sze, ``Eyeriss: A spatial architecture for energy-ef
 Y.~Shen, M.~Ferdman, and P.~Milder, ``Maximizing {CNN} accelerator efficiency through resource partitioning,'' in \emph{Proc. ACM/IEEE Int. Symp. Computer Architecture (ISCA)}, 2017.
 
 \bibitem{venieris2016fpgaconvnet}
-S.~I. Venieris and C.-S. Bouganis, ``fpgaconvnet: A framework for mapping convolutional neural networks on {FPGAs},'' in \emph{Proc. IEEE Int. Symp. Field-Programmable Custom Computing Machines (FCCM)}, 2016.
+S.~I. Venieris and C.-S. Bouganis, ``{fpgaConvNet}: A framework for mapping convolutional neural networks on {FPGAs},'' in \emph{Proc. IEEE Int. Symp. Field-Programmable Custom Computing Machines (FCCM)}, 2016.
 
 \bibitem{zhang2018dnnbuilder}
 X.~Zhang \emph{et~al.}, ``{DNNBuilder}: an automated tool for building high-performance {DNN} hardware accelerators for {FPGAs},'' in \emph{Proc. IEEE/ACM Int. Conf. Computer-Aided Design (ICCAD)}, 2018.
@@ -91,5 +76,23 @@ Y.~Umuroglu, N.~J. Fraser, G.~Gambardella, M.~Blott, P.~Leong \emph{et~al.}, ``{
 
 \bibitem{blott2018finnr}
 M.~Blott, T.~B. Preu{\ss}er, N.~J. Fraser, G.~Gambardella, K.~O'Brien \emph{et~al.}, ``{FINN-R}: An end-to-end deep-learning framework for fast exploration of quantized neural networks,'' \emph{ACM Trans. Reconfigurable Technol. Syst.}, 2018.
+
+\bibitem{brevitas}
+\BIBentryALTinterwordspacing
+G.~Franco, P.~Monteagudo-Lago, I.~Colbert, A.~Pappalardo, and N.~J. Fraser, ``{Xilinx/brevitas},'' 2026. [Online]. Available: \url{https://doi.org/10.5281/zenodo.3333552}
+\BIBentrySTDinterwordspacing
+
+\bibitem{williams2009roofline}
+S.~Williams, A.~Waterman, and D.~Patterson, ``Roofline: An insightful visual performance model for multicore architectures,'' \emph{Communications of the ACM}, vol.~52, no.~4, pp. 65--76, 2009.
+
+\bibitem{nvidia2019t4}
+\BIBentryALTinterwordspacing
+{NVIDIA}, \emph{{NVIDIA T4} Tensor Core {GPU} Datasheet}, NVIDIA, 2019. [Online]. Available: \url{https://www.nvidia.com/content/dam/en-zz/Solutions/Data-Center/tesla-t4/t4-tensor-core-datasheet-951643.pdf}
+\BIBentrySTDinterwordspacing
+
+\bibitem{nvidia2020t4brief}
+\BIBentryALTinterwordspacing
+------, \emph{{NVIDIA T4 70W} Low Profile {PCIe} {GPU} Accelerator: Product Brief}, NVIDIA, 2020. [Online]. Available: \url{https://www.nvidia.com/content/dam/en-zz/Solutions/Data-Center/tesla-t4/t4-tensor-core-product-brief.pdf}
+\BIBentrySTDinterwordspacing
 
 \end{thebibliography}

@@ -242,6 +242,55 @@ def pipeline_power():
                          capture_output=True, text=True).stdout, flush=True)
 
 
+def pipeline_accuracy():
+    """All CIFAR-10 test images through the RTL (Verilator), chunks of at most 255 images; top-1 against the labels and
+    logits against the integer reference. Prompt: "can we run it RTL accuracy on the full 10,000 test images"."""
+    import json
+    from concurrent.futures import ThreadPoolExecutor
+    import torch
+    sys.path.insert(0, str(Path.cwd()))
+    from model.data import build_cifar10_datasets
+    from model.integer_reference import IntegerTinyCNV, load_reference
+    acc, work = cfg["accuracy"], build / "pipeline/accuracy"
+    shutil.rmtree(work, ignore_errors=True)
+    call(["verilator", "--binary", "--timing", "-j", "8", "-Wno-fatal", "-Wno-WIDTH", "-Wno-UNOPTFLAT", "--top-module", "tb_accuracy",
+          "-MAKEFLAGS", "OPT_FAST=-O1 OPT_SLOW=-O0 OPT_GLOBAL=-O1", "--Mdir", work, *pipeline_sources(), here / "tb/tb_accuracy.sv"],
+         work / "compile.log")
+    model, checkpoint = load_reference()
+    integer = IntegerTinyCNV(model)
+    test = build_cifar10_datasets(Path("data"), config=checkpoint["data_config"], seed=checkpoint["training_config"]["seed"])["test"]
+    count, chunk = acc["images"], acc["chunk"]
+    pixels = torch.stack([torch.round(test[i][0] * 255).to(torch.uint8) for i in range(count)])
+    labels = torch.tensor([test[i][1] for i in range(count)])
+    golden = torch.cat([integer.forward(pixels[i:i + 500])["fc2"].sums for i in range(0, count, 500)]).long()
+
+    def run(start):
+        n = min(chunk, count - start)
+        hexfile = work / f"pixels_{start}.hex"
+        hexfile.write_text("".join(f"{v:02x}\n" for v in pixels[start:start + n].flatten().tolist()))
+        out = subprocess.run([work / "Vtb_accuracy", f"+PIXELS={hexfile}", f"+IMAGES={n}"], capture_output=True, text=True).stdout
+        hexfile.unlink()
+        rows = [l.split()[1:] for l in out.splitlines() if l.startswith("logits")]
+        return start, {start + int(r[0]): [int(v) for v in r[1:]] for r in rows}
+
+    rtl = {}
+    with ThreadPoolExecutor(acc["jobs"]) as pool:
+        for start, got in pool.map(run, range(0, count, chunk)):
+            rtl.update(got)
+            print(f"images {start}..{start + len(got) - 1} done", flush=True)
+    done = sorted(rtl)
+    logits = torch.tensor([rtl[i] for i in done])
+    idx = torch.tensor(done)
+    facts = {"images": count, "simulated": len(done),
+             "top1_rtl": (logits.argmax(1) == labels[idx]).float().mean().item(),
+             "top1_integer_reference": (golden.argmax(1) == labels).float().mean().item(),
+             "logits_equal_reference": int((logits == golden[idx]).all(1).sum())}
+    print(facts, flush=True)
+    (results / "pipeline").mkdir(parents=True, exist_ok=True)
+    (results / "pipeline/accuracy.json").write_text(json.dumps(facts, indent=2) + "\n")
+
+
 for step in sys.argv[2:]:
     {"vectors": vectors, "sim": sim, "vivado": vivado, "pipeline_generate": pipeline_generate, "pipeline_sim": pipeline_sim,
-     "pipeline_vivado": pipeline_vivado, "pipeline_power": pipeline_power}[step]()
+     "pipeline_vivado": pipeline_vivado, "pipeline_power": pipeline_power,
+     "pipeline_accuracy": pipeline_accuracy}[step]()

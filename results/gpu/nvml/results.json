@@ -1,7 +1,7 @@
 {
   "created_utc": "2026-12-12T22:25:10+00:00",
   "command": [
-    "/kaggle/working/tinycnv-hardware-acceleration/gpu/benchmark.py",
+    "gpu/benchmark.py",
     "--power",
     "nvml",
     "--output",
@@ -68,7 +68,7 @@
     {
       "model": "fp32",
       "model_class": "TinyCNV",
-      "checkpoint": "/kaggle/working/tinycnv-hardware-acceleration/artifacts/seed42-v1/fp32/best.pt",
+      "checkpoint": "artifacts/seed42-v1/fp32/best.pt",
       "checkpoint_sha256": "1af3f822ac83648b188ba4a473d771ff466ba069e8e6b9a10dddc41955985903",
       "batch_size": 1,
       "images": 10000,
@@ -1515,7 +1515,7 @@
     {
       "model": "fp32",
       "model_class": "TinyCNV",
-      "checkpoint": "/kaggle/working/tinycnv-hardware-acceleration/artifacts/seed42-v1/fp32/best.pt",
+      "checkpoint": "artifacts/seed42-v1/fp32/best.pt",
       "checkpoint_sha256": "1af3f822ac83648b188ba4a473d771ff466ba069e8e6b9a10dddc41955985903",
       "batch_size": 64,
       "images": 10000,
@@ -2495,7 +2495,7 @@
     {
       "model": "w4a4",
       "model_class": "QuantTinyCNV",
-      "checkpoint": "/kaggle/working/tinycnv-hardware-acceleration/artifacts/seed42-v1/w4a4/best.pt",
+      "checkpoint": "artifacts/seed42-v1/w4a4/best.pt",
       "checkpoint_sha256": "88869487bb6a106b74271bff53f2df8e525b97812f1eea9fab96c0dc118e2bed",
       "batch_size": 1,
       "images": 10000,
@@ -24671,7 +24671,7 @@
     {
       "model": "w4a4",
       "model_class": "QuantTinyCNV",
-      "checkpoint": "/kaggle/working/tinycnv-hardware-acceleration/artifacts/seed42-v1/w4a4/best.pt",
+      "checkpoint": "artifacts/seed42-v1/w4a4/best.pt",
       "checkpoint_sha256": "88869487bb6a106b74271bff53f2df8e525b97812f1eea9fab96c0dc118e2bed",
       "batch_size": 64,
       "images": 10000,

@@ -1,0 +1,54 @@
+input file: timeloop/arch/explore/ws128x1l48crs/free.yaml
+input file: timeloop/arch/explore/ws128x1l48crs/free_ert.yaml
+input file: timeloop/prob/conv2.yaml
+input file: timeloop/constraints/explore/ws128x1l48crs/free_conv2.yaml
+input file: timeloop/mapper/mapper_free.yaml
+  _______                __                
+ /_  __(_)___ ___  ___  / /___  ____  ____ 
+  / / / / __ `__ \/ _ \/ / __ \/ __ \/ __ \
+ / / / / / / / / /  __/ / /_/ / /_/ / /_/ /
+/_/ /_/_/ /_/ /_/\___/_/\____/\____/ .___/ 
+                                  /_/      
+
+Problem configuration complete.
+Found Accelergy ERT (energy reference table), replacing internal energy model.
+Architecture configuration complete.
+Sparse optimization configuration complete.
+Using threads = 2
+Mapper configuration complete.
+Initializing Index Factorization subspace.
+  Factorization options along problem dimension C = 35
+  Factorization options along problem dimension M = 56
+  Factorization options along problem dimension R = 4
+  Factorization options along problem dimension S = 4
+  Factorization options along problem dimension N = 1
+  Factorization options along problem dimension P = 35
+  Factorization options along problem dimension Q = 35
+Mapspace Dimension [IndexFactorization] Size: 38416000
+Mapspace Dimension [LoopPermutation] Size: 25401600
+Mapspace Dimension [Spatial] Size: 1
+Mapspace Dimension [DatatypeBypass] Size: 4
+Mapspace split! Per-split Mapping Dimension [IndexFactorization] Size: 19208000 Residue: 0
+Mapspace construction complete.
+Search configuration complete.
+[  1] Utilization = 1.00 | pJ/Compute =    0.275 | L6[WIO] Q1 - L5[W] Q1 - L4[IO] Q4 - L3[] S3 P2 Q4Y P2Y M16Y - L2[] P4 M2 R3X C16X - L1[W] Q1 - L0[I] Q1 
+[  1] Utilization = 1.00 | pJ/Compute =    0.260 | L6[WIO] Q1 - L5[W] Q1 - L4[IO] Q4 - L3[] S3 P2 Q4Y P2Y M16Y - L2[] M2 P4 R3X C16X - L1[W] Q1 - L0[I] Q1 
+[  0] Utilization = 1.00 | pJ/Compute =    0.299 | L6[WIO] Q1 - L5[W] Q1 - L4[IO] Q2 M4 - L3[] M2 Q2 R3 Q2Y P16Y M4Y - L2[] Q2 S3X C16X - L1[W] Q1 - L0[I] Q1 
+[  0] Utilization = 1.00 | pJ/Compute =    0.286 | L6[WIO] Q1 - L5[W] Q1 - L4[IO] P16 M2 - L3[] Q1 Q8Y M16Y - L2[] Q2 S3 R3X C16X - L1[W] Q1 - L0[I] Q1 
+[  0] Utilization = 1.00 | pJ/Compute =    0.269 | L6[WIO] Q1 - L5[W] Q1 - L4[IO] P16 M2 - L3[] Q1 Q8Y M16Y - L2[] S3 Q2 R3X C16X - L1[W] Q1 - L0[I] Q1 
+[  0] Utilization = 1.00 | pJ/Compute =    0.253 | L6[WIO] Q1 - L5[W] Q1 - L4[IO] M2 - L3[] Q2 S3 P4 Q2Y P4Y M16Y - L2[] Q4 R3X C16X - L1[W] Q1 - L0[I] Q1 
+[  0] Utilization = 1.00 | pJ/Compute =    0.252 | L6[WIO] Q1 - L5[W] Q1 - L4[IO] M2 - L3[] S3 Q2 P4 Q2Y P4Y M16Y - L2[] Q4 R3X C16X - L1[W] Q1 - L0[I] Q1 
+[  0] Utilization = 1.00 | pJ/Compute =    0.252 | L6[WIO] Q1 - L5[W] Q1 - L4[IO] Q4 P2 - L3[] S3 M4 Q4Y P8Y M4Y - L2[] M2 R3X C16X - L1[W] Q1 - L0[I] Q1 
+[  1] Utilization = 1.00 | pJ/Compute =    0.256 | L6[WIO] Q1 - L5[W] Q1 - L4[IO] Q1 - L3[] P8 R3 Q16Y M8Y - L2[] P2 M4 S3X C16X - L1[W] Q1 - L0[I] Q1 
+[  1] Utilization = 1.00 | pJ/Compute =    0.255 | L6[WIO] Q1 - L5[W] Q1 - L4[IO] Q4 - L3[] M2 S3 P2 Q4Y P2Y M16Y - L2[] P4 R3X C16X - L1[W] Q1 - L0[I] Q1 
+[  1] Utilization = 1.00 | pJ/Compute =    0.253 | L6[WIO] Q1 - L5[W] Q1 - L4[IO] Q1 - L3[] Q2 M2 Q8Y P16Y - L2[] S3 M16 R3X C16X - L1[W] Q1 - L0[I] Q1 
+[  1] Utilization = 1.00 | pJ/Compute =    0.252 | L6[WIO] Q1 - L5[W] Q1 - L4[IO] Q2 P2 - L3[] P2 Q2Y P2Y M32Y - L2[] S3 Q4 P2 R3X C16X - L1[W] Q1 - L0[I] Q1 
+[  0] Utilization = 1.00 | pJ/Compute =    0.246 | L6[WIO] Q1 - L5[W] Q1 - L4[IO] Q1 - L3[] R3 Q8Y P16Y - L2[] Q2 M32 S3X C16X - L1[W] Q1 - L0[I] Q1 
+[  1] Utilization = 1.00 | pJ/Compute =    0.246 | L6[WIO] Q1 - L5[W] Q1 - L4[IO] Q2 - L3[] S3 P4Y M32Y - L2[] Q8 P4 R3X C16X - L1[W] Q1 - L0[I] Q1 
+[  1] Utilization = 1.00 | pJ/Compute =    0.245 | L6[WIO] Q1 - L5[W] Q1 - L4[IO] Q1 - L3[] R3 P4 Q16 P4Y M32Y - L2[] Q1 S3X C16X - L1[W] Q1 - L0[I] Q1 
+[  0] STATEMENT: 1000 valid mappings found, terminating search.
+[  1] STATEMENT: 1000 valid mappings found, terminating search.
+
+
+Summary stats for best mapping found by mapper:
+  Utilization = 1.00 | pJ/Compute =    0.245

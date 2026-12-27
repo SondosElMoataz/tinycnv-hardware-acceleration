@@ -1,0 +1,12 @@
+# Convergence check of the Milestone 2 sweep (experiment E4): mapper_m2.yaml with an 8x larger, 8x more
+# patient search.
+mapper:
+  algorithm: random-pruned
+  optimization-metrics: [edp]
+  num-threads: 2
+  timeout: 10000            # consecutive invalid mappings before a thread stops
+  search-size: 32000
+  victory-condition: 4000
+  max-permutations-per-if-visit: 16
+  live-status: false
+  diagnostics: false

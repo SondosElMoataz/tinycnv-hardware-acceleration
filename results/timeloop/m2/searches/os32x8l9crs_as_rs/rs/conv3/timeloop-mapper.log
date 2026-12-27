@@ -1,0 +1,42 @@
+input file: timeloop/arch/m2/os32x8l9crs_as_rs/tinycnv.yaml
+input file: timeloop/arch/m2/os32x8l9crs_as_rs/ert.yaml
+input file: timeloop/prob/m2/os32x8l9crs_as_rs/conv3.yaml
+input file: timeloop/constraints/m2/hardware_acc.yaml
+input file: timeloop/constraints/m2/os32x8l9crs_as_rs/rs_conv3.yaml
+input file: timeloop/mapper/mapper_m2.yaml
+  _______                __                
+ /_  __(_)___ ___  ___  / /___  ____  ____ 
+  / / / / __ `__ \/ _ \/ / __ \/ __ \/ __ \
+ / / / / / / / / /  __/ / /_/ / /_/ / /_/ /
+/_/ /_/_/ /_/ /_/\___/_/\____/\____/ .___/ 
+                                  /_/      
+
+Problem configuration complete.
+Found Accelergy ERT (energy reference table), replacing internal energy model.
+Architecture configuration complete.
+Sparse optimization configuration complete.
+Using threads = 2
+Mapper configuration complete.
+Initializing Index Factorization subspace.
+  Factorization options along problem dimension C = 1
+  Factorization options along problem dimension M = 2
+  Factorization options along problem dimension R = 1
+  Factorization options along problem dimension S = 1
+  Factorization options along problem dimension N = 1
+  Factorization options along problem dimension P = 1
+  Factorization options along problem dimension Q = 1
+Mapspace Dimension [IndexFactorization] Size: 2
+Mapspace Dimension [LoopPermutation] Size: 3252016064102400000
+Mapspace Dimension [Spatial] Size: 1
+Mapspace Dimension [DatatypeBypass] Size: 1
+Mapspace split! Per-split Mapping Dimension [IndexFactorization] Size: 1 Residue: 0
+Mapspace construction complete.
+Search configuration complete.
+[  0] Utilization = 0.94 | pJ/Compute =    0.326 | L6[WIO] Q1 - L5[W] Q1 - L4[IO] M7 - L3[O] C11 Q8 M10Y R3Y P8X - L2[O] Q1 S3X C3X - L1[W] Q1 - L0[I] Q1 
+[  1] Utilization = 0.94 | pJ/Compute =    0.326 | L6[WIO] Q1 - L5[W] M7 - L4[IO] Q1 - L3[O] C11 Q8 M10Y R3Y P8X - L2[O] Q1 S3X C3X - L1[W] Q1 - L0[I] Q1 
+[  0] STATEMENT: 2000 valid mappings found, terminating search.
+[  1] STATEMENT: 2000 valid mappings found, terminating search.
+
+
+Summary stats for best mapping found by mapper:
+  Utilization = 0.94 | pJ/Compute =    0.326

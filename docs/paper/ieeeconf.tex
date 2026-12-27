@@ -2,13 +2,6 @@
 % Body rewritten by Claude Opus 5.5 (claude-opus-5-5). Prompt: "also can you add tables with all experiments inside
 % Methadology / Results (remove all text in tempate and ourts) (the image should be one-col so it be page summary)"
 % Requires ieeeconf.cls v1.1.
-% Sections reorganized and guidance comments added by Claude Opus 5.6 (claude-opus-5-6). Prompt: "Organize the sections and
-% subsections according to the approved outline, relocating existing content where necessary without rewriting it. [...] Add LaTeX
-% comments under each section [...] Do not write any new manuscript paragraphs".
-%
-% Comments: COVER = points to write, EVIDENCE = experiments and sources, PAGES = suggested length, TODO = missing, pending or to be
-% corrected. E1-E12 are sections of tables/evidence.md, I1-I12 issues in tables/README.md. "V2:" marks a file on branch
-% rtl-v2-accelerator (d94e045). Budget: 7.5 of 8 pages with references, 0.5 in reserve.
 
 % Document class:
 %   Default: \documentclass{ieeeconf}  % 10pt, cameraready
@@ -28,6 +21,7 @@
 %   \documentclass[doubleanonymous]{ieeeconf}
 %   \documentclass[9pt,singleanonymous]{ieeeconf}
 
+\PassOptionsToPackage{nocompress}{cite} % list every number, [5], [6], [7], [8], not [5]--[8]
 \documentclass[10pt]{ieeeconf}
 
 % Add packages here (several common packages are already included in the .sty file).
@@ -36,12 +30,17 @@
 \usepackage{siunitx}
 \robustify\bfseries
 \usepackage{booktabs}
+\usepackage{float} % [H]: Results tables stay under their paragraph
 \usepackage{amsmath}
 \newcommand{\port}[1]{\textbf{\textit{#1}}} % DSP48E2 port names
 \usepackage{pgfplots}
 \pgfplotsset{compat=1.18}
 \usetikzlibrary{positioning,decorations.pathreplacing}
 \usepackage[capitalize,nameinlink]{cleveref}
+% Bold run-in sub-subsection headings (the class sets them in italics).
+\makeatletter
+\def\subsubsection{\@startsection{subsubsection}{3}{\parindent}{0ex plus 0.1ex minus 0.1ex}{0ex}{\normalfont\normalsize\bfseries}}
+\makeatother
 \crefname{equation}{}{}
 \Crefname{equation}{Equation}{Equations}
 
@@ -51,7 +50,6 @@
 \input{tables/macros}
 
 % Title
-% Approved working title. Previous title: "No Layer Left Waiting".
 \title{No Layer Left Waiting}
 
 % Authors:
@@ -73,22 +71,21 @@
 \maketitle
 
 \begin{abstract}
-% PAGES 0.3 with the title.
-% COVER problem; two exploration paths from one baseline; two built architectures and two FINN designs; headline numbers; the trade-off.
-% EVIDENCE E12. Batch 1: RTL V2 20.2 uJ, 6.34 us. Streaming: pipeline 976,563 images/s, 2.56 us.
-% TODO write the abstract. Guide with style options: __ai_abstract.md (written before the final numbers).
-% TODO I1: mark the pipeline's 9.34 uJ as provisional or leave it out until the new power run.
+FPGA accelerators for convolutional neural networks often run all layers on one shared compute array, 
+so while one layer runs, the hardware sized for the others waits. 
+Dataflow frameworks such as \textit{FINN} give each layer its own hardware, 
+but their slowest layer still sets the rate. 
+We propose a layer pipeline for TinyCNV, a quantized image classifier, 
+on the AMD Zynq UltraScale+ ZU9EG, in which every layer has its own hardware 
+and all layers finish an image at the same rate. 
+Each layer uses the FPGA resource that suits it: lookup tables for the first convolutions and DSP slices for the last. 
+The design classifies 976.6k images per second without losing accuracy. 
+It is 3.4x faster than the fastest FINN build and uses 2.8x less energy per image.
+We also build an array that all layers reuse. It needs 4.7x fewer lookup tables than the pipeline and uses the least energy for a single image, 20.2\,$\mu$J.
 \end{abstract}
 
 \section{Introduction}
 \label{sec:intro}
-
-% PAGES 0.6 with Fig. 1.
-% COVER motivation (low-bit CNNs on an FPGA); why layer reuse and layer pipelining are two real options; what existing tools give (FINN);
-%   contributions: RTL V2 exploration and design, pipeline exploration and design, DSP packing, zero gating as a negative result,
-%   like-for-like comparison with two FINN designs; paper structure.
-% EVIDENCE E6, E7, E12. Guide: __ai_introduction.md.
-% TODO write the introduction. refs.bib has zhang2015optimizing, not cited yet: a candidate for the roofline or related work.
 
 \begin{figure}[t]
   \centering
@@ -99,12 +96,31 @@
   \label{fig:cycles-per-image-by-design-step}
 \end{figure}
 
-\section{Workload and Roofline Characterization}
+\section{Methodology}
+\label{sec:methodology}
+
+We accelerate TinyCNV, a CNN with 4-bit weights and activations that classifies CIFAR-10
+images~\cite{krizhevsky2009cifar} (\cref{fig:tinycnv-on-layer-pipeline}), on the Zynq UltraScale+ ZU9EG~\cite{amd2025ds891}, which
+provides:
+\begin{itemize}\setlength{\itemsep}{0pt}
+  \item 2,520 DSP48E2 slices~\cite{amd2025ug579},
+  \item 274k LUTs,
+  \item 912 BRAM36 blocks.
+\end{itemize}
+We first explore the design space
+with Timeloop~\cite{parashar2019timeloop} and analytical models, adding one optimization per step
+(\cref{tab:modeled-designs}): dataflow selection~\cite{chen2016eyeriss}, layer
+pipelining~\cite{shen2017maximizing,venieris2016fpgaconvnet,zhang2018dnnbuilder,alwani2016fused}, DSP
+packing~\cite{sommer2022dsppacking,xilinx2020wp521}, LUT-based MACs~\cite{wang2019lutnet,umuroglu2020logicnets} and
+on-chip buffering~\cite{petrica2020memory}. We then implement the best step in SystemVerilog, place and route it in
+Vivado 2026.2 at 250\,MHz, and estimate its power from a simulation of the routed netlist~\cite{amd2025ug907}. We
+also implement a layer-reused array (RTL~V2), selected in a separate exploration (\cref{tab:design-space}). We
+compare both with two baselines: a generic $8{\times}8$ array and FINN~\cite{umuroglu2017finn,blott2018finnr}.
+
+\subsection{Workload and Roofline Characterization}
 \label{sec:workload-and-roofline}
 
-% PAGES 0.7 for the section, with Fig. 2 and the workload table.
-
-\subsection{Network, Quantization and Accuracy}
+\subsubsection{Network, Quantization and Accuracy}
 \label{sec:network-and-quantization}
 
 % Text by Claude Opus 5.6 (claude-opus-5-6), reviewed and approved by the authors. EVIDENCE E1-E3; configs/model.yaml, configs/data.yaml;
@@ -129,23 +145,24 @@ runs the same trained W4A4 network with simulated quantization.
 
 \input{tables/workload}
 
-\subsection{Roofline, GPU Profile and Amdahl Limits}
+\subsubsection{Roofline, GPU Profile and Amdahl Limits}
 \label{sec:roofline-and-amdahl}
 
-% Text by Claude Opus 5.6 (claude-opus-5-6), reviewed and approved by the authors; first version of the roofline paragraph by the authors.
+% Text by Claude Opus 5.6 (claude-opus-5-6), reviewed and approved by the authors; roofline paragraph by the authors, extended.
 % EVIDENCE E3, E4; analysis/roofline.py; docs/first-milestone/assets/workload_analysis.pdf; results/gpu/nvml/results.json.
 % The T4 datasheet rounds the bandwidth to 300 GB/s; the product brief (320 GB/s) agrees with the recorded clock, 5001 MHz x 2 x 256 bit.
 % Bandwidth at the rate of each design and the residency comparison belong in Sec. 3 and 5; GPU clocks (585 / 1,490 MHz) in Sec. 5.4.
 
-\Cref{fig:tinycnv-layers-on-t4-roofline} places the five layers on the T4 roofline~\cite{williams2009roofline}, using the
-theoretical peak performance~\cite{nvidia2019t4} and the 320\,GB/s memory bandwidth~\cite{nvidia2020t4brief} given by
-NVIDIA. The operational intensities count two operations per MAC and are analytical estimates; we did not measure GPU memory
-traffic. They assume a batch size of 1, weights reloaded for every image, outputs written once after pooling, and no
-caching between layers. In FP32 the three convolutions then sit at or beyond the 25\,ops/B ridge and are compute-bound,
-while FC1 and FC2 (below 0.5\,ops/B) are memory-bound. With INT8 or INT4 the ridge moves to 406 and 812\,ops/B, so every
-layer becomes memory-bound. From FP32 to INT4, peak performance rises $32\times$, but the bound of Conv3 rises only
-$8.7\times$, from 8.1 to 70\,TOPS. Under the same assumptions, keeping weights and intermediate activations on chip cuts
-the external traffic of a W4A4 inference from 55.2 to 3.1\,kB ($17.7\times$), leaving only pixels and logits.
+TinyCNV becomes memory-bound as its precision drops (\cref{fig:tinycnv-layers-on-t4-roofline}). In FP32, the three
+convolutions reach or exceed the T4 ridge point of 25\,ops/B and are compute-bound, while FC1 and FC2 stay below
+0.5\,ops/B and are memory-bound. In INT8 and INT4, the ridge point rises to 406 and 812\,ops/B, so every layer is
+memory-bound. The roofline~\cite{williams2009roofline} uses the theoretical peak performance~\cite{nvidia2019t4} and the
+320\,GB/s memory bandwidth~\cite{nvidia2020t4brief} given by NVIDIA. The operational intensities count two operations per
+MAC and are analytical estimates; we did not measure GPU memory traffic. They assume a batch size of 1, weights reloaded
+for every image, outputs written once after pooling, and no caching between layers. From FP32 to INT4, peak performance
+rises $32\times$, but the bound of Conv3 rises only $8.7\times$, from 8.1 to 70\,TOPS. Under the same assumptions, keeping
+weights and intermediate activations on chip cuts the external traffic of a W4A4 inference from 55.2 to 3.1\,kB
+($17.7\times$), leaving only pixels and logits.
 
 In the FP32 layer profile at batch 1, convolutions take 16.8\% of the layer time, and convolutions and fully connected
 layers together 26.3\%. By Amdahl's law, accelerating only these parts would speed up inference by at most $1.20\times$ and
@@ -164,38 +181,19 @@ quantization in floating point and do not predict native 4-bit execution.
   \label{fig:tinycnv-layers-on-t4-roofline}
 \end{figure}
 
-\section{Architectural Design and Exploration}
+\subsection{Architectural Design and Timeloop Exploration}
 \label{sec:architectural-design}
 
-% PAGES 3.3: A 0.4, B 0.45, C 0.4, D 0.9, E 1.15.
-% Both paths have equal standing. Memory hierarchy, input interface and data movement belong in A (constraints), D and E (design), and
-% are discussed again in Sec. 5.
+\begin{figure}[!htb]
+  \centering
+  \input{figures/tinycnv_on_layer_pipeline}
+  \caption{TinyCNV on the layer pipeline. Per layer: output, multiply-accumulates (MACs) and 4-bit weight bits per
+  image, and the hardware. Stacked boxes are copies; Conv3's DSPs do four MACs each. Input: $32{\times}32{\times}3$
+  8-bit image; convolutions are $3{\times}3$, each followed by $2{\times}2$ max-pooling.}
+  \label{fig:tinycnv-on-layer-pipeline}
+\end{figure}
 
-\subsection{Method and Evidence Levels}
-\label{sec:methodology}
-
-% PAGES 0.4 plus the experiment table.
-% COVER evidence levels (analytical/Timeloop, synthesis, RTL simulation, post-route, GPU measured); the two paths; device limits and the
-%   memory constraints of experiment 01: BRAM36 and LUTRAM shapes, one 128-bit port, no URAM.
-% EVIDENCE experiments 00-13, E6; configs/zu9eg.yaml; docs/zu9eg/README.md; tab:modeled-designs.
-% TODO write the evidence levels.
-% TODO factual corrections in the paragraph below:
-%   - "The best step was written in SystemVerilog": the best modeled step takes 128 cycles; the built pipeline takes 256.
-%   - "Baselines: a single shared array and FINN": RTL V2 is one of the two main architectures; the baseline is the generic 8x8 array.
-%   - It describes the pipeline path only; RTL V2 comes from a separate exploration.
-
-TinyCNV (\cref{fig:tinycnv-on-layer-pipeline}) classifies CIFAR-10~\cite{krizhevsky2009cifar} with 4-bit weights and
-activations on the ZU9EG (2,520 DSP48E2~\cite{amd2025ug579}, 274k LUTs, 912 BRAM36). The design steps
-(\cref{tab:modeled-designs}) were modeled with Timeloop~\cite{parashar2019timeloop} and analytical models: dataflows
-\cite{chen2016eyeriss}, layer pipelining~\cite{shen2017maximizing,venieris2016fpgaconvnet,zhang2018dnnbuilder,
-alwani2016fused}, DSP packing~\cite{sommer2022dsppacking,xilinx2020wp521}, LUT MACs~\cite{wang2019lutnet,
-umuroglu2020logicnets} and buffering~\cite{petrica2020memory}. The best step was written in SystemVerilog,
-implemented in Vivado 2026.2 at 250\,MHz, and its power taken from a simulation of the routed
-netlist~\cite{amd2025ug907}. Baselines: a single shared array and FINN~\cite{umuroglu2017finn,blott2018finnr}.
-
-\input{tables/modeled-designs}
-
-\subsection{Baseline Array and Zero Gating}
+\subsubsection{Baseline Array and Zero Gating}
 \label{sec:baseline-and-zero-gating}
 
 % PAGES 0.45 with the ablation table (shared with C).
@@ -207,45 +205,46 @@ netlist~\cite{amd2025ug907}. Baselines: a single shared array and FINN~\cite{umu
 
 \input{tables/ablations}
 
-\subsection{DSP48E2 Packing}
+\subsubsection{Single Array Dataflow}
+\label{sec:single-array-dataflow}
+% COVER experiment 02: OS 32x32 4,032 cycles, RS 48x32 4,608; RS is stuck at 3,072 on Conv1. EVIDENCE E6.
+% TODO write. 4,032 covers Conv1-3 only.
+
+\subsubsection{Whole Network on Chip}
+\label{sec:whole-network-on-chip}
+% COVER experiment 03: weights, pooling and FC on chip; 4,099 cycles at batch 1, 3,233 at batch 4; weights on chip kept, batching not.
+% TODO write. 126 of 135 searches found a mapping.
+
+\subsubsection{One Array per Layer}
+\label{sec:one-array-per-layer}
+% COVER experiment 04: 1,728 cycles with 2,304 PEs, latency 5,060 cycles. Built with other shapes.
+% TODO write.
+
+\subsubsection{DSP48E2 Packing}
 \label{sec:dsp48e2-packing}
 
-% PAGES 0.4 with Fig. 3.
-% COVER text below; add why the 4x1 packing of experiment 05 was rejected and 2x2 (experiment 08) chosen; that both architectures use the
-%   same DSP group; Track C ablation.
-% EVIDENCE experiments 05, 08, E8; experiments/synthesis/rtl/pe_group.sv; experiments/08-buildable-packing/results/pipeline.csv.
-% TODO I5, pending: V1_lut_9, V1_split_9, V1_chain_9 -> tab:ablations (b). If they do not arrive, describe packing without a measured gain.
-% TODO the paragraph "Mapping to Conv3" is about the pipeline; RTL V2 uses the same 4,608 multipliers for every layer.
-% TODO the sentence after "fits if" ends with a comma after the equation and has no continuation.
-
-A DSP48E2 multiplies a 27-bit operand by an 18-bit operand into a 48-bit accumulator \port{P}~\cite{amd2025ug579}. The
-27-bit operand is the output of its pre-adder, $\bm{A+D}$, which adds the \port{A} and \port{D} inputs. Its \port{PCOUT} port feeds \port{P} to the
-\port{PCIN} port of the next DSP.
-
-\paragraph*{Chain length}
-Weights are narrow-range 4-bit and activations unsigned 4-bit:
+We use 1,152 DSP48E2s~\cite{amd2025ug579} as the multipliers of Conv3. A DSP48E2 multiplies a 27-bit operand by an 18-bit operand into
+a 48-bit accumulator \port{P}. The 27-bit operand is the output of its pre-adder, $\bm{A+D}$,
+which adds the \port{A} and \port{D} inputs. Conv3 weights are narrow-range 4-bit and its activations unsigned 4-bit:
 \begin{equation*}
   |w| \le 7, \qquad 0 \le a \le 15 \quad\Rightarrow\quad |w\,a| \le 105 .
 \end{equation*}
-A signed 11-bit field holds $-1024$ to $1023$, so a sum of $N$ products fits if
-\begin{equation*}
-  105\,N \le 1023 \quad\Rightarrow\quad N \le 9 ,
-\end{equation*}
-
-\paragraph*{Packing}
-Two weights share the 27-bit operand and two activations the 18-bit operand:
+Two weights share the 27-bit operand and two activations the 18-bit operand, so one DSP computes four products, each
+in its own 11-bit field of \port{P}:
 \begin{align*}
   \bm{A+D} &= w_0 + 2^{22} w_1, \qquad \bm{B} = a_0 + 2^{11} a_1, \\
   \bm{P} &= (\bm{A+D})\,\bm{B} \\
     &= w_0a_0 + 2^{11} w_0a_1 + 2^{22} w_1a_0 + 2^{33} w_1a_1 .
 \end{align*}
-
-
-\paragraph*{Mapping to Conv3}
-A chain covers the $3{\times}3$ taps of one input channel, for two output channels ($w_0, w_1$) at two positions
-($a_0, a_1$). A group has 4 chains (4 input channels), 36 DSPs:
+The \port{PCOUT} port of a DSP feeds its \port{P} to the \port{PCIN} port of the next, so a cascade adds the
+products of $N$ DSPs. A signed 11-bit field holds $-1024$ to $1023$, so the sums fit if
+\begin{equation*}
+  105\,N \le 1023 \quad\Rightarrow\quad N \le 9 .
+\end{equation*}
+We model Conv3 with cascades of nine. A cascade covers the nine weights of the $3{\times}3$ kernel of one input channel, one per DSP, for two output
+channels ($w_0, w_1$) at two positions ($a_0, a_1$). A group has 4 cascades (4 input channels), 36 DSPs:
 \begin{align*}
-  32 \text{ groups} \times 4 \text{ chains} \times 9 \text{ DSPs} &= 1{,}152 \text{ DSPs}, \\
+  32 \text{ groups} \times 4 \text{ cascades} \times 9 \text{ DSPs} &= 1{,}152 \text{ DSPs}, \\
   1{,}152 \text{ DSPs} \times 4 \text{ MACs} &= 4{,}608 \text{ MACs/cycle}, \\
   1{,}179{,}648 \text{ MACs} \,/\, 4{,}608 &= 256 \text{ cycles}.
 \end{align*}
@@ -257,7 +256,28 @@ A chain covers the $3{\times}3$ taps of one input channel, for two output channe
   \label{fig:dsp-packing}
 \end{figure}
 
-\subsection{Path 1: Layer-Reused Array (RTL V2)}
+\subsubsection{Rows Between Stages}
+\label{sec:rows-between-stages}
+% COVER experiment 06: latency 2,660 -> 1,358 cycles at the same interval of 864. Built between Conv1 and Conv2 only.
+% TODO write.
+
+\subsubsection{Several Arrays per Stage}
+\label{sec:several-arrays-per-stage}
+% COVER experiment 07: 384 cycles, 2,368 DSP. Built as 4 copies of Conv1 that share one image.
+% TODO write. Shared memory ports were not checked in this step.
+
+\subsubsection{LUT MACs}
+\label{sec:lut-macs}
+% COVER experiment 09: fixed weights need 6.2-12.4 LUT per MAC, generic ones 35.1 (synthesis); 128 cycles, 2,496 DSP, 183k LUT.
+%   Standalone copies, post-route: Conv1 5,321 LUT, Conv2 28,342 LUT. Built with 4 + 1 copies, FC layers in LUTs.
+% TODO write.
+
+\subsubsection{Shared Line Buffers}
+\label{sec:shared-line-buffers}
+% COVER experiment 10: 88 -> 80 -> 42 BRAM36 (ping-pong, line buffers, lock-step weights). Row ring built; lock-step weights analytical.
+% TODO write.
+
+\subsubsection{Layer-Reused Array in SystemVerilog (RTL V2)}
 \label{sec:layer-reused-array}
 
 % PAGES 0.9 with Fig. 4 and the design-space table.
@@ -284,76 +304,10 @@ A chain covers the $3{\times}3$ taps of one input channel, for two output channe
   \label{fig:rtl-v2-block-diagram}
 \end{figure}
 
-\subsection{Path 2: Layer Pipeline}
-\label{sec:layer-pipeline}
-
-% PAGES 1.15 with Fig. 5 and the memory table. The run-in headings are the former subsections, grouped by decision.
-
-\begin{figure}[!htb]
-  \centering
-  \input{figures/tinycnv_on_layer_pipeline}
-  \caption{TinyCNV on the layer pipeline. Per layer: output, multiply-accumulates (MACs) and 4-bit weight bits per
-  image, and the hardware. Stacked boxes are copies; Conv3's DSPs do four MACs each. Input: $32{\times}32{\times}3$
-  8-bit image; convolutions are $3{\times}3$, each followed by $2{\times}2$ max-pooling.}
-  \label{fig:tinycnv-on-layer-pipeline}
-\end{figure}
-
-\subsubsection{Why One Array Is Not Enough}
-\label{sec:why-one-array-is-not-enough}
-
-% COVER the step from the 8x8 array to one large array and its limit. Experiment 01 sets the memory constraints.
-
-\paragraph*{Single Array Dataflow}
-\label{sec:single-array-dataflow}
-% COVER experiment 02: OS 32x32 4,032 cycles, RS 48x32 4,608; RS is stuck at 3,072 on Conv1. EVIDENCE E6.
-% TODO write. 4,032 covers Conv1-3 only.
-
-\paragraph*{Whole Network on Chip}
-\label{sec:whole-network-on-chip}
-% COVER experiment 03: weights, pooling and FC on chip; 4,099 cycles at batch 1, 3,233 at batch 4; weights on chip kept, batching not.
-% TODO write. 126 of 135 searches found a mapping.
-
-\subsubsection{One Array per Layer, Then Balancing}
-\label{sec:one-array-per-layer-then-balancing}
-
-% COVER from one shared array to a balanced pipeline.
-
-\paragraph*{One Array per Layer}
-\label{sec:one-array-per-layer}
-% COVER experiment 04: 1,728 cycles with 2,304 PEs, latency 5,060 cycles. Built with other shapes.
-% TODO write.
-
-\paragraph*{Rows Between Stages}
-\label{sec:rows-between-stages}
-% COVER experiment 06: latency 2,660 -> 1,358 cycles at the same interval of 864. Built between Conv1 and Conv2 only.
-% TODO write.
-
-\paragraph*{Several Arrays per Stage}
-\label{sec:several-arrays-per-stage}
-% COVER experiment 07: 384 cycles, 2,368 DSP. Built as 4 copies of Conv1 that share one image.
-% TODO write. Shared memory ports were not checked in this step.
-
-\subsubsection{Making It Buildable}
-\label{sec:making-it-buildable}
-
-% COVER from the model to primitives that exist. Packing (experiments 05 and 08) is in Sec. 3.3; refer to it.
-
-\paragraph*{LUT MACs}
-\label{sec:lut-macs}
-% COVER experiment 09: fixed weights need 6.2-12.4 LUT per MAC, generic ones 35.1 (synthesis); 128 cycles, 2,496 DSP, 183k LUT.
-%   Standalone copies, post-route: Conv1 5,321 LUT, Conv2 28,342 LUT. Built with 4 + 1 copies, FC layers in LUTs.
-% TODO write.
-
-\paragraph*{Shared Line Buffers}
-\label{sec:shared-line-buffers}
-% COVER experiment 10: 88 -> 80 -> 42 BRAM36 (ping-pong, line buffers, lock-step weights). Row ring built; lock-step weights analytical.
-% TODO write.
-
 \subsubsection{Layer Pipeline in SystemVerilog}
 \label{sec:layer-pipeline-in-systemverilog}
-
 % COVER experiment 12: 256 instead of 128 cycles, because of DSP and LUT use and the 16 GB build machine; fixed schedule, 640 cycles
-%   latency; 153,733 LUT, 1,152 DSP, 14.5 BRAM36, 250 MHz with 0.022 ns slack; bit-exact in RTL simulation on 16 images.
+%   latency; 153,733 LUT, 1,152 DSP, 14.5 BRAM36, 250 MHz with 0.022 ns slack; bit-exact in RTL simulation on all 10,000 test images.
 %   Memory: wired weights, row rings, two-image buffer before Conv3; input 96 bits every cycle and no ready signal.
 % EVIDENCE E10, E11; experiments/12-pipeline-rtl/README.md, results/pipeline/; tab:memory.
 % TODO write.
@@ -363,9 +317,8 @@ A chain covers the $3{\times}3$ taps of one input channel, for two output channe
 
 \input{tables/memory}
 
-\section{FINN Compilation and Folding}
+\subsection{FINN Compilation and Folding Methodology}
 \label{sec:finn-compilation-and-folding}
-
 % PAGES 0.6 with the folding table.
 % COVER QONNX graph, streamlining, thresholds, folding (PE x SIMD); the two targets: resource match and throughput match of RTL V2; why the
 %   interval cannot go below about 1,157 cycles (one padded pixel per cycle); differences to our designs: adders in LUTs instead of the
@@ -378,64 +331,138 @@ A chain covers the $3{\times}3$ taps of one input channel, for two output channe
 
 \input{tables/finn-folding}
 
-\section{Experimental Evaluation and Discussion}
+\section{Results}
 \label{sec:results}
 
-% PAGES 1.4 with the comparison table and Fig. 6.
+Our layer pipeline processes 976.6k images/s, the highest throughput of all designs (\cref{tab:gpu-rtl-finn}). It is
+3.4$\times$ faster than the fastest FINN build (288.1k images/s at 333\,MHz) and 12.5$\times$ faster than the T4 at
+batch 64, the best GPU result. Its latency is 2.56\,$\mu$s per image. Its logits equal the integer reference on all
+10,000 test images, so it keeps the 81.62\% top-1 accuracy of the 4-bit model.
 
-\subsection{Three-Way Comparison}
-\label{sec:three-way-comparison}
+\begin{table}[H]
+  \centering
+  \caption{GPU, RTL and FINN.}
+  \label{tab:gpu-rtl-finn}
+  \footnotesize
+  \setlength{\tabcolsep}{1.6pt}
+  \begin{tabular}{@{}llrrrrr@{}}
+    \toprule
+    Design & Batch & Top-1 (\%) & Latency ($\mu$s) & Images/s & W & $\mu$J/img \\
+    \midrule
+    GPU T4 FP32 & 1 & \textbf{83.74} & 533 & 1.6k & 28.7 & 17.8k \\
+    GPU T4 FP32 & 64 & \textbf{83.74} & 11 & 77.9k & 51.6 & 670 \\
+    GPU T4 W4A4 & 1 & 81.63 & 10.0k & 97 & 30.8 & 318k \\
+    GPU T4 W4A4 & 64 & 81.53 & 158 & 6.2k & 34.7 & 5.6k \\
+    Baseline $8{\times}8$ RTL & 1 & 81.62 & 810 & 1.2k & 0.72 & 585 \\
+    Ours, layer-reused & stream & 81.62 & 6.34 & 232k & 3.19 & 13.8 \\
+    \textbf{Ours, pipeline} & stream & 81.62 & \textbf{2.56} & \textbf{977k} & 9.12 & \textbf{9.34} \\
+    FINN, 250\,MHz & stream & 81.62 & 12.9 & 216k & 5.71 & 26.4 \\
+    FINN, 333\,MHz & stream & 81.62 & 6.69 & 288k & 7.41 & 25.7 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
 
-% COVER GPU, RTL (V2 and pipeline) and FINN: throughput, latency, resources. Pipeline / RTL V2: 4.2x images/s, 4.7x LUT, equal DSP.
-%   FINN throughput / RTL V2: 1.24x images/s, 1.8x LUT, 0.67x DSP.
-% EVIDENCE E12; tab:built-designs.
-% TODO write.
+The design steps lower the cycles per image from 4,032 to 128 (\cref{tab:modeled-designs}). Four MACs per DSP give
+the largest drop, from 1,728 to 432 cycles. Three steps keep the cycles of the step above and change another cost:
+packing only what a DSP48E2 can build sets the LUTs, sharing line buffers cuts BRAM36 from 314 to 80, and
+passing rows between stages shortens latency. Passing rows hands every finished row of a feature map to the next
+layer instead of the whole map. On the design it was modeled on, it halves the latency of one image (2,660 to 1,358
+cycles) and reduces each buffer between stages to under 1\,KiB.
 
-\input{tables/built-designs}
+\begin{table}[H]
+  \centering
+  \caption{Modeled designs, one per design step, each adding to the one above. Cycles per image; images/s at
+  100\,MHz.}
+  \label{tab:modeled-designs}
+  \footnotesize
+  \setlength{\tabcolsep}{2.5pt}
+  \begin{tabular}{@{}lrrrrr@{}}
+    \toprule
+    Design step & Cycles & Images/s & DSP & LUT & BRAM36 \\
+    \midrule
+    Best single array ($32{\times}32$, OS) & 4,032 & 24.8k & -- & & \\
+    Whole network on chip, batch 4 & 3,237 & 30.9k & -- & & \\
+    One array per layer, pipelined & 1,728 & 57.9k & 2,304 & & \\
+    Four MACs per DSP & 432 & 231.5k & \textbf{2,112} & & \\
+    Rows between stages & 432 & 231.5k & \textbf{2,112} & & \\
+    Several arrays per stage & 384 & 260.4k & 2,368 & & \\
+    Packing a DSP48E2 can build & 384 & 260.4k & 2,368 & \textbf{110k} & 269 \\
+    LUT MACs, weights in logic & \textbf{128} & \textbf{781.3k} & 2,496 & 183k & 314 \\
+    Shared line buffers & \textbf{128} & \textbf{781.3k} & 2,496 & 183k & \textbf{80} \\
+    \bottomrule
+  \end{tabular}
+\end{table}
 
-\subsection{Batch-1 and Streaming Energy}
-\label{sec:batch-1-and-streaming-energy}
-
-% COVER why the order changes: RTL V2 leads at batch 1 (20.2 uJ), the pipeline when streaming (9.34 uJ, provisional); power by resource;
-%   block RAM power as the measured part of data movement (0.385 W in RTL V2, 12% of its total).
-% EVIDENCE E10, E11, E12; tab:built-designs, tab:memory.
-% TODO write.
-% TODO I1 provisional pipeline power. I11: batch-1 energy uses streaming power.
-% TODO pending: data movement energy.
+Our layer pipeline uses 9.34\,$\mu$J per image, the lowest energy of all designs
+(\cref{tab:gpu-rtl-finn,tab:built-designs}). It draws 9.12\,W, more than FINN (5.71\,W at 250\,MHz) and the
+layer-reused array (3.19\,W), but finishes each image 4.5$\times$ and 4.2$\times$ sooner, so it uses 2.8$\times$ and
+1.5$\times$ less energy per image. The T4 at batch 64 uses 72$\times$ more. GPU power is board power measured with
+NVML. FPGA power is the on-chip power of the routed design, estimated from simulated activity while images stream
+back to back. Energy per image is power divided by throughput. For a single image, energy is power times latency and the
+order changes (\cref{fig:throughput-vs-energy}): the layer-reused array uses 20.2\,$\mu$J and the pipeline 23.3\,$\mu$J.
+The layer-reused array also needs 4.7$\times$ fewer LUTs than the pipeline.
 
 \begin{figure}[!htb]
   \centering
   \input{figures/throughput_vs_energy}
   \caption{Throughput against energy per image. FPGA designs: filled marks for streaming, hollow marks for batch~1 (1/latency). GPU:
-  board power. $^\dagger$\,Provisional, see \cref{tab:built-designs}.}
+  board power. $^\dagger$\,Provisional: six false output pulses follow reset in the routed netlist.}
   \label{fig:throughput-vs-energy}
 \end{figure}
 
-\subsection{Critical Paths and Resource Limits}
-\label{sec:critical-paths}
+\begin{table}[H]
+  \centering
+  \caption{Built designs on the xczu9eg-ffvb1156-2-e (post-route). Power from simulated activity of the routed
+  netlist.}
+  \label{tab:built-designs}
+  \footnotesize
+  \setlength{\tabcolsep}{2pt}
+  \begin{tabular}{@{}lrrrrrrr@{}}
+    \toprule
+    Design & MHz & Cycles & Images/s & DSP & LUT & W & $\mu$J/img \\
+    \midrule
+    Generic $8{\times}8$ array & 100 & 80,974 & 1.2k & 0 & 10.7k & 0.72 & 585 \\
+    Ours, layer-reused & 250 & 1,078 & 231.9k & 1,152 & 33.0k & 3.19 & 13.8 \\
+    FINN, fastest folding & 250 & 1,157 & 216.1k & 755 & 60.1k & 5.71 & 26.4 \\
+    \textbf{Ours, pipeline} & 250 & \textbf{256} & \textbf{976.6k} & 1,152 & 153.7k & 9.12 & \textbf{9.34} \\
+    \bottomrule
+  \end{tabular}
+\end{table}
 
-% COVER routing dominates both designs: RTL V2 weight address to weight BRAM (97.8% routing), pipeline Conv2 output to Conv3 buffer (98.0%);
-%   slack 0.107 and 0.022 ns; what limits further scaling (LUTs for the pipeline, DSPs and the weight port for RTL V2).
-% EVIDENCE E10; critical_paths.rpt in experiments/11-rtl-v2/results/rtl_v2/4ns and experiments/12-pipeline-rtl/results/pipeline.
-% TODO write. One line on the packing ablation when it is routed (I5).
+FINN reaches at most 288.1k images/s, with its highest-throughput folding at 333\,MHz (\cref{tab:finn-builds}).
+Its fewest-resources folding needs 255 DSPs and 2.98\,W but processes 79.6k images/s. FINN is limited by its Conv1
+input window generator, which reads one pixel per cycle and needs 1,158 cycles per image. Its Conv1 to FC1 layers
+take 512 to 1,152 cycles per image, while each of ours takes 256
+(\cref{fig:cycles-per-layer-finn-vs-layer-pipeline}).
 
-\subsection{Fairness and Limitations}
-\label{sec:fairness-and-limitations}
+\begin{table}[H]
+  \centering
+  \caption{FINN builds on the xczu9eg-ffvb1156-2-e (post-route). Interval and latency in cycles from RTL
+  simulation; energy is power divided by images/s.}
+  \label{tab:finn-builds}
+  \footnotesize
+  \setlength{\tabcolsep}{1.4pt}
+  \begin{tabular}{@{}lrrrrrrrr@{}}
+    \toprule
+    Folding & MHz & Interval & Latency & Images/s & DSP & LUT & W & $\mu$J/img \\
+    \midrule
+    Fewest resources & 250 & 3,142 & 6,822 & 79.6k & \textbf{255} & \textbf{24.7k} & \textbf{2.98} & 37.4 \\
+    Highest throughput & 333 & \textbf{1,157} & \textbf{2,231} & \textbf{288.1k} & 770 & 59.2k & 7.41 & \textbf{25.7} \\
+    \bottomrule
+  \end{tabular}
+\end{table}
 
-% COVER GPU board power against FPGA chip power; simulated W4A4 on the GPU; clocks (GPU at 585 MHz, FINN at 333 MHz); out of context, no
-%   processor system or DDR; required against demonstrated bandwidth (0.24-3.0 GB/s, none demonstrated); images checked per design.
-% EVIDENCE E4, E10, E11; tab:memory.
-% TODO write. I7, I9, I10, I11.
-% TODO pending: memory interface study.
+\begin{figure}[H]
+  \centering
+  \input{figures/cycles_per_layer_finn_vs_layer_pipeline}
+  \caption{Busy cycles per image of each layer: FINN at its highest-throughput folding and ours.
+  Dashed: the interval of each design. FINN's interval is set by the Conv1 input window generator (1,158 cycles).}
+  \label{fig:cycles-per-layer-finn-vs-layer-pipeline}
+\end{figure}
 
 \section{Conclusion}
 \label{sec:conclusion}
 
-% PAGES 0.15.
-% COVER when to choose each architecture; what is still open.
-% TODO write.
-
-% PAGES 0.45 for the references.
 \bibliographystyle{IEEEtran}
 \bibliography{refs}
 

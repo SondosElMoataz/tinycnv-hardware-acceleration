@@ -1,0 +1,12 @@
+finished_at,experiment,config,dataflow,layer,status,seconds
+2026-12-24T04:03:49,A,free8x8l1,any,conv2,failed(1),0
+2026-12-24T04:05:06,A,free32x8l9,any,conv3,done,77
+2026-12-24T04:10:29,D,rnd_os20x24l1w,os,conv1,done,39
+2026-12-24T04:10:32,D,rnd_ws24x16l8crs,ws,conv2,done,3
+2026-12-24T04:10:36,D,rnd_is4x12l16crs,is,conv1_rgb8,done,5
+2026-12-24T04:12:02,A,free8x8l1,any,conv1_rgb8,done,44
+2026-12-24T04:12:33,E,os32x2l36crs,os,conv2,done,31
+2026-12-24T04:12:37,E,os32x2l36crs,os,fc1_m2d,done,4
+2026-12-24T04:14:01,B,free32x8l9_os,os,conv2,done,48
+2026-12-24T04:34:35,F,os32x4l27crs,os,conv2,done,36
+2026-12-24T04:35:04,F,os32x4l27crs,os,conv3,done,29

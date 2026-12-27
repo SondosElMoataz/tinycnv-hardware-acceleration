@@ -1,0 +1,142 @@
+{
+  "r4x12l4c": {
+    "config": {
+      "rows": 4,
+      "cols": 12,
+      "lanes": 4,
+      "lane_mode": "c",
+      "slots": 1,
+      "wbits": 128,
+      "drain": "row",
+      "overlap": true,
+      "conv1": "nibble"
+    },
+    "selected_by": "fastest preferred point with LUT <= 4%"
+  },
+  "r8x16l3crs": {
+    "config": {
+      "rows": 8,
+      "cols": 16,
+      "lanes": 3,
+      "lane_mode": "crs",
+      "slots": 1,
+      "wbits": 512,
+      "drain": "row",
+      "overlap": true,
+      "conv1": "nibble"
+    },
+    "selected_by": "fastest preferred point with LUT <= 8%"
+  },
+  "r16x4l9crs": {
+    "config": {
+      "rows": 16,
+      "cols": 4,
+      "lanes": 9,
+      "lane_mode": "crs",
+      "slots": 4,
+      "wbits": 2048,
+      "drain": "row",
+      "overlap": true,
+      "conv1": "nibble"
+    },
+    "selected_by": "fastest preferred point with LUT <= 12%"
+  },
+  "r16x6l9crs": {
+    "config": {
+      "rows": 16,
+      "cols": 6,
+      "lanes": 9,
+      "lane_mode": "crs",
+      "slots": 2,
+      "wbits": 2048,
+      "drain": "row",
+      "overlap": true,
+      "conv1": "nibble"
+    },
+    "selected_by": "fastest preferred point with LUT <= 16%"
+  },
+  "r16x8l9crs": {
+    "config": {
+      "rows": 16,
+      "cols": 8,
+      "lanes": 9,
+      "lane_mode": "crs",
+      "slots": 2,
+      "wbits": 2048,
+      "drain": "row",
+      "overlap": true,
+      "conv1": "nibble"
+    },
+    "selected_by": "fastest preferred point with LUT <= 20%"
+  },
+  "r16x8l12crs": {
+    "config": {
+      "rows": 16,
+      "cols": 8,
+      "lanes": 12,
+      "lane_mode": "crs",
+      "slots": 2,
+      "wbits": 2048,
+      "drain": "row",
+      "overlap": true,
+      "conv1": "nibble"
+    },
+    "selected_by": "fastest preferred point with LUT <= 25%"
+  },
+  "r16x12l9crs": {
+    "config": {
+      "rows": 16,
+      "cols": 12,
+      "lanes": 9,
+      "lane_mode": "crs",
+      "slots": 2,
+      "wbits": 2048,
+      "drain": "row2",
+      "overlap": true,
+      "conv1": "nibble"
+    },
+    "selected_by": "fastest preferred point with LUT <= 30%"
+  },
+  "r32x16l4c": {
+    "config": {
+      "rows": 32,
+      "cols": 16,
+      "lanes": 4,
+      "lane_mode": "c",
+      "slots": 1,
+      "wbits": 1024,
+      "drain": "row",
+      "overlap": true,
+      "conv1": "nibble"
+    },
+    "selected_by": "fastest preferred point with LUT <= 35%"
+  },
+  "sq16x16": {
+    "config": {
+      "rows": 16,
+      "cols": 16,
+      "lanes": 1,
+      "lane_mode": "c",
+      "slots": 4,
+      "wbits": 256,
+      "drain": "row4",
+      "overlap": true,
+      "conv1": "wide"
+    },
+    "selected_by": "fastest 16x16 single-lane point"
+  },
+  "ref8x8": {
+    "config": {
+      "rows": 8,
+      "cols": 8,
+      "lanes": 1,
+      "lane_mode": "c",
+      "slots": 8,
+      "wbits": 64,
+      "drain": "row",
+      "overlap": true,
+      "conv1": "nibble"
+    },
+    "selected_by": "Milestone 1 reference (8x8 OS, 64-bit ports, 8 outputs/cycle drain)"
+  }
+}

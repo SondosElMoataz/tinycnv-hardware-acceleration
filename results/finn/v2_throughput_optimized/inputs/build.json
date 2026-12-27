@@ -1,0 +1,36 @@
+{
+  "fingerprint": "32e1fbd3ab02fd17a1f6c6a36e20ded6fca02a2567abddf3170d9763e9d26a77",
+  "stage": "hardware",
+  "config": "v2_throughput_optimized",
+  "steps": [
+    "step_integer_input",
+    "step_qonnx_to_finn",
+    "step_tidy_up",
+    "step_streamline",
+    "step_detach_logit_scale",
+    "step_check_streamlined",
+    "step_convert_to_hw",
+    "step_check_hw_graph",
+    "step_create_dataflow_partition",
+    "step_specialize_layers",
+    "step_apply_folding_config",
+    "step_minimize_bit_width",
+    "step_check_final_parameters",
+    "step_set_fifo_depths",
+    "step_generate_estimate_reports",
+    "step_hw_codegen",
+    "step_hw_ipgen",
+    "step_create_stitched_ip",
+    "step_require_verification",
+    "step_measure_rtlsim_performance"
+  ],
+  "pins": {
+    "FINN_REPO": "https://github.com/Xilinx/finn.git",
+    "FINN_TAG": "v1.0.0-alpha",
+    "FINN_COMMIT": "38c42bf95abbdad493db0b0f5053060074698908",
+    "QONNX_COMMIT": "f5c9819bd00f01f41e70639b8461c8e4b39432f7",
+    "XILINX_VERSION": "2026.2",
+    "FPGA_PART": "xczu9eg-ffvb1156-2-e",
+    "CLOCK_NS": "3.0"
+  }
+}

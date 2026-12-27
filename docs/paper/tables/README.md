@@ -50,3 +50,5 @@ Internal only: model and training (E1), quantization (E2), implementation detail
 | I10 | FINN `v2_throughput_optimized`: 94.8% of nets have activity; Vivado prints 95%. Its placement, routing and power ran outside the FINN container | E10 | State it if space allows |
 | I11 | Batch-1 energy uses streaming power for RTL V2, the pipeline and FINN | `built-designs` | State it in the text |
 | I12 | W4A4 accuracy varies from 81.53% to 81.63% by device and batch size; the hardware reference is 81.62% | `built-designs` | Use 81.62% for FPGA designs |
+
+After the merge with `main`, the manuscript uses the tables of `main` for modeled and built designs. `modeled-designs.tex` and `built-designs.tex` here are not included in it; they hold the corrected and extended versions.
