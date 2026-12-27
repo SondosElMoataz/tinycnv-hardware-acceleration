@@ -2,16 +2,19 @@
 % and start using expressing names (for fig) not cool (cool ended at the title)" / "the image should be one-col" /
 % "instead of making them a different x-axis they can be same x-axis and point it's rtl build LUT Macs and above it
 % actual build"
-% Cycles per image after each design step (log scale). Built: post-route designs on xczu9eg-ffvb1156-2-e (generic
-% array at 100 MHz, layer pipeline at 250 MHz). Modeled: Timeloop and analytical models.
-% Repo experiments 00, 03, 04, 05, 09 (model) and 12 (built, same step as 09).
+% Corrected by Claude Opus 5.6 (claude-opus-5-6). Prompt: "Represent both architectural exploration paths, correct the cycle
+% counts, distinguish modeled and implemented designs, and identify rejected configurations."
+% Cycles between images after each design step (log scale); values and sources: tables/evidence.md E6, E7, E10.
+% Path 1, layer reuse: experiment 00, RTL V2 exploration (1,066 modeled), 11 (1,078 built).
+% Path 2, layer pipeline: experiments 00, 03 (batch 4), 04, 05 (rejected), 08, 09 (model), 12 (built).
+% FINN: experiment 13, v2_resources and v2_throughput_optimized. Clocks: generic array 100 MHz, FINN 250 and 333 MHz, others 250 MHz.
 \begin{tikzpicture}
 \begin{axis}[
-    scale only axis, width=0.8\columnwidth, height=4.4cm,
-    ymode=log, ymin=25, ymax=3e5,
-    xmin=-0.35, xmax=5.45,
-    xtick={0,...,4},
-    xticklabels={{generic\\$8{\times}8$ array}, {network\\on chip}, {array\\per layer}, {DSP\\packing}, {LUT\\MACs}},
+    scale only axis, width=0.8\columnwidth, height=4.9cm,
+    ymode=log, ymin=60, ymax=3e5,
+    xmin=-0.35, xmax=6.75,
+    xtick={0,...,6},
+    xticklabels={{generic\\$8{\times}8$}, {network\\on chip}, {array\\per layer}, {$4{\times}1$\\packing}, {$2{\times}2$\\packing}, {LUT\\MACs}, {FINN}},
     xticklabel style={align=center, font=\scriptsize},
     xlabel={Design step}, xlabel style={font=\footnotesize},
     ylabel={Cycles per image}, ylabel style={font=\footnotesize},
@@ -21,33 +24,42 @@
     clip=false,
     every node near coord/.append style={font=\scriptsize, text=black},
 ]
-% Built baselines, 7 % apart: one band.
-\fill[black!12] (axis cs:-0.35,1078) rectangle (axis cs:5.45,1157);
-
-% The path through the design steps; the built pipeline sits on the last step.
-\addplot[black!45, thin] coordinates {(0,80974) (1,3237) (2,1728) (3,432) (4,128)};
-\addplot[black!45, thin, densely dashed] coordinates {(4,128) (4,256)};
+% The two paths from the baseline; the rejected step is a side branch of path 2.
+\addplot[green!45!black, thin] coordinates {(0,84048) (4,1078)};
+\addplot[blue!70!black, thin] coordinates {(0,84048) (1,3233) (2,1728) (4,384) (5,128)};
+\addplot[black!45, thin, densely dashed] coordinates {(2,1728) (3,432)};
+\addplot[blue!70!black, thin, densely dashed] coordinates {(5,128) (5,256)};
+\node[font=\scriptsize, green!45!black, anchor=south west, align=left] at (axis cs:1.55,13000) {path 1:\\layer-reused array};
+\node[font=\scriptsize, blue!70!black, anchor=north west, align=left] at (axis cs:-0.3,900) {path 2:\\layer pipeline};
 
 % Modeled.
 \addplot[blue!70!black, only marks, mark=o, mark size=2pt, thick, mark options={fill=white},
-         nodes near coords, point meta=explicit symbolic, nodes near coords align={anchor=south west}]
-    coordinates {(1,3237)[3{,}237] (2,1728)[1{,}728] (3,432)[432]};
+         nodes near coords, point meta=explicit symbolic, nodes near coords align={anchor=north east}]
+    coordinates {(1,3233)[3{,}233] (2,1728)[1{,}728]};
 \addplot[blue!70!black, only marks, mark=o, mark size=2pt, thick, mark options={fill=white},
-         nodes near coords, point meta=explicit symbolic,
-         nodes near coords align={anchor=north west, align=left, xshift=1pt}]
-    coordinates {(4,128)[128, model\\2,496 DSP]};
+         nodes near coords, point meta=explicit symbolic, nodes near coords align={anchor=north, yshift=-1pt}]
+    coordinates {(4,384)[384] (5,128)[128]};
+
+% Rejected.
+\addplot[red!75!black, only marks, mark=x, mark size=3pt, very thick,
+         nodes near coords, point meta=explicit symbolic, nodes near coords align={anchor=north, align=center}]
+    coordinates {(3,432)[432\\rejected]};
 
 % Built.
+\addplot[black!75, only marks, mark=*, mark size=2pt,
+         nodes near coords, point meta=explicit symbolic, nodes near coords align={anchor=south west}]
+    coordinates {(0,84048)[84{,}048]};
+\addplot[green!45!black, only marks, mark=*, mark size=2pt,
+         nodes near coords, point meta=explicit symbolic, nodes near coords align={anchor=south west, align=left}]
+    coordinates {(4,1078)[\textbf{1{,}078}\\(model 1{,}066)]};
 \addplot[blue!70!black, only marks, mark=*, mark size=2pt,
          nodes near coords, point meta=explicit symbolic, nodes near coords align={anchor=south west}]
-    coordinates {(0,80974)[80{,}974]};
-\addplot[orange!85!black, only marks, mark=star, mark size=4pt, very thick,
-         nodes near coords, point meta=explicit symbolic,
-         nodes near coords align={anchor=south west, align=left, xshift=1pt}]
-    coordinates {(4,256)[\textbf{256}, built\\1,152 DSP]};
-
-% Overall gain.
-\draw[<->, black!70] (axis cs:5.3,80974) -- (axis cs:5.3,256)
-    node[pos=0.3, left, font=\scriptsize] {$316\times$};
+    coordinates {(5,256)[\textbf{256}]};
+\addplot[orange!85!black, only marks, mark=triangle*, mark size=2.4pt,
+         nodes near coords, point meta=explicit symbolic, nodes near coords align={anchor=south}]
+    coordinates {(6,3142)[3{,}142]};
+\addplot[orange!85!black, only marks, mark=triangle*, mark size=2.4pt,
+         nodes near coords, point meta=explicit symbolic, nodes near coords align={anchor=north}]
+    coordinates {(6,1157)[1{,}157]};
 \end{axis}
 \end{tikzpicture}

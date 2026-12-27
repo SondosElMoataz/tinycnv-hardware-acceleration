@@ -89,19 +89,13 @@
 %   like-for-like comparison with two FINN designs; paper structure.
 % EVIDENCE E6, E7, E12. Guide: __ai_introduction.md (written for the old title).
 % TODO write the introduction. refs.bib has zhang2015optimizing, not cited yet: a candidate for the roofline or related work.
-% TODO Fig. 1, factual corrections (figure kept as it is):
-%   - 3,237 is the mean of two runs; the batch-4 result is 3,233 (tables/README.md).
-%   - 432 cycles belongs to the rejected 4x1 packing; the buildable 2x2 packing gives 384 (experiments 05, 08).
-%   - 80,974 is compute only; 84,048 with image loading, as for the other designs. The 316x changes with it.
-%   - The band shows RTL V2 as a baseline; it has equal standing now. The outline asks for two branches.
-%   - The FINN value of 1,157 cycles is now verified, but at 333 MHz, not 250 MHz.
 
 \begin{figure}[t]
   \centering
   \input{figures/cycles_per_image_by_design_step}
   \caption{Cycles per image after each design step (log scale). Filled marks are built designs (post-route), hollow
-  marks are modeled. The last step is modeled at 128 cycles with 2,496 DSPs and built at 256 cycles with 1,152 DSPs.
-  Gray band: built baselines, single shared array (1,078 cycles) and FINN (1,157 cycles).}
+  marks are modeled, the cross is a rejected configuration. Path 1 leads to RTL V2, path 2 to the layer pipeline, whose last step
+  is modeled at 128 cycles with 2,496 DSPs and built at 256 cycles with 1,152 DSPs. Network on chip: batch 4.}
   \label{fig:cycles-per-image-by-design-step}
 \end{figure}
 
@@ -199,8 +193,6 @@ netlist~\cite{amd2025ug907}. Baselines: a single shared array and FINN~\cite{umu
 % TODO I5, pending: V1_lut_9, V1_split_9, V1_chain_9 -> tab:ablations (b). If they do not arrive, describe packing without a measured gain.
 % TODO the paragraph "Mapping to Conv3" is about the pipeline; RTL V2 uses the same 4,608 multipliers for every layer.
 % TODO the sentence after "fits if" ends with a comma after the equation and has no continuation.
-% TODO Fig. 3, factual correction (figure kept as it is): bits 4-21 of A+D are drawn as 0. For a negative w0 they hold its sign
-%   extension, and w1 is lowered by the borrow, which the unpacking step adds back.
 
 A DSP48E2 multiplies a 27-bit operand by an 18-bit operand into a 48-bit accumulator \port{P}~\cite{amd2025ug579}. The
 27-bit operand is the output of its pre-adder, $\bm{A+D}$, which adds the \port{A} and \port{D} inputs. Its \port{PCOUT} port feeds \port{P} to the
@@ -272,8 +264,6 @@ A chain covers the $3{\times}3$ taps of one input channel, for two output channe
 \label{sec:layer-pipeline}
 
 % PAGES 1.15 with Fig. 5 and the memory table. The run-in headings are the former subsections, grouped by decision.
-% TODO Fig. 5, factual correction (figure kept as it is): "no layer waits" is too strong. Conv3 starts only after Conv2 has written the
-%   whole image (OFF = 330 in experiments/12-pipeline-rtl/rtl/pipeline.sv).
 
 \begin{figure}[!htb]
   \centering

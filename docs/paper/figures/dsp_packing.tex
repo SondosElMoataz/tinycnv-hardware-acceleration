@@ -3,6 +3,9 @@
 % Packing of experiments/synthesis/rtl/pe_group.sv (STYLE 2) as used by Conv3: A+D = w0 + w1*2^22, B = a0 + a1*2^11,
 % P holds w0a0, w0a1, w1a0, w1a1 in 11-bit fields; 9 lanes are summed in the DSP cascade and unpacked once.
 % Weights are narrow-range 4-bit (-7..7, configs/model.yaml), activations unsigned 4-bit (0..15).
+% Corrected by Claude Opus 5.6 (claude-opus-5-6). Prompt: "Correct the DSP packing sign-extension representation." Bits 4-21 of A+D
+% extend the sign of w0, and a negative w0 borrows one from the w1 field; likewise between the fields of P, whose top bits extend
+% the sign of w1a1. The unpacking step returns each borrow as a carry.
 \begin{tikzpicture}[font=\scriptsize, >=latex]
 \def\u{0.152}   % cm per bit; bit b spans x = (47-b)*u .. (48-b)*u
 % \field{low bit}{high bit}{y}{label}{fill}
@@ -13,13 +16,15 @@
 
 % Operands.
 \rowlabel{0}{A+D\\27 bit}
-\field{4}{21}{0}{0}{white} \field{22}{26}{0}{$w_1$}{blue!18} \field{0}{3}{0}{$w_0$}{blue!18}
+\field{4}{21}{0}{sign extension of $w_0$}{black!8} \field{22}{26}{0}{$w_1$}{blue!18} \field{0}{3}{0}{$w_0$}{blue!18}
 \rowlabel{-0.55}{B\\18 bit}
-\field{15}{17}{-0.55}{}{white} \field{11}{14}{-0.55}{$a_1$}{orange!25} \field{4}{10}{-0.55}{0}{white}
+\field{15}{17}{-0.55}{0}{white} \field{11}{14}{-0.55}{$a_1$}{orange!25} \field{4}{10}{-0.55}{0}{white}
 \field{0}{3}{-0.55}{$a_0$}{orange!25}
+\node[anchor=west, align=left, inner sep=0pt, text=black!60] at (0.3,-0.1)
+  {a negative field borrows\\1 from the field above:\\$w_0<0$ stores $w_1-1$};
 % Product.
 \rowlabel{-1.25}{P\\48 bit}
-\field{44}{47}{-1.25}{}{black!8}
+\field{44}{47}{-1.25}{sign}{black!8}
 \field{33}{43}{-1.25}{$w_1a_1$}{green!15} \field{22}{32}{-1.25}{$w_1a_0$}{green!15}
 \field{11}{21}{-1.25}{$w_0a_1$}{green!15} \field{0}{10}{-1.25}{$w_0a_0$}{green!15}
 \foreach \b in {0,11,22,33} \node[below, inner sep=1pt, text=black!60] at ({(48-\b)*\u},-1.25) {\b};

@@ -3,6 +3,8 @@
 % it with TinyCNV layout ... mention number macs with size of weights"
 % TinyCNV mapped onto the layer pipeline: per layer its output, MACs and weight bits (4-bit weights) per image, and
 % the hardware it runs on. Stacked boxes: copies. Every layer finishes one image per 256-cycle frame.
+% Corrected by Claude Opus 5.6 (claude-opus-5-6). Prompt: "Correct the misleading claim that no layer waits." Conv3 starts at cycle
+% 330 of an image, after Conv2 has written all of it (OFF in experiments/12-pipeline-rtl/rtl/pipeline.sv).
 \begin{tikzpicture}[
     font=\scriptsize, >=latex,
     stage/.style={draw=black!70, rounded corners=1pt, minimum width=1.1cm, minimum height=0.8cm, align=center,
@@ -51,5 +53,5 @@
 
 \draw[decorate, decoration={brace, amplitude=4pt}, black!70]
   ([yshift=6pt]s1.north west) -- ([yshift=6pt, xshift=4.5pt]s5.north east)
-  node[midway, above=4pt] {one image per layer every 256 cycles, no layer waits};
+  node[midway, above=4pt] {one image per layer every 256 cycles; Conv3 waits for a full image};
 \end{tikzpicture}
