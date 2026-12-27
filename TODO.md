@@ -21,6 +21,7 @@
 - [x] Track C: DSP48E2 packing (RTL V2, experiment 11)
 - [ ] Ablation: packing on vs off
 - [x] Track A: zero-gating in baseline RTL, ablated on/off with SAIF power
+- [x] RTL V2 memory interface: AXI DMA, data-movement study, routed, SAIF power (experiment 11; code at `dca2e67` on `rtl-v2-accelerator`)
 - [x] Layer-pipeline RTL (experiment 12), simulation passes
 - [x] Experiment 12 built (Conv2→Conv3 register rerun dropped)
 

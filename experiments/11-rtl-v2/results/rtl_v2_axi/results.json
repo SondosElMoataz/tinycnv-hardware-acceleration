@@ -1,0 +1,53 @@
+{
+  "implementation": {
+    "vivado": "2026.2",
+    "part": "xczu9eg-ffvb1156-2-e",
+    "stage": "full",
+    "period_ns": "4.0",
+    "wns_ns": "0.162",
+    "whs_ns": "0.023",
+    "routing_errors": "0"
+  },
+  "utilization": {
+    "CLB LUTs": {
+      "used": 34922.0,
+      "percent": 12.74
+    },
+    "CLB Registers": {
+      "used": 31859.0,
+      "percent": 5.81
+    },
+    "Block RAM Tile": {
+      "used": 76.0,
+      "percent": 8.33
+    },
+    "DSPs": {
+      "used": 1152.0,
+      "percent": 45.71
+    }
+  },
+  "batch1": {
+    "latency_ms": 0.006808,
+    "fps": 146886.01645123385,
+    "energy_mj": 0.022166848,
+    "gops_per_watt": 258.75036450829634
+  },
+  "steady_state": {
+    "interval_ms": 0.004312,
+    "fps": 231910.9461966605,
+    "energy_mj": 0.014039871999999998,
+    "gops_per_watt": 408.5279409954735
+  },
+  "conventions": {
+    "batch1": "first read address to last write response, memory to memory, network resident",
+    "steady_state": "images of one batch, 40-cycle memory, 64 bits per cycle",
+    "power": "post-route, activity of two steady-state image intervals on the routed netlist; excludes memory, its controller and the processor"
+  },
+  "power": {
+    "total_w": 3.256,
+    "dynamic_w": 2.62,
+    "static_w": 0.636,
+    "confidence": "High",
+    "nets_matched": "99%   (144164/146163)"
+  }
+}

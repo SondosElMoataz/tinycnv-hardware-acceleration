@@ -52,6 +52,32 @@ Images follow each other without a pause. Not the batch-1 figures of the course 
 | Start of computation to logits, ms | 0.81 | 0.00428 |
 | Between images, ms | 0.84 | 0.00431 |
 
+## RTL V2 with its memory interface
+
+The tables above use the core alone. This one adds the AXI DMA path to external memory; both designs are routed separately.
+
+| Metric | Core only | With memory interface |
+| --- | ---: | ---: |
+| Setup / hold slack at 4 ns, ns | +0.107 / +0.019 | +0.162 / +0.023 |
+| LUT / FF | 32,966 / 28,765 | 34,922 / 31,859 |
+| BRAM36 / DSP | 72 / 1,152 | 76 / 1,152 |
+| Cycles between images | 1,078 | 1,078 |
+| Throughput, FPS | 231,911 | 231,911 |
+| Power, total / dynamic, W | 3.192 / 2.557 | 3.256 / 2.620 |
+| Energy, mJ = power / FPS | 0.0138 | 0.0140 |
+
+| Data movement, simulated | Cycles between images | FPS |
+| --- | ---: | ---: |
+| Network resident, loading overlaps computation | 1,078 | 231,911 |
+| No overlap: next image requested after the previous result | 1,587 | 157,530 |
+| Network loaded again before every image | 31,424 | 7,956 |
+| Half the memory bandwidth (1 GB/s) | 1,078 | 231,911 |
+| A quarter of the bandwidth (0.5 GB/s) | 2,048 | 122,070 |
+| Memory latency 400 cycles | 1,078 | 231,911 |
+| Memory latency 800 cycles | 1,142 | 218,914 |
+
+Batch 1 takes 0.00681 ms from the first read address to the last write response, against 0.00634 ms from the first pixel to the logits of the core. The memory is a simulation model; power excludes it, its controller and the processor.
+
 ## Basis of the figures
 
 - **Timing boundary.** GPU images are already in GPU memory, so its latency has no input transfer. The closest RTL figure is last pixel to logits.
