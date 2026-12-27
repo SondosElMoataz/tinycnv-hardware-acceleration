@@ -171,6 +171,9 @@ case $command in
     source "$root/finn/scripts/sources.sh"
     unpack finn "$src"
     clone_pinned "$src" "$FINN_REPO" "$FINN_COMMIT" "$FINN_TAG"
+    for patch in "$root"/finn/patches/*.patch; do # local fixes, applied once
+      git -C "$src" apply --reverse --check "$patch" 2>/dev/null || git -C "$src" apply "$patch"
+    done
     dependencies "$src" | while read -r name url commit; do
       unpack "$name" "$src/deps/$name"
       clone_pinned "$src/deps/$name" "$url" "$commit"

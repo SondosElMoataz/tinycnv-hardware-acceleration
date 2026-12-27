@@ -10,7 +10,9 @@ for kind in rtl netlist; do
   dir=$BUILD/debug/$kind
   mkdir -p "$dir" && cd "$dir"
   echo "== $kind: compile $(date +%T)"
-  if [ $kind = rtl ]; then
+  if [ -d xsim.dir/snap ]; then
+    echo "already compiled; delete $dir to compile again"
+  elif [ $kind = rtl ]; then
     # FINN lists shared sources once per layer: keep the first copy of each file name, packages first.
     awk -F/ '!seen[$NF]++' "$BUILD/hardware/stitched_ip/all_verilog_srcs.txt" >srcs.txt
     # Compiled the way FINN's rtlsim does (finn_xsi/adapter.py): a .prj file and xelab -relax.
@@ -25,7 +27,7 @@ for kind in rtl netlist; do
     xelab tb_finn_stream glbl -L unisims_ver -L secureip -debug typical -s snap >xelab.txt
   fi || { echo "error: $kind did not compile; see $dir"; exit 1; }
   echo "== $kind: simulate $(date +%T)"
-  xsim snap -wdb waves.wdb -testplusarg "DIR=$BUILD/sim" -testplusarg FRAMES=1 -testplusarg DEBUG_VCD \
+  xsim snap -wdb waves.wdb -testplusarg "DIR=$BUILD/sim" -testplusarg FRAMES=1 \
     -tclbatch "$FINN/vivado/debug.tcl" | tee sim.txt
 done
 echo "== compare $(date +%T)"

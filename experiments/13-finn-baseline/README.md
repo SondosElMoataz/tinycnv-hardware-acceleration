@@ -17,7 +17,13 @@ Docker must work in WSL (Docker Desktop → Settings → Resources → WSL Integ
 ```bash
 uv run --locked --extra cpu python experiments/13-finn-baseline/run.py experiments/13-finn-baseline/config.yaml setup   # check, fetch, image, toolcheck
 uv run --locked --extra cpu python experiments/13-finn-baseline/run.py experiments/13-finn-baseline/config.yaml build   # estimate .. report
+uv run --locked --extra cpu python experiments/13-finn-baseline/run.py experiments/13-finn-baseline/config2.yaml build implement debug power
 ```
+
+`implement` places and routes, `debug` compares every stream of the RTL and the netlist on one frame
+(`debug/compare.txt`), `power` simulates the routed netlist and reports power. `fetch` applies `finn/patches/*.patch`
+to the FINN clone in `build/finn/src` (a one-word weight memory keeps its contents). `docker_tag` in the config pins
+the built image.
 
 Each stage resumes from its last checkpoint. One job at a time; Vivado runs one process per
 stage (synthesis, placement, routing, reports), so memory is released in between.
@@ -46,3 +52,14 @@ cycle, so the padded 34 x 34 image sets the floor. Speeding up the MVAUs does no
 The stitched IP was simulated on 10 images: verification passed both in C++ simulation and in the stitched-IP RTL
 simulation. Measured interval **1,157 cycles** (216,076 images/s at 250 MHz), latency 3,217 cycles (12.9 µs). This
 matches the estimate. Hardware generation, including FIFO sizing, took 29 min.
+
+### `e12_max` post-route (`build/finn/e12_max/impl/`)
+
+| | |
+|---|---|
+| Clock | 250 MHz, WNS +0.699 ns, WHS +0.005 ns |
+| LUT / FF / DSP / BRAM36 | 60,088 / 120,932 / 755 / 11.5 |
+| Power (2 frames, 100% nets matched, High) | 5.705 W (5.054 dynamic, 0.651 static) |
+| Energy | 26.4 µJ/img |
+
+The routed netlist passes the stream bench; on one frame every layer output and the logits match the RTL.

@@ -39,6 +39,9 @@ if {$resume eq "none"} {
     if {[llength [get_files -quiet $xdc]] == 0} { add_files -fileset constrs_1 $xdc }
     set_property top $top [current_fileset]
     set_property -name {STEPS.SYNTH_DESIGN.ARGS.MORE OPTIONS} -value {-mode out_of_context} -objects [get_runs synth_1]
+    # The weight memories are synthesized again: finn/patches/memstream-one-word.patch changes memstream.sv, and
+    # their cached runs would keep a one-word memory without its weights.
+    foreach run [get_runs -quiet *wstrm*_synth_1] { reset_run $run }
     reset_run synth_1
     launch_runs synth_1 -jobs 1
     wait_on_run synth_1

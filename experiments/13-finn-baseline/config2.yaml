@@ -10,3 +10,4 @@ workers: 3
 setup: [image, check, toolcheck]                    # image of the pinned FINN v1.0.0-alpha (~/tools/finn's is a newer dev)
 configs: [e12_max]
 stages: [estimate, hardware, implement, power, report]
+docker_tag: xilinx/finn:v1.0.0-alpha.xrt_202420.2.18.179_22.04-amd64-xrt   # built image; finn/patches/ makes the tree "-dirty", which would name (and build) a new one
