@@ -115,6 +115,7 @@ Against the [course specification](../CMP627_DNN_Hardware_Acceleration_Project.p
 | Specialization with an ablation | Met by the baseline with zero gating (Track A) | RTL-02, RTL-04: routed with gating off and on; gating raised power by 2% |
 | The same for RTL V2: DSP packing (Track C) | Met on one block | [Routed with packing on and off](../experiments/synthesis/README.md#dsp-packing-ablation): 36 against 144 DSPs for 144 multipliers, 824 against 768 LUTs, 0.083 against 0.173 W dynamic, both meeting 4 ns. A complete array without packing does not fit the chip |
 | Custom RTL routed, WNS >= 0, SAIF power | Met | RTL-04, RTL-06 |
+| Memory interface of the custom RTL and effect of data movement | Met in simulation and routing | RTL-08: [results](../rtl_v2/axi/README.md#results); external memory is a model, no board run |
 | FINN build with tuned folding | Met | F04: `v2_resources`, `v2_throughput_optimized` ([results](../finn/README.md#implemented-designs)) |
 | FINN verified with C++ or RTL simulation | Met | F04: C++ and stitched-IP RTL simulation; the routed netlists also return the golden logits |
 | FINN routed on the same part with SAIF power | Met | F05, F06 |
@@ -368,6 +369,10 @@ RTL-06 evidence: [results.json](../results/rtl_v2/4ns/results.json), Vivado 2026
 72 BRAM36, 1,152 DSPs. Three images in the routed netlist return the golden logits; power uses the SAIF of the last two (99% of nets, confidence High): 3.192 W
 total, 2.557 W dynamic; 0.0202 mJ per image at batch 1 (power x latency), 0.0138 mJ when streaming. Synthesis to routing used the [low-memory run](../optional/rtl_v2_lowmem/README.md), power the main flow.
 
+RTL-08 evidence: [results.json](../results/rtl_v2_axi/results.json) and [simulation.json](../results/rtl_v2_axi/simulation.json). 1,078 cycles between images as for the core, 1,587
+without overlap, 31,424 when the network is loaded for every image; 0.95 GB/s suffices. WNS +0.162 ns, WHS +0.023 ns, no routing errors; 34,922 LUTs, 31,859 FFs, 76 BRAM36,
+1,152 DSPs; 3.256 W total. Six images in the routed netlist return the golden logits.
+
 | ID | Task | Dependencies | Acceptance criteria | Status |
 | --- | --- | --- | --- | --- |
 | RTL-01 | Output-stationary accelerator | H01, TL-05 | Run all five layers with banked memory and compare every sum, activation, pooled output and logit against checkpoint-derived fixtures | done |
@@ -377,6 +382,7 @@ total, 2.557 W dynamic; 0.0202 mJ per image at batch 1 (power x latency), 0.0138
 | RTL-05 | Complete [16x8x36 accelerator](../rtl_v2/README.md) | TL-10 | Pixels to logits for all five layers without preloaded intermediate data; every sum, buffer word and logit of test images 0-15 matches; back-to-back images, input pauses and resets covered | done |
 | RTL-06 | Implementation of RTL-05 on the XCZU9EG | RTL-05, Vivado access | Fits the guideline; routed with WNS and WHS >= 0; power from the routed netlist with real images; `results.json` retained | done |
 | RTL-07 | Baseline against RTL-05 | RTL-06, TL-09 | Same metrics and conventions for `rtl/` and `rtl_v2/`; estimates of the exploration compared with measured values. [Table](../rtl_v2/README.md) and [calibration](../results/timeloop/explore/calibration.md) exist; open until TL-09 settles the array size | in_progress |
+| RTL-08 | [Memory interface](../rtl_v2/axi/README.md) of RTL-05 | RTL-06 | Memory to memory through an AXI DMA with golden logits, also under stalls and a blocked output; bandwidth, latency, overlap and residency measured; routed with WNS and WHS >= 0; netlist check and SAIF power; core unchanged | done |
 
 [Reproduction](../rtl/README.md#reproduce-verification) and
 [per-image counts](../results/rtl/simulation.csv). Verilator 5.020 matched

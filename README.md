@@ -53,6 +53,7 @@ Model and quantization settings are defined in [configs/model.yaml](configs/mode
 | Workload analysis, Roofline, GPU benchmark | Done | [Report](docs/first-milestone/first_milestone_report.pdf), [GPU results](results/gpu) |
 | Baseline RTL, 8x8 array | Done, measured | [results/rtl](results/rtl) |
 | RTL V2, 16x8x36 array with DSP packing | Done, measured; [DSP packing ablation](experiments/synthesis/README.md#dsp-packing-ablation) done on one block | [results/rtl_v2](results/rtl_v2/4ns/results.json) |
+| RTL V2 with its AXI DMA memory interface | Done, routed and simulated memory to memory; memory is a model | [Data movement and results](rtl_v2/axi/README.md#results) |
 | Dataflow exploration | Dataflow settled; array size open between two designs | [Calibration](results/timeloop/explore/calibration.md) |
 | FINN accelerator | Two designs routed, verified and measured | [Results](finn/README.md#implemented-designs), [plan](docs/FINN_PLAN.md) |
 | Three-way comparison | Done | [results/comparison.md](results/comparison.md) |
@@ -83,11 +84,12 @@ Steady state, with images following each other without a pause:
 
 - **Input transfer:** GPU images are already in GPU memory. The closest RTL figure is last pixel to logits: 0.810 ms and 0.00429 ms.
 - **Power boundary:** the GPU (Tesla T4) figure is board power with memory and cooling; the RTL figure is chip power from Vivado, post-route, with activity of real
-  images. RTL V2 is out of context: no processor system, AXI or off-chip memory, and it takes 48 bits per cycle.
+  images. The RTL V2 column is the core alone, out of context, taking 48 bits per cycle. [With its AXI DMA](rtl_v2/axi/README.md#results) it keeps
+  its throughput and takes 3.256 W, still without processor system and off-chip memory.
 - **RTL V2 and FINN batch-1 energy** uses power recorded while streaming and probably overstates a single image.
 - **FINN FPS** is that of the filled pipeline in both tables; compare it with the steady state of RTL V2.
 
-[results/comparison.md](results/comparison.md) has batch 64 of both models, every latency definition and the basis of each figure. `python3 -m analysis.benchmark_table` generates it.
+[results/comparison.md](results/comparison.md) has RTL V2 with its memory interface, batch 64 of both models, every latency definition and the basis of each figure. `python3 -m analysis.benchmark_table` generates it.
 
 **Labels used in this repository:** *measured* means GPU timing, RTL simulation or a post-route report. Cycles, resources and energy from Timeloop or
 `fpga_model.py`, every number in `results/finn/estimates/` and in the `analytical_estimate/` directories, and `results/rtl_v2/4ns_size/` (synthesis only) are *estimates*.
@@ -103,6 +105,7 @@ Run everything from the repository root after the [setup](#setup). No path has t
 | RTL V2 simulation | `python3 rtl_v2/run.py simulate` | Verilator 5, C++ compiler | about 1 minute |
 | RTL V2 on the FPGA | [rtl_v2/README.md](rtl_v2/README.md#run) | Vivado 2026.2, licence | about 2.5 hours |
 | The same with 16 GB of memory | [optional/rtl_v2_lowmem](optional/rtl_v2_lowmem/README.md) | Vivado 2026.2, licence | about 1 hour without power |
+| RTL V2 with its memory interface | [rtl_v2/axi/README.md](rtl_v2/axi/README.md#run) | Vivado 2026.2, licence | about 3 hours, plus simulations |
 | DSP packing and array alternatives | [experiments/synthesis](experiments/synthesis/README.md) | Vivado 2026.2, licence | not measured |
 | Exploration, analytical part | `uv run --locked --extra cpu python timeloop/scripts/explore.py screen` | - | under 5 minutes |
 | Exploration against measurements | `uv run --locked --extra cpu python timeloop/scripts/calibrate.py` | - | 30 seconds after the screen |

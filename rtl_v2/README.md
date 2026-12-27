@@ -93,4 +93,5 @@ With 16 GB of memory use the [low-memory run](../optional/rtl_v2_lowmem/README.m
   product needs 4,608 DSPs and does not fit the chip.
 - The layer registers of the array have a four-cycle timing exception: they change at least six cycles before `start_i`.
 - The feature-map borders rely on block RAM starting at zero, which the bitstream provides.
-- Implementation is out of context: no processor system, AXI or board I/O. The host must supply up to 48 bits per cycle.
+- The results above are out of context and for the core alone: the source must supply up to 48 bits per cycle. [`axi/`](axi/README.md) adds the AXI DMA path to
+  external memory, with its own results; neither includes a processor system or board I/O.

@@ -1,0 +1,212 @@
+{
+  "tool": "XSim, RTL with the AXI DMA; memory model of tb_accelerator_dma.sv",
+  "clock_mhz": 250.0,
+  "cases": {
+    "baseline": {
+      "arguments": {
+        "IMAGES": 16
+      },
+      "images": 16,
+      "total": 17872,
+      "interval": 1078,
+      "starved": 0,
+      "network": 29913,
+      "beats_in": 8193,
+      "beats_out": 64
+    },
+    "random_stalls": {
+      "arguments": {
+        "IMAGES": 16,
+        "RANDOM": 1
+      },
+      "images": 16,
+      "total": 17995,
+      "interval": 1078,
+      "starved": 0,
+      "network": 56433,
+      "beats_in": 8193,
+      "beats_out": 64
+    },
+    "output_blocked": {
+      "arguments": {
+        "IMAGES": 64,
+        "HOLD": 80000
+      },
+      "images": 64,
+      "total": 104270,
+      "interval": 1646,
+      "starved": 0,
+      "network": 29913,
+      "beats_in": 32769,
+      "beats_out": 256
+    },
+    "batch1": {
+      "arguments": {
+        "IMAGES": 1
+      },
+      "images": 1,
+      "total": 1702,
+      "interval": 0,
+      "starved": 0,
+      "network": 29913,
+      "beats_in": 513,
+      "beats_out": 4
+    },
+    "no_overlap": {
+      "arguments": {
+        "IMAGES": 8,
+        "SERIAL": 1
+      },
+      "images": 8,
+      "total": 12811,
+      "interval": 1587,
+      "starved": 0,
+      "network": 29913,
+      "beats_in": 4097,
+      "beats_out": 32
+    },
+    "reload_network": {
+      "arguments": {
+        "IMAGES": 3,
+        "RELOAD": 1
+      },
+      "images": 3,
+      "total": 94387,
+      "interval": 31424,
+      "starved": 0,
+      "network": 29913,
+      "beats_in": 91050,
+      "beats_out": 12
+    },
+    "rate_75": {
+      "arguments": {
+        "IMAGES": 7,
+        "RATE": 75
+      },
+      "images": 7,
+      "total": 8340,
+      "interval": 1078,
+      "starved": 0,
+      "network": 39858,
+      "beats_in": 3585,
+      "beats_out": 28
+    },
+    "rate_60": {
+      "arguments": {
+        "IMAGES": 7,
+        "RATE": 60
+      },
+      "images": 7,
+      "total": 8511,
+      "interval": 1078,
+      "starved": 0,
+      "network": 49803,
+      "beats_in": 3585,
+      "beats_out": 28
+    },
+    "rate_50": {
+      "arguments": {
+        "IMAGES": 7,
+        "RATE": 50
+      },
+      "images": 7,
+      "total": 8682,
+      "interval": 1078,
+      "starved": 71,
+      "network": 59748,
+      "beats_in": 3585,
+      "beats_out": 28
+    },
+    "rate_45": {
+      "arguments": {
+        "IMAGES": 7,
+        "RATE": 45
+      },
+      "images": 7,
+      "total": 9156,
+      "interval": 1138,
+      "starved": 1283,
+      "network": 66378,
+      "beats_in": 3585,
+      "beats_out": 28
+    },
+    "rate_40": {
+      "arguments": {
+        "IMAGES": 7,
+        "RATE": 40
+      },
+      "images": 7,
+      "total": 10150,
+      "interval": 1280,
+      "starved": 2109,
+      "network": 74668,
+      "beats_in": 3585,
+      "beats_out": 28
+    },
+    "rate_25": {
+      "arguments": {
+        "IMAGES": 7,
+        "RATE": 25
+      },
+      "images": 7,
+      "total": 15528,
+      "interval": 2048,
+      "starved": 6816,
+      "network": 119418,
+      "beats_in": 3585,
+      "beats_out": 28
+    },
+    "latency_100": {
+      "arguments": {
+        "IMAGES": 7,
+        "LATENCY": 100
+      },
+      "images": 7,
+      "total": 8290,
+      "interval": 1078,
+      "starved": 0,
+      "network": 29973,
+      "beats_in": 3585,
+      "beats_out": 28
+    },
+    "latency_200": {
+      "arguments": {
+        "IMAGES": 7,
+        "LATENCY": 200
+      },
+      "images": 7,
+      "total": 8490,
+      "interval": 1078,
+      "starved": 0,
+      "network": 30073,
+      "beats_in": 3585,
+      "beats_out": 28
+    },
+    "latency_400": {
+      "arguments": {
+        "IMAGES": 7,
+        "LATENCY": 400
+      },
+      "images": 7,
+      "total": 8978,
+      "interval": 1078,
+      "starved": 0,
+      "network": 37048,
+      "beats_in": 3585,
+      "beats_out": 28
+    },
+    "latency_800": {
+      "arguments": {
+        "IMAGES": 7,
+        "LATENCY": 800
+      },
+      "images": 7,
+      "total": 10764,
+      "interval": 1142,
+      "starved": 1183,
+      "network": 68248,
+      "beats_in": 3585,
+      "beats_out": 28
+    }
+  }
+}

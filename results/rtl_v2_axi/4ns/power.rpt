@@ -1,0 +1,277 @@
+Copyright 1986-2022 Xilinx, Inc. All Rights Reserved. Copyright 2022-2026 Advanced Micro Devices, Inc. All Rights Reserved.
+-------------------------------------------------------------------------------------------------------------------------------------------------
+| Tool Version     : Vivado v.2026.2 (lin64) Build 6713330 Sat Nov 07 07:29:37 UTC 2026
+| Date             : Sun Dec 27 21:45:39 2026
+| Design           : accelerator_dma
+| Device           : xczu9eg-ffvb1156-2-e
+| Design State     : routed
+| Grade            : extended
+| Process          : typical
+| Characterization : Production
+-------------------------------------------------------------------------------------------------------------------------------------------------
+
+Power Report
+
+Table of Contents
+-----------------
+1. Summary
+1.1 On-Chip Components
+1.2 Power Supply Summary
+1.3 Confidence Level
+2. Settings
+2.1 Environment
+2.2 Clock Constraints
+3. Detailed Reports
+3.1 By Hierarchy
+
+1. Summary
+----------
+
++--------------------------+-----------------------------------------------+
+| Total On-Chip Power (W)  | 3.256                                         |
+| Design Power Budget (W)  | Unspecified*                                  |
+| Power Budget Margin (W)  | NA                                            |
+| Dynamic (W)              | 2.620                                         |
+| Device Static (W)        | 0.636                                         |
+| Effective TJA (C/W)      | 1.0                                           |
+| Max Ambient (C)          | 96.8                                          |
+| Junction Temperature (C) | 28.2                                          |
+| Confidence Level         | High                                          |
+| Setting File             | ---                                           |
+| Simulation Activity File | xsim/activity.saif |
+| Design Nets Matched      | 99%   (144164/146163)                         |
++--------------------------+-----------------------------------------------+
+* Specify Design Power Budget using, set_operating_conditions -design_power_budget <value in Watts>
+
+
+1.1 On-Chip Components
+----------------------
+
++--------------------------+-----------+----------+-----------+-----------------+
+| On-Chip                  | Power (W) | Used     | Available | Utilization (%) |
++--------------------------+-----------+----------+-----------+-----------------+
+| Clocks                   |     0.415 |        3 |       --- |             --- |
+| CLB Logic                |     0.497 |    79827 |       --- |             --- |
+|   LUT as Logic           |     0.211 |    22742 |    274080 |            8.30 |
+|   LUT as Distributed RAM |     0.201 |     8752 |    144000 |            6.08 |
+|   LUT as Shift Register  |     0.039 |     3428 |    144000 |            2.38 |
+|   Register               |     0.026 |    31859 |    548160 |            5.81 |
+|   CARRY8                 |     0.020 |     1752 |     34260 |            5.11 |
+|   Others                 |     0.000 |      938 |       --- |             --- |
+|   F7/F8 Muxes            |     0.000 |        5 |    274080 |           <0.01 |
+| Signals                  |     0.577 |   118530 |       --- |             --- |
+| Block RAM                |     0.401 |       76 |       912 |            8.33 |
+| DSPs                     |     0.730 |     1152 |      2520 |           45.71 |
+| Static Power             |     0.636 |          |           |                 |
+| Total                    |     3.256 |          |           |                 |
++--------------------------+-----------+----------+-----------+-----------------+
+
+
+1.2 Power Supply Summary
+------------------------
+
++------------------+-------------+-----------+-------------+------------+-------------+-------------+------------+
+| Source           | Voltage (V) | Total (A) | Dynamic (A) | Static (A) | Powerup (A) | Budget (A)  | Margin (A) |
++------------------+-------------+-----------+-------------+------------+-------------+-------------+------------+
+| Vccint           |       0.850 |     3.255 |       3.056 |      0.199 |       NA    | Unspecified | NA         |
+| Vccint_io        |       0.850 |     0.036 |       0.000 |      0.036 |       NA    | Unspecified | NA         |
+| Vccbram          |       0.850 |     0.030 |       0.027 |      0.003 |       NA    | Unspecified | NA         |
+| Vccaux           |       1.800 |     0.193 |       0.000 |      0.193 |       NA    | Unspecified | NA         |
+| Vccaux_io        |       1.800 |     0.033 |       0.000 |      0.033 |       NA    | Unspecified | NA         |
+| Vcco33           |       3.300 |     0.000 |       0.000 |      0.000 |       NA    | Unspecified | NA         |
+| Vcco25           |       2.500 |     0.000 |       0.000 |      0.000 |       NA    | Unspecified | NA         |
+| Vcco18           |       1.800 |     0.000 |       0.000 |      0.000 |       NA    | Unspecified | NA         |
+| Vcco15           |       1.500 |     0.000 |       0.000 |      0.000 |       NA    | Unspecified | NA         |
+| Vcco135          |       1.350 |     0.000 |       0.000 |      0.000 |       NA    | Unspecified | NA         |
+| Vcco12           |       1.200 |     0.000 |       0.000 |      0.000 |       NA    | Unspecified | NA         |
+| Vcco10           |       1.000 |     0.000 |       0.000 |      0.000 |       NA    | Unspecified | NA         |
+| Vccadc           |       1.800 |     0.008 |       0.000 |      0.008 |       NA    | Unspecified | NA         |
+| VCC_PSINTFP      |       0.850 |     0.000 |       0.000 |      0.000 |       NA    | Unspecified | NA         |
+| VCC_PSINTLP      |       0.850 |     0.005 |       0.000 |      0.005 |       NA    | Unspecified | NA         |
+| VPS_MGTRAVCC     |       0.850 |     0.000 |       0.000 |      0.000 |       NA    | Unspecified | NA         |
+| VCC_PSINTFP_DDR  |       0.850 |     0.000 |       0.000 |      0.000 |       NA    | Unspecified | NA         |
+| VCC_PSPLL        |       1.200 |     0.002 |       0.000 |      0.002 |       NA    | Unspecified | NA         |
+| VPS_MGTRAVTT     |       1.800 |     0.000 |       0.000 |      0.000 |       NA    | Unspecified | NA         |
+| VCCO_PSDDR_504   |       1.200 |     0.000 |       0.000 |      0.000 |       NA    | Unspecified | NA         |
+| VCC_PSAUX        |       1.800 |     0.002 |       0.000 |      0.002 |       NA    | Unspecified | NA         |
+| VCC_PSBATT       |       1.200 |     0.000 |       0.000 |      0.000 |       NA    | Unspecified | NA         |
+| VCC_PSDDR_PLL    |       1.800 |     0.000 |       0.000 |      0.000 |       NA    | Unspecified | NA         |
+| VCCO_PSIO0_500   |       3.300 |     0.000 |       0.000 |      0.000 |       NA    | Unspecified | NA         |
+| VCCO_PSIO1_501   |       3.300 |     0.000 |       0.000 |      0.000 |       NA    | Unspecified | NA         |
+| VCCO_PSIO2_502   |       3.300 |     0.000 |       0.000 |      0.000 |       NA    | Unspecified | NA         |
+| VCCO_PSIO3_503   |       3.300 |     0.000 |       0.000 |      0.000 |       NA    | Unspecified | NA         |
+| VCC_PSADC        |       1.800 |     0.002 |       0.000 |      0.002 |       NA    | Unspecified | NA         |
+| VMGTAVCC (GTH)   |       0.900 |     0.000 |       0.000 |      0.000 |       NA    | Unspecified | NA         |
+| VMGTAVTT (GTH)   |       1.200 |     0.000 |       0.000 |      0.000 |       NA    | Unspecified | NA         |
+| VMGTVCCAUX (GTH) |       1.800 |     0.000 |       0.000 |      0.000 |       NA    | Unspecified | NA         |
++------------------+-------------+-----------+-------------+------------+-------------+-------------+------------+
+
+
+1.3 Confidence Level
+--------------------
+
++-----------------------------+------------+------------------------------------------------+--------+
+| User Input Data             | Confidence | Details                                        | Action |
++-----------------------------+------------+------------------------------------------------+--------+
+| Design implementation state | High       | Design is routed                               |        |
+| Clock nodes activity        | High       | User specified more than 95% of clocks         |        |
+| I/O nodes activity          | High       | User specified more than 95% of inputs         |        |
+| Internal nodes activity     | High       | User specified more than 25% of internal nodes |        |
+| Device models               | High       | Device models are Production                   |        |
+|                             |            |                                                |        |
+| Overall confidence level    | High       |                                                |        |
++-----------------------------+------------+------------------------------------------------+--------+
+
+
+2. Settings
+-----------
+
+2.1 Environment
+---------------
+
++-----------------------+--------------------------+
+| Ambient Temp (C)      | 25.0                     |
+| ThetaJA (C/W)         | 1.0                      |
+| Airflow (LFM)         | 250                      |
+| Heat Sink             | medium (Medium Profile)  |
+| ThetaSA (C/W)         | 1.5                      |
+| Board Selection       | medium (10"x10")         |
+| # of Board Layers     | 12to15 (12 to 15 Layers) |
+| Board Temperature (C) | 25.0                     |
++-----------------------+--------------------------+
+
+
+2.2 Clock Constraints
+---------------------
+
++-------+--------+-----------------+
+| Clock | Domain | Constraint (ns) |
++-------+--------+-----------------+
+| clk   | clk_i  |             4.0 |
++-------+--------+-----------------+
+
+
+3. Detailed Reports
+-------------------
+
+3.1 By Hierarchy
+----------------
+
++---------------------------------+-----------+
+| Name                            | Power (W) |
++---------------------------------+-----------+
+| accelerator_dma                 |     2.620 |
+|   u_adapter                     |     0.016 |
+|     u_input                     |     0.009 |
+|     u_output                    |     0.001 |
+|   u_core                        |     2.566 |
+|     g_threshold[0].u_threshold  |     0.003 |
+|     g_threshold[10].u_threshold |     0.003 |
+|     g_threshold[11].u_threshold |     0.003 |
+|     g_threshold[12].u_threshold |     0.003 |
+|     g_threshold[13].u_threshold |     0.003 |
+|     g_threshold[14].u_threshold |     0.003 |
+|     g_threshold[15].u_threshold |     0.003 |
+|     g_threshold[16].u_threshold |     0.003 |
+|     g_threshold[17].u_threshold |     0.003 |
+|     g_threshold[18].u_threshold |     0.003 |
+|     g_threshold[19].u_threshold |     0.003 |
+|     g_threshold[1].u_threshold  |     0.003 |
+|     g_threshold[20].u_threshold |     0.003 |
+|     g_threshold[21].u_threshold |     0.003 |
+|     g_threshold[22].u_threshold |     0.003 |
+|     g_threshold[23].u_threshold |     0.003 |
+|     g_threshold[24].u_threshold |     0.003 |
+|     g_threshold[25].u_threshold |     0.003 |
+|     g_threshold[26].u_threshold |     0.003 |
+|     g_threshold[27].u_threshold |     0.003 |
+|     g_threshold[28].u_threshold |     0.003 |
+|     g_threshold[29].u_threshold |     0.003 |
+|     g_threshold[2].u_threshold  |     0.003 |
+|     g_threshold[30].u_threshold |     0.003 |
+|     g_threshold[31].u_threshold |     0.003 |
+|     g_threshold[32].u_threshold |     0.003 |
+|     g_threshold[33].u_threshold |     0.003 |
+|     g_threshold[34].u_threshold |     0.003 |
+|     g_threshold[35].u_threshold |     0.003 |
+|     g_threshold[36].u_threshold |     0.003 |
+|     g_threshold[37].u_threshold |     0.003 |
+|     g_threshold[38].u_threshold |     0.003 |
+|     g_threshold[39].u_threshold |     0.003 |
+|     g_threshold[3].u_threshold  |     0.003 |
+|     g_threshold[40].u_threshold |     0.003 |
+|     g_threshold[41].u_threshold |     0.004 |
+|     g_threshold[42].u_threshold |     0.003 |
+|     g_threshold[43].u_threshold |     0.003 |
+|     g_threshold[44].u_threshold |     0.003 |
+|     g_threshold[45].u_threshold |     0.003 |
+|     g_threshold[46].u_threshold |     0.003 |
+|     g_threshold[47].u_threshold |     0.003 |
+|     g_threshold[48].u_threshold |     0.003 |
+|     g_threshold[49].u_threshold |     0.003 |
+|     g_threshold[4].u_threshold  |     0.003 |
+|     g_threshold[50].u_threshold |     0.003 |
+|     g_threshold[51].u_threshold |     0.003 |
+|     g_threshold[52].u_threshold |     0.003 |
+|     g_threshold[53].u_threshold |     0.003 |
+|     g_threshold[54].u_threshold |     0.003 |
+|     g_threshold[55].u_threshold |     0.003 |
+|     g_threshold[56].u_threshold |     0.003 |
+|     g_threshold[57].u_threshold |     0.003 |
+|     g_threshold[58].u_threshold |     0.003 |
+|     g_threshold[59].u_threshold |     0.003 |
+|     g_threshold[5].u_threshold  |     0.003 |
+|     g_threshold[60].u_threshold |     0.003 |
+|     g_threshold[61].u_threshold |     0.003 |
+|     g_threshold[62].u_threshold |     0.003 |
+|     g_threshold[63].u_threshold |     0.003 |
+|     g_threshold[6].u_threshold  |     0.003 |
+|     g_threshold[7].u_threshold  |     0.003 |
+|     g_threshold[8].u_threshold  |     0.003 |
+|     g_threshold[9].u_threshold  |     0.003 |
+|     u_array                     |     2.164 |
+|       g_cell[0].u_pe            |     0.044 |
+|       g_cell[10].u_pe           |     0.043 |
+|       g_cell[11].u_pe           |     0.043 |
+|       g_cell[12].u_pe           |     0.042 |
+|       g_cell[13].u_pe           |     0.043 |
+|       g_cell[14].u_pe           |     0.042 |
+|       g_cell[15].u_pe           |     0.044 |
+|       g_cell[16].u_pe           |     0.043 |
+|       g_cell[17].u_pe           |     0.042 |
+|       g_cell[18].u_pe           |     0.042 |
+|       g_cell[19].u_pe           |     0.077 |
+|       g_cell[1].u_pe            |     0.043 |
+|       g_cell[20].u_pe           |     0.042 |
+|       g_cell[21].u_pe           |     0.042 |
+|       g_cell[22].u_pe           |     0.042 |
+|       g_cell[23].u_pe           |     0.042 |
+|       g_cell[24].u_pe           |     0.043 |
+|       g_cell[25].u_pe           |     0.042 |
+|       g_cell[26].u_pe           |     0.042 |
+|       g_cell[27].u_pe           |     0.043 |
+|       g_cell[28].u_pe           |     0.043 |
+|       g_cell[29].u_pe           |     0.042 |
+|       g_cell[2].u_pe            |     0.043 |
+|       g_cell[30].u_pe           |     0.042 |
+|       g_cell[31].u_pe           |     0.043 |
+|       g_cell[3].u_pe            |     0.043 |
+|       g_cell[4].u_pe            |     0.044 |
+|       g_cell[5].u_pe            |     0.045 |
+|       g_cell[6].u_pe            |     0.044 |
+|       g_cell[7].u_pe            |     0.045 |
+|       g_cell[8].u_pe            |     0.044 |
+|       g_cell[9].u_pe            |     0.043 |
+|       u_inputs                  |     0.212 |
+|       u_nest                    |     0.006 |
+|       u_weights                 |     0.434 |
+|     u_features                  |     0.131 |
+|     u_pooling                   |     0.016 |
+|     u_write_back                |     0.070 |
+|   u_dma                         |     0.031 |
+|     U0                          |     0.031 |
+|       I_AXI_DMA_REG_MODULE      |     0.002 |
+|       I_PRMRY_DATAMOVER         |     0.027 |
++---------------------------------+-----------+
+
+

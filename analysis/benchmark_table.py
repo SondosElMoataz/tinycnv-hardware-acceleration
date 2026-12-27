@@ -75,6 +75,29 @@ def columns():
     return {**out, **finn_columns(ROOT / "results/finn")}
 
 
+def memory_interface():
+    """RTL V2 as a core and with its AXI DMA. The batch-1 latencies have different boundaries, so they stay out of the course table."""
+    core, core_sim = load("results/rtl_v2/4ns/results.json"), load("results/rtl_v2/simulation.json")
+    full, cases = load("results/rtl_v2_axi/results.json"), load("results/rtl_v2_axi/simulation.json")["cases"]
+    period = float(full["implementation"]["period_ns"]) * 1e-6
+    names, data = ["Core only", "With memory interface"], {}
+    for name, result, interval in zip(names, (core, full), (core_sim["interval_cycles"], cases["baseline"]["interval"]), strict=True):
+        timing, use, power = result["implementation"], result["utilization"], result["power"]
+        data[name] = {"slack": f"{float(timing['wns_ns']):+.3f} / {float(timing['whs_ns']):+.3f}", "logic": f"{use['CLB LUTs']['used']:,.0f} / {use['CLB Registers']['used']:,.0f}",
+                      "memory": f"{use['Block RAM Tile']['used']:g} / {use['DSPs']['used']:,.0f}", "interval": f"{interval:,}", "fps": number(1 / (interval * period) * 1000),
+                      "power": f"{power['total_w']:.3f} / {power['dynamic_w']:.3f}", "energy": f"{power['total_w'] * interval * period:.4f}"}
+    rows = [("Setup / hold slack at 4 ns, ns", "slack"), ("LUT / FF", "logic"), ("BRAM36 / DSP", "memory"), ("Cycles between images", "interval"), ("Throughput, FPS", "fps"),
+            ("Power, total / dynamic, W", "power"), ("Energy, mJ = power / FPS", "energy")]
+    movement = [("Network resident, loading overlaps computation", "baseline"), ("No overlap: next image requested after the previous result", "no_overlap"),
+                ("Network loaded again before every image", "reload_network"), ("Half the memory bandwidth (1 GB/s)", "rate_50"), ("A quarter of the bandwidth (0.5 GB/s)", "rate_25"),
+                ("Memory latency 400 cycles", "latency_400"), ("Memory latency 800 cycles", "latency_800")]
+    return [*grid(names, data, [(label, lambda c, k=key: c[k]) for label, key in rows]),
+            "| Data movement, simulated | Cycles between images | FPS |", "| --- | ---: | ---: |",
+            *(f"| {label} | {cases[key]['interval']:,} | {number(1 / (cases[key]['interval'] * period) * 1000)} |" for label, key in movement), "",
+            (f"Batch 1 takes {cases['batch1']['total'] * period:.5f} ms from the first read address to the last write response, against {core_sim['first_pixel_to_logits_cycles'] * period:.5f} ms from the first "
+             "pixel to the logits of the core. The memory is a simulation model; power excludes it, its controller and the processor."), ""]
+
+
 def number(value):
     return f"{value:,.0f}" if value >= 1000 else f"{value:.3g}"
 
@@ -105,6 +128,7 @@ def render():
         "## RTL latency by definition", "",
         *grid(rtl, data, [("First pixel to logits, ms", lambda c: number(c["batch1"]["latency_ms"])), ("Last pixel to logits, ms", lambda c: number(c["last_pixel_ms"])),
                           ("Start of computation to logits, ms", lambda c: number(c["compute_ms"])), ("Between images, ms", lambda c: number(c["steady"]["interval_ms"]))]),
+        "## RTL V2 with its memory interface", "", "The tables above use the core alone. This one adds the AXI DMA path to external memory; both designs are routed separately.", "", *memory_interface(),
         "## Basis of the figures", "",
         "- **Timing boundary.** GPU images are already in GPU memory, so its latency has no input transfer. The closest RTL figure is last pixel to logits.",
         "- **GPU throughput** covers complete passes over the test set, gaps between batches included, so it is below 1000 / latency.",

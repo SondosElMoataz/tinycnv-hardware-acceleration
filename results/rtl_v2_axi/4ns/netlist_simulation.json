@@ -1,0 +1,9 @@
+{
+  "images": 6,
+  "total": 7092,
+  "interval": 1078,
+  "starved": 0,
+  "network": 29913,
+  "beats_in": 3073,
+  "beats_out": 24
+}
