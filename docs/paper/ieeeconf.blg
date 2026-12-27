@@ -8,49 +8,52 @@ Reallocated singl_function (elt_size=4) to 100 items from 50.
 Reallocated wiz_functions (elt_size=4) to 6000 items from 3000.
 Reallocated singl_function (elt_size=4) to 100 items from 50.
 Database file #1: refs.bib
+Warning--entry type for "brevitas" isn't style-file defined
+--line 142 of file refs.bib
 -- IEEEtran.bst version 1.14 (2015/08/26) by Michael Shell.
 -- http://www.michaelshell.org/tex/ieeetran/bibtex/
 -- See the "IEEEtran_bst_HOWTO.pdf" manual for usage information.
 
 Done.
-You've used 16 entries,
+You've used 20 entries,
             4087 wiz_defined-function locations,
-            892 strings with 10346 characters,
-and the built_in function-call counts, 7808 in all, are:
-= -- 545
-> -- 207
-< -- 0
-+ -- 100
-- -- 50
-* -- 351
-:= -- 1291
-add.period$ -- 30
-call.type$ -- 16
-change.case$ -- 14
-chr.to.int$ -- 0
-cite$ -- 16
-duplicate$ -- 650
-empty$ -- 824
-format.name$ -- 62
-if$ -- 1786
+            913 strings with 11094 characters,
+and the built_in function-call counts, 9893 in all, are:
+= -- 723
+> -- 255
+< -- 9
++ -- 124
+- -- 60
+* -- 446
+:= -- 1659
+add.period$ -- 36
+call.type$ -- 20
+change.case$ -- 16
+chr.to.int$ -- 18
+cite$ -- 20
+duplicate$ -- 805
+empty$ -- 985
+format.name$ -- 74
+if$ -- 2252
 int.to.chr$ -- 0
-int.to.str$ -- 16
-missing$ -- 148
-newline$ -- 77
-num.names$ -- 16
-pop$ -- 400
+int.to.str$ -- 20
+missing$ -- 183
+newline$ -- 95
+num.names$ -- 20
+pop$ -- 479
 preamble$ -- 1
 purify$ -- 0
 quote$ -- 2
-skip$ -- 612
+skip$ -- 776
 stack$ -- 0
-substring$ -- 18
-swap$ -- 361
-text.length$ -- 0
+substring$ -- 62
+swap$ -- 476
+text.length$ -- 3
 text.prefix$ -- 0
 top$ -- 5
-type$ -- 16
+type$ -- 20
 warning$ -- 0
-while$ -- 16
-width$ -- 18
-write$ -- 160
+while$ -- 24
+width$ -- 22
+write$ -- 203
+(There was 1 warning)

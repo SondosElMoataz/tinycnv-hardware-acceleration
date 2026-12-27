@@ -40,7 +40,7 @@ Top-1 accuracy on the 10,000 test images (M):
 | W4A4 Brevitas | In the integer comparison | 81.54% | `results/seed42-v1/integer-test.json` |
 | **W4A4 integer model** | Reference of all hardware; 9,978 of 10,000 predictions equal Brevitas | **81.62%** | `results/seed42-v1/integer-test.json` |
 
-Hardware accuracy is the integer model's: no FPGA design was simulated on all 10,000 images. Images compared are in E10.
+The pipeline RTL (12) was simulated on all 10,000 test images: 81.62%, all logits equal the integer reference (`origin/main:experiments/12-pipeline-rtl/results/pipeline/accuracy.json`, commit 6b21b80, not on this branch yet). The accuracy of the other FPGA designs is the integer model's. Images compared are in E10.
 
 ## E2 Quantization
 
@@ -256,8 +256,8 @@ xczu9eg-ffvb1156-2-e, Vivado 2026.2, out of context. RTL V2, the pipeline and bo
 | Clocks / signals / logic (W) | | 0.395 / 0.556 / 0.489 | 0.910 / 2.803 / 2.168 * | 0.430 / 0.584 / 0.760 | 1.259 / 1.736 / 2.122 |
 | BRAM / DSP (W) | | 0.385 / 0.733 | 0.082 / 2.480 * | 0.055 / 0.513 | 0.072 / 1.554 |
 | Nets with activity | 98.6% | 98.6% | 98.7% | 99.7% | 94.8% |
-| Images correct in RTL simulation | 16 | 16 | 16 | 2 | 2 |
-| Images correct in the routed netlist | | | 10, after 6 false pulses | 7 | 8 |
+| Images correct in RTL simulation | 16 | 16 | 10,000 | 2 | 2 |
+| Images correct in the routed netlist | | 3 | 10, after 6 false pulses | 7 | 8 |
 | Source | `results/rtl/gating0/` | `e11/results/rtl_v2/` | `e12/results/pipeline/` | `V2:results/finn/v2_resources/` | `V2:results/finn/v2_throughput_optimized/` |
 
 \* Provisional (I1).

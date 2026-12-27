@@ -107,36 +107,60 @@
 \subsection{Network, Quantization and Accuracy}
 \label{sec:network-and-quantization}
 
-% COVER layers, 2,867,840 MACs, 89,648 weights (44.8 kB); W4A4 ranges, 8-bit input, thresholds instead of BatchNorm; training in one
-%   sentence; accuracy; one shared checkpoint for GPU, RTL and FINN.
-% EVIDENCE E1-E3; configs/model.yaml, configs/qat.yaml; results/seed42-v1/integer-test.json.
-%   FP32 83.74%, integer W4A4 81.62% (reference of all FPGA designs).
-% TODO write. The first sentence of the paragraph in Sec. 3.1 introduces TinyCNV and may fit better here.
-% TODO I12: W4A4 varies from 81.53% to 81.63% by device and batch size. Hardware was compared on 2-16 images, not on 10,000.
+% Text by Claude Opus 5.6 (claude-opus-5-6), reviewed and approved by the authors. EVIDENCE E1-E3; configs/model.yaml, configs/data.yaml;
+% results/seed42-v1/integer-test.json. Image counts of the hardware checks belong in Sec. 5.4.
+
+TinyCNV (\cref{fig:tinycnv-on-layer-pipeline}) is a small image classifier for CIFAR-10~\cite{krizhevsky2009cifar}. It
+has three $3{\times}3$ convolutions with 16, 32 and 64 channels, each followed by batch normalization, ReLU and
+$2{\times}2$ max-pooling, and two fully connected layers. One inference takes 2.87 million multiply-accumulates (MACs)
+and uses 89,648 weights, which take 44.8\,kB when packed at 4 bits, excluding thresholds and other parameters. MACs and
+weights are distributed very differently (\cref{tab:workload}a): the convolutions perform 97.7\% of the MACs, while FC1
+alone holds 73\% of the weights.
+
+We trained the network in FP32 for 100 epochs and then fine-tuned it for 30 epochs with quantization-aware training in
+Brevitas~\cite{brevitas}, selecting the epoch of each on 5,000 images held out from the training set. Weights are signed and
+limited to $-7$ to $7$, activations are unsigned, and input pixels keep 8 bits. For hardware, batch normalization and
+activation quantization are folded into 15 integer thresholds for each output channel of the quantized hidden layers;
+the last layer returns integer logits without thresholds. Inference therefore uses only integer arithmetic.
+
+FP32 reaches 83.74\% top-1 accuracy on the 10,000 test images. The integer W4A4 model reaches 81.62\%, a reduction of
+2.12 percentage points. All FPGA designs implement this integer model and are checked against it in simulation. The GPU
+runs the same trained W4A4 network with simulated quantization.
 
 \input{tables/workload}
 
 \subsection{Roofline, GPU Profile and Amdahl Limits}
 \label{sec:roofline-and-amdahl}
 
-% COVER roofline (text below); where GPU time goes; Amdahl limits of accelerating Conv or Conv+FC only; hence the whole network goes on
-%   the FPGA; first link to data movement: weights and activations should stay on chip.
-% EVIDENCE experiment 00 study; E3, E4; analysis/roofline.py; results/gpu/nvml/results.json; tab:workload (b).
-% TODO write the GPU profile and Amdahl part.
-% TODO factual correction below: "low-bit arithmetic only pays off if weights and activations stay on chip" is too strong. In Fig. 2 the
-%   bound of Conv3 still rises from 8.1 TOPS (FP32) to about 70 TOPS (INT4) with the weights off chip.
-% TODO I9: W4A4 on the GPU is simulated in floating point; three of four runs stayed at 585 MHz.
-% TODO Fig. 2: labels are small at column width; larger ones need a new plot from analysis/roofline.py.
+% Text by Claude Opus 5.6 (claude-opus-5-6), reviewed and approved by the authors; first version of the roofline paragraph by the authors.
+% EVIDENCE E3, E4; analysis/roofline.py; docs/first-milestone/assets/workload_analysis.pdf; results/gpu/nvml/results.json.
+% The T4 datasheet rounds the bandwidth to 300 GB/s; the product brief (320 GB/s) agrees with the recorded clock, 5001 MHz x 2 x 256 bit.
+% Bandwidth at the rate of each design and the residency comparison belong in Sec. 3 and 5; GPU clocks (585 / 1,490 MHz) in Sec. 5.4.
 
-\Cref{fig:tinycnv-layers-on-t4-roofline} places the five layers on the T4 roofline using their operational
-intensities. In FP32 the three convolutions sit at or beyond the 25\,ops/B ridge and are compute-bound, while FC1 and
-FC2 (below 0.5\,ops/B) are memory-bound. With INT8 or INT4 the ridge moves to 406 and 812\,ops/B, so every layer
-becomes memory-bound: low-bit arithmetic only pays off if weights and activations stay on chip.
+\Cref{fig:tinycnv-layers-on-t4-roofline} places the five layers on the T4 roofline~\cite{williams2009roofline}, using the
+theoretical peak performance~\cite{nvidia2019t4} and the 320\,GB/s memory bandwidth~\cite{nvidia2020t4brief} given by
+NVIDIA. The operational intensities count two operations per MAC and are analytical estimates; we did not measure GPU memory
+traffic. They assume a batch size of 1, weights reloaded for every image, outputs written once after pooling, and no
+caching between layers. In FP32 the three convolutions then sit at or beyond the 25\,ops/B ridge and are compute-bound,
+while FC1 and FC2 (below 0.5\,ops/B) are memory-bound. With INT8 or INT4 the ridge moves to 406 and 812\,ops/B, so every
+layer becomes memory-bound. From FP32 to INT4, peak performance rises $32\times$, but the bound of Conv3 rises only
+$8.7\times$, from 8.1 to 70\,TOPS. Under the same assumptions, keeping weights and intermediate activations on chip cuts
+the external traffic of a W4A4 inference from 55.2 to 3.1\,kB ($17.7\times$), leaving only pixels and logits.
+
+In the FP32 layer profile at batch 1, convolutions take 16.8\% of the layer time, and convolutions and fully connected
+layers together 26.3\%. By Amdahl's law, accelerating only these parts would speed up inference by at most $1.20\times$ and
+$1.36\times$ (\cref{tab:workload}b). These limits are approximate, because the profiling hooks roughly double the run
+time. They still show that the remaining layers matter, so we map the whole network to the FPGA, including thresholds and
+pooling.
+
+Simulated W4A4 behaves differently. In a separate kernel profile at batch 1, elementwise operations, mostly from
+quantization, take 78.4\% of the kernel time and convolution only 5.3\%. These timings reflect the simulation of
+quantization in floating point and do not predict native 4-bit execution.
 
 \begin{figure}[!htb]
   \centering
   \includegraphics[width=\columnwidth]{figures/roofline_t4.png}
-  \caption{TinyCNV layers on the T4 roofline for FP32, INT8 and INT4.}
+  \caption{TinyCNV layers on the T4 roofline for FP32, INT8 and INT4 (C: Conv, F: FC).}
   \label{fig:tinycnv-layers-on-t4-roofline}
 \end{figure}
 
@@ -350,7 +374,7 @@ A chain covers the $3{\times}3$ taps of one input channel, for two output channe
 %   v2_throughput_optimized_failed/README.md.
 % TODO write.
 % TODO I2: experiments/13-finn-baseline/README.md describes only e12_max, which has no retained reports: do not cite it.
-% TODO I6, I10: 7 (not 4) correct netlist images for v2_resources; 94.8% of nets with activity for v2_throughput_optimized.
+% TODO I6, I10: 7 (not 4) correct netlist images for v2_resources, 8 for v2_throughput_optimized (2 each in the RTL simulation before place and route); 94.8% of nets with activity for v2_throughput_optimized.
 
 \input{tables/finn-folding}
 

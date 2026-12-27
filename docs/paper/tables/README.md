@@ -43,7 +43,7 @@ Internal only: model and training (E1), quantization (E2), implementation detail
 | I3 | Interval and latency of the baseline with loading are derived, not simulated as one run | `modeled-designs`, `built-designs` | None, if stated |
 | I4 | 43 of 64 Timeloop runs finished. The five selected designs are complete, the three extras are not. 16x8x36 and 32x8x27 are a near tie, and the latter was never routed | `design-space` | State it in the text |
 | I5 | DSP packing ablation has no results | `ablations` | Route `V1_lut_9`, `V1_split_9`, `V1_chain_9` |
-| I6 | `v2_resources`: 7 correct netlist images in `netsim.txt` and `results.json`, 4 in `finn/README.md`. The tables use 7 | E10 | Correct the README |
+| I6 | `v2_resources`: 7 correct netlist images in `netsim.txt` and `results.json`, 4 in `finn/README.md`. The tables use 7. The frames are distinct test images: `finn/flow/stream_vectors.py` packs 8 by default and `finn/run.sh` does not change it. The earlier C++ and stitched-IP RTL simulations used 2 | E10 | Correct the README |
 | I7 | No design was run with AXI or DDR, and on-chip accesses were not counted. The pipeline needs 3.0 GB/s without a gap, because its input has no ready signal; an input buffer would be needed on a real system | `memory` | Memory interface and data movement study |
 | I8 | WS against OS uses 4-bit pixels in Conv1. With 8-bit pixels, Conv1 needs 13,824 OS cycles, not 6,912 | `workload` | State it (in the caption) |
 | I9 | Three of four GPU runs stayed at 585 MHz, but `V2:results/comparison.md` labels them "1,590 MHz boost". GPU power is the board, FPGA power the chip. GPU W4A4 is simulated in floating point | `built-designs` | State it (in the notes) |

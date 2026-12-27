@@ -23,6 +23,24 @@
 \bibitem{krizhevsky2009cifar}
 A.~Krizhevsky, ``Learning multiple layers of features from tiny images,'' University of Toronto, Tech. Rep., 2009.
 
+\bibitem{brevitas}
+\BIBentryALTinterwordspacing
+G.~Franco, P.~Monteagudo-Lago, I.~Colbert, A.~Pappalardo, and N.~J. Fraser, ``{Xilinx/brevitas},'' 2026. [Online]. Available: \url{https://doi.org/10.5281/zenodo.3333552}
+\BIBentrySTDinterwordspacing
+
+\bibitem{williams2009roofline}
+S.~Williams, A.~Waterman, and D.~Patterson, ``Roofline: An insightful visual performance model for multicore architectures,'' \emph{Communications of the ACM}, vol.~52, no.~4, pp. 65--76, 2009.
+
+\bibitem{nvidia2019t4}
+\BIBentryALTinterwordspacing
+{NVIDIA}, \emph{{NVIDIA T4} Tensor Core {GPU} Datasheet}, NVIDIA, 2019. [Online]. Available: \url{https://www.nvidia.com/content/dam/en-zz/Solutions/Data-Center/tesla-t4/t4-tensor-core-datasheet-951643.pdf}
+\BIBentrySTDinterwordspacing
+
+\bibitem{nvidia2020t4brief}
+\BIBentryALTinterwordspacing
+------, \emph{{NVIDIA T4 70W} Low Profile {PCIe} {GPU} Accelerator: Product Brief}, NVIDIA, 2020. [Online]. Available: \url{https://www.nvidia.com/content/dam/en-zz/Solutions/Data-Center/tesla-t4/t4-tensor-core-product-brief.pdf}
+\BIBentrySTDinterwordspacing
+
 \bibitem{amd2025ug579}
 \BIBentryALTinterwordspacing
 {AMD}, \emph{{UltraScale} Architecture {DSP} Slice User Guide}, AMD, {UG579}. [Online]. Available: \url{https://docs.amd.com/r/en-US/ug579-ultrascale-dsp}
