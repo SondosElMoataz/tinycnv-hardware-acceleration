@@ -1,0 +1,17 @@
+{
+  "parameters": {
+    "conv1_weights": 0,
+    "conv2_weights": 0,
+    "conv3_weights": 0,
+    "fc1_weights": 0,
+    "fc2_weights": 0,
+    "conv1_thresholds": 0,
+    "conv2_thresholds": 0,
+    "conv3_thresholds": 0,
+    "fc1_thresholds": 0
+  },
+  "logits": {
+    "0": 0,
+    "1": 0
+  }
+}

@@ -1,0 +1,857 @@
+{
+  "os32x8l9crs": {
+    "config": {
+      "dataflow": "os",
+      "mult": "dsp4",
+      "wstore": "bram",
+      "banks": "exact",
+      "fbw": 1,
+      "cols": 8,
+      "conv1": "nibble",
+      "drain": "row2",
+      "lane_mode": "crs",
+      "lanes": 9,
+      "overlap": true,
+      "rows": 32,
+      "slots": 4,
+      "wbits": 2048
+    },
+    "role": "candidate"
+  },
+  "os16x8l9crs": {
+    "config": {
+      "dataflow": "os",
+      "mult": "lut",
+      "wstore": "bram",
+      "banks": "exact",
+      "fbw": 1,
+      "cols": 8,
+      "conv1": "nibble",
+      "drain": "row",
+      "lane_mode": "crs",
+      "lanes": 9,
+      "overlap": true,
+      "rows": 16,
+      "slots": 1,
+      "wbits": 1024
+    },
+    "role": "candidate"
+  },
+  "os32x8l6crs": {
+    "config": {
+      "dataflow": "os",
+      "mult": "dsp4",
+      "wstore": "bram",
+      "banks": "pow2",
+      "fbw": 1,
+      "cols": 8,
+      "conv1": "nibble",
+      "drain": "row",
+      "lane_mode": "crs",
+      "lanes": 6,
+      "overlap": true,
+      "rows": 32,
+      "slots": 1,
+      "wbits": 2048
+    },
+    "role": "candidate"
+  },
+  "os16x32l4c": {
+    "config": {
+      "dataflow": "os",
+      "mult": "dsp4",
+      "wstore": "bram",
+      "banks": "exact",
+      "fbw": 1,
+      "cols": 32,
+      "conv1": "nibble",
+      "drain": "row2",
+      "lane_mode": "c",
+      "lanes": 4,
+      "overlap": true,
+      "rows": 16,
+      "slots": 1,
+      "wbits": 1024
+    },
+    "role": "candidate"
+  },
+  "ws32x4l9crs": {
+    "config": {
+      "dataflow": "ws",
+      "mult": "dsp2",
+      "wstore": "bram",
+      "banks": "pow2",
+      "fbw": 1,
+      "cols": 4,
+      "conv1": "nibble",
+      "drain": "row2",
+      "lane_mode": "crs",
+      "lanes": 9,
+      "overlap": true,
+      "rows": 32,
+      "slots": 1,
+      "wbits": 2048
+    },
+    "role": "candidate"
+  },
+  "ws16x4l12crs": {
+    "config": {
+      "dataflow": "ws",
+      "mult": "lut",
+      "wstore": "bram",
+      "banks": "exact",
+      "fbw": 1,
+      "cols": 4,
+      "conv1": "nibble",
+      "drain": "row",
+      "lane_mode": "crs",
+      "lanes": 12,
+      "overlap": true,
+      "rows": 16,
+      "slots": 1,
+      "wbits": 2048
+    },
+    "role": "candidate"
+  },
+  "ws32x4l12crs": {
+    "config": {
+      "dataflow": "ws",
+      "mult": "lut",
+      "wstore": "bram",
+      "banks": "pow2",
+      "fbw": 1,
+      "cols": 4,
+      "conv1": "nibble",
+      "drain": "row2",
+      "lane_mode": "crs",
+      "lanes": 12,
+      "overlap": true,
+      "rows": 32,
+      "slots": 1,
+      "wbits": 2048
+    },
+    "role": "candidate"
+  },
+  "ws64x4l4c": {
+    "config": {
+      "dataflow": "ws",
+      "mult": "dsp2",
+      "wstore": "bram",
+      "banks": "pow2",
+      "fbw": 1,
+      "cols": 4,
+      "conv1": "nibble",
+      "drain": "row",
+      "lane_mode": "c",
+      "lanes": 4,
+      "overlap": false,
+      "rows": 64,
+      "slots": 1,
+      "wbits": 1024
+    },
+    "role": "candidate"
+  },
+  "is32x4l9crs": {
+    "config": {
+      "dataflow": "is",
+      "mult": "dsp2",
+      "wstore": "bram",
+      "banks": "pow2",
+      "fbw": 1,
+      "cols": 4,
+      "conv1": "nibble",
+      "drain": "row",
+      "lane_mode": "crs",
+      "lanes": 9,
+      "overlap": true,
+      "rows": 32,
+      "slots": 1,
+      "wbits": 2048
+    },
+    "role": "candidate"
+  },
+  "is16x6l12crs": {
+    "config": {
+      "dataflow": "is",
+      "mult": "lut",
+      "wstore": "bram",
+      "banks": "pow2",
+      "fbw": 1,
+      "cols": 6,
+      "conv1": "nibble",
+      "drain": "row",
+      "lane_mode": "crs",
+      "lanes": 12,
+      "overlap": true,
+      "rows": 16,
+      "slots": 1,
+      "wbits": 2048
+    },
+    "role": "candidate"
+  },
+  "is16x4l12crs": {
+    "config": {
+      "dataflow": "is",
+      "mult": "lut",
+      "wstore": "bram",
+      "banks": "pow2",
+      "fbw": 1,
+      "cols": 4,
+      "conv1": "nibble",
+      "drain": "row",
+      "lane_mode": "crs",
+      "lanes": 12,
+      "overlap": true,
+      "rows": 16,
+      "slots": 1,
+      "wbits": 2048
+    },
+    "role": "candidate"
+  },
+  "is32x4l12crs": {
+    "config": {
+      "dataflow": "is",
+      "mult": "lut",
+      "wstore": "bram",
+      "banks": "pow2",
+      "fbw": 1,
+      "cols": 4,
+      "conv1": "nibble",
+      "drain": "row",
+      "lane_mode": "crs",
+      "lanes": 12,
+      "overlap": true,
+      "rows": 32,
+      "slots": 1,
+      "wbits": 2048
+    },
+    "role": "candidate"
+  },
+  "rs24x4l12crs": {
+    "config": {
+      "dataflow": "rs",
+      "mult": "dsp4",
+      "wstore": "bram",
+      "banks": "pow2",
+      "fbw": 1,
+      "cols": 4,
+      "conv1": "nibble",
+      "drain": "row",
+      "lane_mode": "crs",
+      "lanes": 12,
+      "overlap": true,
+      "rows": 24,
+      "slots": 1,
+      "wbits": 2048
+    },
+    "role": "candidate"
+  },
+  "rs12x4l16crs": {
+    "config": {
+      "dataflow": "rs",
+      "mult": "lut",
+      "wstore": "bram",
+      "banks": "pow2",
+      "fbw": 1,
+      "cols": 4,
+      "conv1": "nibble",
+      "drain": "row",
+      "lane_mode": "crs",
+      "lanes": 16,
+      "overlap": true,
+      "rows": 12,
+      "slots": 1,
+      "wbits": 2048
+    },
+    "role": "candidate"
+  },
+  "rs12x8l9crs": {
+    "config": {
+      "dataflow": "rs",
+      "mult": "lut",
+      "wstore": "bram",
+      "banks": "exact",
+      "fbw": 1,
+      "cols": 8,
+      "conv1": "nibble",
+      "drain": "row",
+      "lane_mode": "crs",
+      "lanes": 9,
+      "overlap": true,
+      "rows": 12,
+      "slots": 1,
+      "wbits": 2048
+    },
+    "role": "candidate"
+  },
+  "rs12x8l12crs": {
+    "config": {
+      "dataflow": "rs",
+      "mult": "dsp4",
+      "wstore": "bram",
+      "banks": "exact",
+      "fbw": 1,
+      "cols": 8,
+      "conv1": "nibble",
+      "drain": "row",
+      "lane_mode": "crs",
+      "lanes": 12,
+      "overlap": true,
+      "rows": 12,
+      "slots": 1,
+      "wbits": 2048
+    },
+    "role": "candidate"
+  },
+  "ref8x8": {
+    "config": {
+      "dataflow": "os",
+      "mult": "lut",
+      "wstore": "bram",
+      "banks": "exact",
+      "fbw": 1,
+      "rows": 8,
+      "cols": 8,
+      "lanes": 1,
+      "lane_mode": "c",
+      "slots": 8,
+      "wbits": 64,
+      "drain": "row",
+      "overlap": true,
+      "conv1": "nibble"
+    },
+    "role": "reference"
+  },
+  "sq16x16": {
+    "config": {
+      "dataflow": "os",
+      "mult": "lut",
+      "wstore": "bram",
+      "banks": "exact",
+      "fbw": 1,
+      "rows": 16,
+      "cols": 16,
+      "lanes": 1,
+      "lane_mode": "c",
+      "slots": 4,
+      "wbits": 256,
+      "drain": "row4",
+      "overlap": true,
+      "conv1": "wide"
+    },
+    "role": "reference"
+  },
+  "os16x32l4c_as_ws": {
+    "config": {
+      "dataflow": "ws",
+      "mult": "dsp2",
+      "wstore": "bram",
+      "banks": "exact",
+      "fbw": 1,
+      "cols": 32,
+      "conv1": "nibble",
+      "drain": "row2",
+      "lane_mode": "c",
+      "lanes": 4,
+      "overlap": true,
+      "rows": 16,
+      "slots": 1,
+      "wbits": 1024
+    },
+    "role": "dataflow",
+    "base": "os16x32l4c"
+  },
+  "os16x32l4c_as_is": {
+    "config": {
+      "dataflow": "is",
+      "mult": "dsp2",
+      "wstore": "bram",
+      "banks": "exact",
+      "fbw": 1,
+      "cols": 32,
+      "conv1": "nibble",
+      "drain": "row2",
+      "lane_mode": "c",
+      "lanes": 4,
+      "overlap": true,
+      "rows": 16,
+      "slots": 1,
+      "wbits": 1024
+    },
+    "role": "dataflow",
+    "base": "os16x32l4c"
+  },
+  "os16x32l4c_as_rs": {
+    "config": {
+      "dataflow": "rs",
+      "mult": "dsp4",
+      "wstore": "bram",
+      "banks": "exact",
+      "fbw": 1,
+      "cols": 32,
+      "conv1": "nibble",
+      "drain": "row2",
+      "lane_mode": "c",
+      "lanes": 4,
+      "overlap": true,
+      "rows": 16,
+      "slots": 1,
+      "wbits": 1024
+    },
+    "role": "dataflow",
+    "base": "os16x32l4c"
+  },
+  "ws32x4l9crs_as_os": {
+    "config": {
+      "dataflow": "os",
+      "mult": "dsp4",
+      "wstore": "bram",
+      "banks": "pow2",
+      "fbw": 1,
+      "cols": 4,
+      "conv1": "nibble",
+      "drain": "row2",
+      "lane_mode": "crs",
+      "lanes": 9,
+      "overlap": true,
+      "rows": 32,
+      "slots": 1,
+      "wbits": 2048
+    },
+    "role": "dataflow",
+    "base": "ws32x4l9crs"
+  },
+  "ws32x4l9crs_as_is": {
+    "config": {
+      "dataflow": "is",
+      "mult": "dsp2",
+      "wstore": "bram",
+      "banks": "pow2",
+      "fbw": 1,
+      "cols": 4,
+      "conv1": "nibble",
+      "drain": "row2",
+      "lane_mode": "crs",
+      "lanes": 9,
+      "overlap": true,
+      "rows": 32,
+      "slots": 1,
+      "wbits": 2048
+    },
+    "role": "dataflow",
+    "base": "ws32x4l9crs"
+  },
+  "ws32x4l9crs_as_rs": {
+    "config": {
+      "dataflow": "rs",
+      "mult": "dsp1",
+      "wstore": "bram",
+      "banks": "pow2",
+      "fbw": 1,
+      "cols": 4,
+      "conv1": "nibble",
+      "drain": "row2",
+      "lane_mode": "crs",
+      "lanes": 9,
+      "overlap": true,
+      "rows": 32,
+      "slots": 1,
+      "wbits": 2048
+    },
+    "role": "dataflow",
+    "base": "ws32x4l9crs"
+  },
+  "is32x4l9crs_as_os": {
+    "config": {
+      "dataflow": "os",
+      "mult": "dsp4",
+      "wstore": "bram",
+      "banks": "pow2",
+      "fbw": 1,
+      "cols": 4,
+      "conv1": "nibble",
+      "drain": "row",
+      "lane_mode": "crs",
+      "lanes": 9,
+      "overlap": true,
+      "rows": 32,
+      "slots": 1,
+      "wbits": 2048
+    },
+    "role": "dataflow",
+    "base": "is32x4l9crs"
+  },
+  "is32x4l9crs_as_ws": {
+    "config": {
+      "dataflow": "ws",
+      "mult": "dsp2",
+      "wstore": "bram",
+      "banks": "pow2",
+      "fbw": 1,
+      "cols": 4,
+      "conv1": "nibble",
+      "drain": "row",
+      "lane_mode": "crs",
+      "lanes": 9,
+      "overlap": true,
+      "rows": 32,
+      "slots": 1,
+      "wbits": 2048
+    },
+    "role": "dataflow",
+    "base": "is32x4l9crs"
+  },
+  "is32x4l9crs_as_rs": {
+    "config": {
+      "dataflow": "rs",
+      "mult": "dsp1",
+      "wstore": "bram",
+      "banks": "pow2",
+      "fbw": 1,
+      "cols": 4,
+      "conv1": "nibble",
+      "drain": "row",
+      "lane_mode": "crs",
+      "lanes": 9,
+      "overlap": true,
+      "rows": 32,
+      "slots": 1,
+      "wbits": 2048
+    },
+    "role": "dataflow",
+    "base": "is32x4l9crs"
+  },
+  "rs24x4l12crs_as_os": {
+    "config": {
+      "dataflow": "os",
+      "mult": "dsp1",
+      "wstore": "bram",
+      "banks": "pow2",
+      "fbw": 1,
+      "cols": 4,
+      "conv1": "nibble",
+      "drain": "row",
+      "lane_mode": "crs",
+      "lanes": 12,
+      "overlap": true,
+      "rows": 24,
+      "slots": 1,
+      "wbits": 2048
+    },
+    "role": "dataflow",
+    "base": "rs24x4l12crs"
+  },
+  "rs24x4l12crs_as_ws": {
+    "config": {
+      "dataflow": "ws",
+      "mult": "dsp2",
+      "wstore": "bram",
+      "banks": "pow2",
+      "fbw": 1,
+      "cols": 4,
+      "conv1": "nibble",
+      "drain": "row",
+      "lane_mode": "crs",
+      "lanes": 12,
+      "overlap": true,
+      "rows": 24,
+      "slots": 1,
+      "wbits": 2048
+    },
+    "role": "dataflow",
+    "base": "rs24x4l12crs"
+  },
+  "rs24x4l12crs_as_is": {
+    "config": {
+      "dataflow": "is",
+      "mult": "dsp2",
+      "wstore": "bram",
+      "banks": "pow2",
+      "fbw": 1,
+      "cols": 4,
+      "conv1": "nibble",
+      "drain": "row",
+      "lane_mode": "crs",
+      "lanes": 12,
+      "overlap": true,
+      "rows": 24,
+      "slots": 1,
+      "wbits": 2048
+    },
+    "role": "dataflow",
+    "base": "rs24x4l12crs"
+  },
+  "os16x32l4c_slots_x2": {
+    "config": {
+      "dataflow": "os",
+      "mult": "dsp4",
+      "wstore": "bram",
+      "banks": "exact",
+      "fbw": 1,
+      "cols": 32,
+      "conv1": "nibble",
+      "drain": "row2",
+      "lane_mode": "c",
+      "lanes": 4,
+      "overlap": true,
+      "rows": 16,
+      "slots": 2,
+      "wbits": 1024
+    },
+    "role": "interaction",
+    "base": "os16x32l4c",
+    "variant": "slots_x2"
+  },
+  "os16x32l4c_wport_half": {
+    "config": {
+      "dataflow": "os",
+      "mult": "dsp4",
+      "wstore": "bram",
+      "banks": "exact",
+      "fbw": 1,
+      "cols": 32,
+      "conv1": "nibble",
+      "drain": "row2",
+      "lane_mode": "c",
+      "lanes": 4,
+      "overlap": true,
+      "rows": 16,
+      "slots": 1,
+      "wbits": 512
+    },
+    "role": "interaction",
+    "base": "os16x32l4c",
+    "variant": "wport_half"
+  },
+  "os16x32l4c_feature_half": {
+    "config": {
+      "dataflow": "os",
+      "mult": "dsp4",
+      "wstore": "bram",
+      "banks": "exact",
+      "fbw": 0.5,
+      "cols": 32,
+      "conv1": "nibble",
+      "drain": "row2",
+      "lane_mode": "c",
+      "lanes": 4,
+      "overlap": true,
+      "rows": 16,
+      "slots": 1,
+      "wbits": 1024
+    },
+    "role": "interaction",
+    "base": "os16x32l4c",
+    "variant": "feature_half"
+  },
+  "os16x32l4c_both_half": {
+    "config": {
+      "dataflow": "os",
+      "mult": "dsp4",
+      "wstore": "bram",
+      "banks": "exact",
+      "fbw": 0.5,
+      "cols": 32,
+      "conv1": "nibble",
+      "drain": "row2",
+      "lane_mode": "c",
+      "lanes": 4,
+      "overlap": true,
+      "rows": 16,
+      "slots": 1,
+      "wbits": 512
+    },
+    "role": "interaction",
+    "base": "os16x32l4c",
+    "variant": "both_half"
+  },
+  "ws32x4l9crs_wport_half": {
+    "config": {
+      "dataflow": "ws",
+      "mult": "dsp2",
+      "wstore": "bram",
+      "banks": "pow2",
+      "fbw": 1,
+      "cols": 4,
+      "conv1": "nibble",
+      "drain": "row2",
+      "lane_mode": "crs",
+      "lanes": 9,
+      "overlap": true,
+      "rows": 32,
+      "slots": 1,
+      "wbits": 1024
+    },
+    "role": "interaction",
+    "base": "ws32x4l9crs",
+    "variant": "wport_half"
+  },
+  "ws32x4l9crs_feature_half": {
+    "config": {
+      "dataflow": "ws",
+      "mult": "dsp2",
+      "wstore": "bram",
+      "banks": "pow2",
+      "fbw": 0.5,
+      "cols": 4,
+      "conv1": "nibble",
+      "drain": "row2",
+      "lane_mode": "crs",
+      "lanes": 9,
+      "overlap": true,
+      "rows": 32,
+      "slots": 1,
+      "wbits": 2048
+    },
+    "role": "interaction",
+    "base": "ws32x4l9crs",
+    "variant": "feature_half"
+  },
+  "ws32x4l9crs_both_half": {
+    "config": {
+      "dataflow": "ws",
+      "mult": "dsp2",
+      "wstore": "bram",
+      "banks": "pow2",
+      "fbw": 0.5,
+      "cols": 4,
+      "conv1": "nibble",
+      "drain": "row2",
+      "lane_mode": "crs",
+      "lanes": 9,
+      "overlap": true,
+      "rows": 32,
+      "slots": 1,
+      "wbits": 1024
+    },
+    "role": "interaction",
+    "base": "ws32x4l9crs",
+    "variant": "both_half"
+  },
+  "is32x4l9crs_wport_half": {
+    "config": {
+      "dataflow": "is",
+      "mult": "dsp2",
+      "wstore": "bram",
+      "banks": "pow2",
+      "fbw": 1,
+      "cols": 4,
+      "conv1": "nibble",
+      "drain": "row",
+      "lane_mode": "crs",
+      "lanes": 9,
+      "overlap": true,
+      "rows": 32,
+      "slots": 1,
+      "wbits": 1024
+    },
+    "role": "interaction",
+    "base": "is32x4l9crs",
+    "variant": "wport_half"
+  },
+  "is32x4l9crs_feature_half": {
+    "config": {
+      "dataflow": "is",
+      "mult": "dsp2",
+      "wstore": "bram",
+      "banks": "pow2",
+      "fbw": 0.5,
+      "cols": 4,
+      "conv1": "nibble",
+      "drain": "row",
+      "lane_mode": "crs",
+      "lanes": 9,
+      "overlap": true,
+      "rows": 32,
+      "slots": 1,
+      "wbits": 2048
+    },
+    "role": "interaction",
+    "base": "is32x4l9crs",
+    "variant": "feature_half"
+  },
+  "is32x4l9crs_both_half": {
+    "config": {
+      "dataflow": "is",
+      "mult": "dsp2",
+      "wstore": "bram",
+      "banks": "pow2",
+      "fbw": 0.5,
+      "cols": 4,
+      "conv1": "nibble",
+      "drain": "row",
+      "lane_mode": "crs",
+      "lanes": 9,
+      "overlap": true,
+      "rows": 32,
+      "slots": 1,
+      "wbits": 1024
+    },
+    "role": "interaction",
+    "base": "is32x4l9crs",
+    "variant": "both_half"
+  },
+  "rs24x4l12crs_wport_half": {
+    "config": {
+      "dataflow": "rs",
+      "mult": "dsp4",
+      "wstore": "bram",
+      "banks": "pow2",
+      "fbw": 1,
+      "cols": 4,
+      "conv1": "nibble",
+      "drain": "row",
+      "lane_mode": "crs",
+      "lanes": 12,
+      "overlap": true,
+      "rows": 24,
+      "slots": 1,
+      "wbits": 1024
+    },
+    "role": "interaction",
+    "base": "rs24x4l12crs",
+    "variant": "wport_half"
+  },
+  "rs24x4l12crs_feature_half": {
+    "config": {
+      "dataflow": "rs",
+      "mult": "dsp4",
+      "wstore": "bram",
+      "banks": "pow2",
+      "fbw": 0.5,
+      "cols": 4,
+      "conv1": "nibble",
+      "drain": "row",
+      "lane_mode": "crs",
+      "lanes": 12,
+      "overlap": true,
+      "rows": 24,
+      "slots": 1,
+      "wbits": 2048
+    },
+    "role": "interaction",
+    "base": "rs24x4l12crs",
+    "variant": "feature_half"
+  },
+  "rs24x4l12crs_both_half": {
+    "config": {
+      "dataflow": "rs",
+      "mult": "dsp4",
+      "wstore": "bram",
+      "banks": "pow2",
+      "fbw": 0.5,
+      "cols": 4,
+      "conv1": "nibble",
+      "drain": "row",
+      "lane_mode": "crs",
+      "lanes": 12,
+      "overlap": true,
+      "rows": 24,
+      "slots": 1,
+      "wbits": 1024
+    },
+    "role": "interaction",
+    "base": "rs24x4l12crs",
+    "variant": "both_half"
+  }
+}

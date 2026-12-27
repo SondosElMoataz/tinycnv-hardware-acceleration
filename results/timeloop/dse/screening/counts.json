@@ -1,0 +1,88 @@
+{
+  "space": {
+    "rows": [
+      4,
+      6,
+      8,
+      10,
+      12,
+      16,
+      20,
+      24,
+      32,
+      48,
+      64
+    ],
+    "cols": [
+      4,
+      6,
+      8,
+      12,
+      16,
+      24,
+      32,
+      48,
+      64,
+      96,
+      128
+    ],
+    "lanes": [
+      1,
+      2,
+      3,
+      4,
+      6,
+      8,
+      9,
+      12,
+      16
+    ],
+    "lane_mode": [
+      "c",
+      "crs"
+    ],
+    "slots": [
+      1,
+      2,
+      4,
+      8,
+      16
+    ],
+    "wbits": [
+      32,
+      64,
+      128,
+      256,
+      512,
+      1024,
+      2048
+    ],
+    "drain": [
+      "one",
+      "row",
+      "row2",
+      "row4"
+    ],
+    "overlap": [
+      false,
+      true
+    ],
+    "conv1": [
+      "wide",
+      "nibble"
+    ]
+  },
+  "preferences": {
+    "lut_pct": 35,
+    "ff_pct": 35,
+    "bram_pct": 25,
+    "conv23_util": 0.8
+  },
+  "clock_mhz": 100.0,
+  "total": 1151920,
+  "infeasible": 373105,
+  "group_dominated": 666744,
+  "candidates_after_group_pruning": 112071,
+  "pareto_3d": 924,
+  "pareto_3d_preferred": 698
+}

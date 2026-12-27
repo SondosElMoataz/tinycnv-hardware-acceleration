@@ -154,6 +154,21 @@ large 16-bit layers, 168-PE array and 0.5 KB register files. On this 8x8 array a
 0.91 (WS); it also needs an inter-PE partial-sum chain and diagonal input multicast. Timeloop v3 does not
 model diagonal multicast, so this RS input traffic is an upper bound.
 
+## FPGA-derived exploration
+
+`scripts/explore.py` is the entry point: it screens the design space of `explore.toml` against the XCZU9EG, shortlists, runs Timeloop and writes
+[report.md](../results/timeloop/explore/report.md). Method and result: [SWEEP_GUIDE.md](../docs/SWEEP_GUIDE.md).
+
+| Module | Role |
+| --- | --- |
+| `fpga_model.py` | Cycles, energy proxy and FPGA resources of one design, with the best mapping per layer |
+| `fpga_arch.py` | Timeloop inputs of one design |
+| `run_m2.py` | Runs or resumes a list of Timeloop searches; reruns only when an input or the model version changed |
+| `summarize_dse.py` | Reads Timeloop results; also rebuilds the first sweep's tables |
+
+The first sweep (133 runs, `results/timeloop/m2/`, [plan](../docs/MILESTONE_2_PLAN.md)) checks the model. `m2_audit/` holds the review of that sweep and
+`m2_v1_superseded/` an older model whose results are not comparable.
+
 ## Running
 
 Requires Timeloop v3.0.3. The binaries must be on `PATH` and their shared libraries loadable; Accelergy

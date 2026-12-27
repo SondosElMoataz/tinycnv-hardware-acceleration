@@ -1,0 +1,6 @@
+MVAU_rtl_0 words=1 width=1728 memory=registers ones=854 restored=854 init=work/code_gen_ipgen_MVAU_rtl_0__1iq6k43/memblock.dat
+MVAU_rtl_1 words=4 width=4608 memory=RAM
+MVAU_rtl_2 words=18 width=4096 memory=RAM
+MVAU_rtl_3 words=512 width=512 memory=RAM
+MVAU_rtl_4 words=10 width=256 memory=RAM
+MVAU_rtl_0 after_optimization ones_checked=854 grounded=0

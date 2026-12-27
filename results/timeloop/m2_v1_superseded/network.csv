@@ -1,0 +1,4 @@
+name,dataflow,mult,wstore,banks,fbw,cols,conv1,drain,lane_mode,lanes,overlap,rows,slots,wbits,mac_lanes,cycles,analytic_cycles,latency_us,fps,util,energy,lut,ff,bram36,dsp,dsp_pct,lut_pct_pe_x1.5,conv23_util,fanout,lut_pct,ff_pct,bram_pct,drain_mux_inputs,feature_banks,weight_bram36,role
+ws32x4l9crs,ws,dsp2,bram,pow2,1,4,nibble,row2,crs,9,True,32,1,2048,1152,3637,3638,36.37,27495,0.6845,2504504.7123,48412,27996,93.0,576,22.8571,21.2128,0.8873,32,17.6635,5.1073,10.1974,1,16,29,candidate
+is32x4l9crs,is,dsp2,bram,pow2,1,4,nibble,row,crs,9,True,32,1,2048,1152,3413,3414,34.13,29300,0.7294,1619698.3185,59132,24988,45.0,576,22.8571,25.1241,0.9377,32,21.5747,4.5585,4.9342,1,8,29,candidate
+rs24x4l12crs,rs,dsp4,bram,pow2,1,4,nibble,row,crs,12,True,24,1,2048,1152,3403,3404,34.03,29386,0.7315,1683030.969,60540,52364,41.0,288,11.4286,27.5876,0.9499,24,22.0884,9.5527,4.4956,2,8,29,candidate

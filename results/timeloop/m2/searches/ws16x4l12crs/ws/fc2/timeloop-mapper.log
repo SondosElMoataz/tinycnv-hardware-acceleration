@@ -1,0 +1,41 @@
+input file: timeloop/arch/m2/ws16x4l12crs/tinycnv.yaml
+input file: timeloop/arch/m2/ws16x4l12crs/ert.yaml
+input file: timeloop/prob/m2/ws16x4l12crs/fc2.yaml
+input file: timeloop/constraints/m2/hardware_acc.yaml
+input file: timeloop/constraints/m2/ws16x4l12crs/ws_fc2.yaml
+input file: timeloop/mapper/mapper_m2.yaml
+  _______                __                
+ /_  __(_)___ ___  ___  / /___  ____  ____ 
+  / / / / __ `__ \/ _ \/ / __ \/ __ \/ __ \
+ / / / / / / / / /  __/ / /_/ / /_/ / /_/ /
+/_/ /_/_/ /_/ /_/\___/_/\____/\____/ .___/ 
+                                  /_/      
+
+Problem configuration complete.
+Found Accelergy ERT (energy reference table), replacing internal energy model.
+Architecture configuration complete.
+Sparse optimization configuration complete.
+Using threads = 2
+Mapper configuration complete.
+Initializing Index Factorization subspace.
+  Factorization options along problem dimension C = 1
+  Factorization options along problem dimension M = 1
+  Factorization options along problem dimension R = 1
+  Factorization options along problem dimension S = 1
+  Factorization options along problem dimension N = 1
+  Factorization options along problem dimension P = 1
+  Factorization options along problem dimension Q = 1
+Mapspace Dimension [IndexFactorization] Size: 1
+Mapspace Dimension [LoopPermutation] Size: 3252016064102400000
+Mapspace Dimension [Spatial] Size: 1
+Mapspace Dimension [DatatypeBypass] Size: 1
+Mapspace split! Per-split Mapping Dimension [IndexFactorization] Size: 1 Residue: 1
+Mapspace construction complete.
+Search configuration complete.
+[  1] STATEMENT: search algorithm is done, terminating search.
+[  0] Utilization = 0.42 | pJ/Compute =    0.554 | L6[WIO] Q1 - L5[W] Q1 - L4[IO] Q1 - L3[O] Q1 M10Y C4X - L2[] C2 C8X - L1[W] Q1 - L0[I] Q1 
+[  0] STATEMENT: 2000 valid mappings found, terminating search.
+
+
+Summary stats for best mapping found by mapper:
+  Utilization = 0.42 | pJ/Compute =    0.554

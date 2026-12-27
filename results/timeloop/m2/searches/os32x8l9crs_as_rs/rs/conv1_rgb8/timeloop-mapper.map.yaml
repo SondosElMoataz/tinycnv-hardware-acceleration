@@ -1,0 +1,89 @@
+mapping:
+  - target: InputReg
+    type: datatype
+    keep:
+      - Inputs
+    bypass:
+      - Weights
+      - Outputs
+  - target: WeightReg
+    type: datatype
+    keep:
+      - Weights
+    bypass:
+      - Inputs
+      - Outputs
+  - target: PsumRF
+    type: datatype
+    keep:
+      - Outputs
+    bypass:
+      - Weights
+      - Inputs
+  - target: AccBuf
+    type: datatype
+    keep:
+      - Outputs
+    bypass:
+      - Weights
+      - Inputs
+  - target: FeatureBuf
+    type: datatype
+    keep:
+      - Inputs
+      - Outputs
+    bypass:
+      - Weights
+  - target: WeightStore
+    type: datatype
+    keep:
+      - Weights
+    bypass:
+      - Inputs
+      - Outputs
+  - target: MainMemory
+    type: datatype
+    keep:
+      - Weights
+      - Inputs
+      - Outputs
+    bypass:
+      []
+  - target: InputReg
+    type: temporal
+    factors: C1 M1 R1 S1 N1 P1 Q1 B1
+    permutation: CMRSNPQB
+  - target: WeightReg
+    type: temporal
+    factors: C1 M1 R1 S1 N1 P1 Q1 B1
+    permutation: CMRSNPQB
+  - target: PsumRF
+    type: spatial
+    factors: C3 M1 R1 S3 N1 P1 Q1 B1
+    permutation: CSMRNPQB
+    split: 2
+  - target: PsumRF
+    type: temporal
+    factors: C1 M1 R1 S1 N1 P1 Q1 B1
+    permutation: CMRSNPQB
+  - target: AccBuf
+    type: spatial
+    factors: C1 M8 R3 S1 N1 P8 Q1 B1
+    permutation: PRMCSNQB
+    split: 1
+  - target: AccBuf
+    type: temporal
+    factors: C1 M1 R1 S1 N1 P1 Q32 B2
+    permutation: QBCMRSNP
+  - target: FeatureBuf
+    type: temporal
+    factors: C1 M2 R1 S1 N1 P4 Q1 B1
+    permutation: PMCRSNQB
+  - target: WeightStore
+    type: temporal
+    factors: C1 M1 R1 S1 N1 P1 Q1 B1
+    permutation: CMRSNPQB
+  - target: MainMemory
+    type: temporal
+    factors: C1 M1 R1 S1 N1 P1 Q1 B1
+    permutation: CMRSNPQB

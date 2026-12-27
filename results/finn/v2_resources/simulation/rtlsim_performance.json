@@ -1,0 +1,23 @@
+{
+  "N_IN_TXNS": 10240,
+  "N_OUT_TXNS": 100,
+  "cycles": 35227,
+  "N": 10,
+  "latency_cycles": 6822,
+  "interval_cycles": 3142,
+  "interval_valid": 1,
+  "completed_output_frames": 10,
+  "steady_state_frames": 9,
+  "steady_state_cycles": 28404,
+  "TIMEOUT": 0,
+  "UNFINISHED_INS": 0,
+  "UNFINISHED_OUTS": 0,
+  "RUNTIME_S": 333,
+  "runtime[ms]": 0.140908,
+  "throughput[images/s]": 70968.29136741704,
+  "fclk[mhz]": 250.0,
+  "interval_is_steady_state": true,
+  "fps_from_interval": 79567.1546785487,
+  "stable_throughput_valid": true,
+  "stable_throughput[images/s]": 79214.19518377693
+}

@@ -1,0 +1,43 @@
+input file: timeloop/arch/explore/ws128x1l48crs/free.yaml
+input file: timeloop/arch/explore/ws128x1l48crs/free_ert.yaml
+input file: timeloop/prob/conv1_rgb8.yaml
+input file: timeloop/constraints/explore/ws128x1l48crs/free_conv1_rgb8.yaml
+input file: timeloop/mapper/mapper_free_conv1.yaml
+  _______                __                
+ /_  __(_)___ ___  ___  / /___  ____  ____ 
+  / / / / __ `__ \/ _ \/ / __ \/ __ \/ __ \
+ / / / / / / / / /  __/ / /_/ / /_/ / /_/ /
+/_/ /_/_/ /_/ /_/\___/_/\____/\____/ .___/ 
+                                  /_/      
+
+Problem configuration complete.
+Found Accelergy ERT (energy reference table), replacing internal energy model.
+Architecture configuration complete.
+Sparse optimization configuration complete.
+Using threads = 1
+Mapper configuration complete.
+Initializing Index Factorization subspace.
+  Factorization options along problem dimension C = 4
+  Factorization options along problem dimension M = 35
+  Factorization options along problem dimension R = 4
+  Factorization options along problem dimension S = 4
+  Factorization options along problem dimension N = 1
+  Factorization options along problem dimension P = 56
+  Factorization options along problem dimension Q = 56
+  Factorization options along problem dimension B = 2
+Mapspace Dimension [IndexFactorization] Size: 14049280
+Mapspace Dimension [LoopPermutation] Size: 1625702400
+Mapspace Dimension [Spatial] Size: 1
+Mapspace Dimension [DatatypeBypass] Size: 4
+Mapspace split! Per-split Mapping Dimension [IndexFactorization] Size: 14049280 Residue: 0
+Mapspace construction complete.
+Search configuration complete.
+[  0] Utilization = 0.56 | pJ/Compute =    0.298 | L6[WIO] B1 - L5[W] B1 - L4[IO] Q2 M2 - L3[] P2 M2 B2 Q16Y P2Y M4Y - L2[] P8 S3X R3X C3X - L1[W] B1 - L0[I] B1 
+[  0] Utilization = 0.56 | pJ/Compute =    0.261 | L6[WIO] B1 - L5[W] B1 - L4[IO] P2 - L3[] B2 Q4Y P16Y M2Y - L2[] Q8 M8 S3X R3X C3X - L1[W] B1 - L0[I] B1 
+[  0] Utilization = 0.56 | pJ/Compute =    0.257 | L6[WIO] B1 - L5[W] B1 - L4[IO] Q8 P4 - L3[] B2 P2 Q2Y P4Y M16Y - L2[] Q2 S3X R3X C3X - L1[W] B1 - L0[I] B1 
+[  0] Utilization = 0.56 | pJ/Compute =    0.253 | L6[WIO] B1 - L5[W] B1 - L4[IO] B1 - L3[] P16 Q8 Q4Y P2Y M16Y - L2[O] B2 S3X R3X C3X - L1[W] B1 - L0[I] B1 
+[  0] STATEMENT: 2000 valid mappings found, terminating search.
+
+
+Summary stats for best mapping found by mapper:
+  Utilization = 0.56 | pJ/Compute =    0.253

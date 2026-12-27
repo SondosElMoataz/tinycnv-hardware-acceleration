@@ -1,0 +1,38 @@
+# Zero-padded for spatial factors (unpadded: {'C': 3, 'M': 16, 'R': 3, 'S': 3, 'N': 1, 'P': 32, 'Q': 32}).
+# Conv1 with its real 8-bit RGB input, computed as two 4-bit passes on the 4b x 4b MAC.
+# B (size 2) selects the low or high nibble of each input byte: it indexes Inputs but not Weights, so
+# MACs and input codes double while each weight is reused across both passes. The high-nibble product
+# is shifted left by 4 before accumulation (not modelled; it adds no storage traffic). B is a reduction
+# loop: constraints/os_rgb8.yaml keeps it below GLB like C, R and S.
+problem:
+  shape:
+    name: CNN-Layer-RGB8
+    dimensions: [C, M, R, S, N, P, Q, B]
+    coefficients:
+    - {name: Wstride, default: 1}
+    - {name: Hstride, default: 1}
+    - {name: Wdilation, default: 1}
+    - {name: Hdilation, default: 1}
+    data-spaces:
+    - name: Weights
+      projection:
+      - [[C]]
+      - [[M]]
+      - [[R]]
+      - [[S]]
+    - name: Inputs
+      projection:
+      - [[N]]
+      - [[C]]
+      - [[B]]
+      - [[R, Wdilation], [P, Wstride]]
+      - [[S, Hdilation], [Q, Hstride]]
+    - name: Outputs
+      projection:
+      - [[N]]
+      - [[M]]
+      - [[Q]]
+      - [[P]]
+      read-write: true
+  instance:
+    {C: 4, M: 16, R: 3, S: 3, N: 1, P: 32, Q: 32, B: 2, Wstride: 1, Hstride: 1, Wdilation: 1, Hdilation: 1}

@@ -1,0 +1,15 @@
+conv1 weight zeros 0.130 weights in {0,±1,±2,±4}: 0.68
+conv2 weight zeros 0.198 weights in {0,±1,±2,±4}: 0.83
+conv3 weight zeros 0.180 weights in {0,±1,±2,±4}: 0.81
+fc1 weight zeros 0.185 weights in {0,±1,±2,±4}: 0.81
+fc2 weight zeros 0.089 weights in {0,±1,±2,±4}: 0.68
+conv1 input zeros 0.001 mean code 118.61
+conv2 input zeros 0.435 mean code 1.27
+conv3 input zeros 0.492 mean code 0.86
+fc1 input zeros 0.627 mean code 0.53
+fc2 input zeros 0.555 mean code 1.42
+conv2 {'1x1': 0.144, '1x4': 0.09, '1x8': 0.061, '2x8': 0.051, '4x8': 0.034}
+conv3 {'1x1': 0.1, '1x4': 0.036, '1x8': 0.008, '2x8': 0.002, '4x8': 0.0}
+conv2 ideal skip speedup: act 1.77, act+weight 2.21
+conv3 ideal skip speedup: act 1.97, act+weight 2.40
+fc1 act skip ideal 2.68

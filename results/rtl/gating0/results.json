@@ -1,7 +1,7 @@
 {
   "created_utc": "2026-12-13T06:59:39+00:00",
   "command": [
-    "/home/aliaagheis/master-study/arch/tinycnv-hardware-acceleration/rtl/benchmark.py",
+    "rtl/benchmark.py",
     "--sim-log",
     "build/rtl/sim_gating0.log",
     "--vivado",
@@ -19,7 +19,7 @@
     "zero_gating": 0,
     "period_ns": 10.0,
     "wns_ns": 0.85,
-    "saif": "/home/aliaagheis/master-study/arch/tinycnv-hardware-acceleration/build/rtl/net_gating0.saif"
+    "saif": "build/rtl/net_gating0.saif"
   },
   "conventions": {
     "latency": "cycles from start to done of one image (weights and pixels preloaded) x implemented clock period",

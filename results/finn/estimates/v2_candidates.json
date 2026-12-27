@@ -1,0 +1,182 @@
+{
+  "evidence": "analytical_estimate",
+  "reference": {
+    "clock_ns": 4.0,
+    "interval_cycles": 1078,
+    "latency_cycles": 1584,
+    "lut": 32966.0,
+    "bram36": 72.0,
+    "dsp": 1152.0
+  },
+  "designs": {
+    "v2_resources": {
+      "initiation_interval": 3072,
+      "latency_cycles": 7221,
+      "conv1": "16x9 LUT",
+      "conv2": "8x48 LUT",
+      "conv3": "4x96 LUT",
+      "fc1": "4x8 BRAM",
+      "fc2": "1x1 BRAM",
+      "lut": 30529,
+      "bram36": 8.0,
+      "dsp": 255,
+      "widest_stream_bytes": 192,
+      "clock_ns": 4.0,
+      "fps": 81380,
+      "latency_us": 28.88,
+      "relative_to_reference": {
+        "throughput": 0.351,
+        "latency": 4.56,
+        "lut": 0.93,
+        "bram36": 0.11,
+        "dsp": 0.22
+      }
+    },
+    "v2_throughput": {
+      "initiation_interval": 1158,
+      "latency_cycles": 3538,
+      "conv1": "16x27 LUT",
+      "conv2": "8x144 LUT",
+      "conv3": "32x32 LUT",
+      "fc1": "4x16 BRAM",
+      "fc2": "1x1 BRAM",
+      "lut": 74664,
+      "bram36": 8.0,
+      "dsp": 723,
+      "widest_stream_bytes": 576,
+      "clock_ns": 4.0,
+      "fps": 215889,
+      "latency_us": 14.15,
+      "relative_to_reference": {
+        "throughput": 0.931,
+        "latency": 2.23,
+        "lut": 2.26,
+        "bram36": 0.11,
+        "dsp": 0.63
+      }
+    },
+    "v2_throughput_narrow": {
+      "initiation_interval": 1536,
+      "latency_cycles": 4026,
+      "conv1": "16x27 LUT",
+      "conv2": "16x48 LUT",
+      "conv3": "8x96 LUT",
+      "fc1": "4x16 BRAM",
+      "fc2": "1x1 BRAM",
+      "lut": 58553,
+      "bram36": 8.0,
+      "dsp": 563,
+      "widest_stream_bytes": 384,
+      "clock_ns": 4.0,
+      "fps": 162760,
+      "latency_us": 16.1,
+      "relative_to_reference": {
+        "throughput": 0.702,
+        "latency": 2.54,
+        "lut": 1.78,
+        "bram36": 0.11,
+        "dsp": 0.49
+      }
+    },
+    "v2_resources_latency": {
+      "target": 3072,
+      "goal": "fill",
+      "initiation_interval": 3072,
+      "latency_cycles": 5172,
+      "conv1": "16x9 BRAM",
+      "conv2": "8x48 BRAM",
+      "conv3": "16x24 BRAM",
+      "fc1": "8x16 BRAM",
+      "fc2": "5x8 BRAM",
+      "lut": 30798,
+      "bram36": 61.0,
+      "dsp": 294,
+      "widest_stream_bytes": 192,
+      "clock_ns": 4.0,
+      "fps": 81380,
+      "latency_us": 20.69,
+      "relative_to_reference": {
+        "throughput": 0.351,
+        "latency": 3.27,
+        "lut": 0.93,
+        "bram36": 0.85,
+        "dsp": 0.26
+      }
+    },
+    "v2_resources_fast": {
+      "target": 2304,
+      "goal": "smallest",
+      "initiation_interval": 2304,
+      "latency_cycles": 6152,
+      "conv1": "8x27 LUT",
+      "conv2": "32x16 BRAM",
+      "conv3": "32x16 BRAM",
+      "fc1": "4x8 BRAM",
+      "fc2": "1x1 BRAM",
+      "lut": 35715,
+      "bram36": 65.0,
+      "dsp": 346,
+      "widest_stream_bytes": 256,
+      "clock_ns": 4.0,
+      "fps": 108507,
+      "latency_us": 24.61,
+      "relative_to_reference": {
+        "throughput": 0.468,
+        "latency": 3.88,
+        "lut": 1.08,
+        "bram36": 0.9,
+        "dsp": 0.3
+      }
+    },
+    "v2_throughput_equal": {
+      "target": 1158,
+      "goal": "latency_5%",
+      "initiation_interval": 1158,
+      "latency_cycles": 2458,
+      "conv1": "16x27 LUT",
+      "conv2": "8x144 BRAM",
+      "conv3": "32x32 LUT",
+      "fc1": "8x16 BRAM",
+      "fc2": "2x32 LUT",
+      "lut": 75561,
+      "bram36": 71.5,
+      "dsp": 770,
+      "widest_stream_bytes": 576,
+      "clock_ns": 3.7,
+      "fps": 233394,
+      "latency_us": 9.09,
+      "relative_to_reference": {
+        "throughput": 1.006,
+        "latency": 1.44,
+        "lut": 2.29,
+        "bram36": 0.99,
+        "dsp": 0.67
+      }
+    },
+    "v2_throughput_narrow_latency": {
+      "target": 1536,
+      "goal": "latency_5%",
+      "initiation_interval": 1536,
+      "latency_cycles": 2940,
+      "conv1": "16x27 LUT",
+      "conv2": "32x24 LUT",
+      "conv3": "16x48 BRAM",
+      "fc1": "8x16 BRAM",
+      "fc2": "5x8 BRAM",
+      "lut": 59290,
+      "bram36": 53.0,
+      "dsp": 594,
+      "widest_stream_bytes": 384,
+      "clock_ns": 3.7,
+      "fps": 175957,
+      "latency_us": 10.88,
+      "relative_to_reference": {
+        "throughput": 0.759,
+        "latency": 1.72,
+        "lut": 1.8,
+        "bram36": 0.74,
+        "dsp": 0.52
+      }
+    }
+  }
+}

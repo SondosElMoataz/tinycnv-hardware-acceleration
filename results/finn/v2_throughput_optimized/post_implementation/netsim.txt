@@ -1,0 +1,30 @@
+
+****** xsim v2026.2 (64-bit)
+  **** SW Build 6713330 on Sat Nov 07 07:29:37 UTC 2026
+  **** IP Build 6713107 on Fri Nov 06 12:30:50 MST 2026
+  **** SharedData Build 6713030 on Mon Nov 09 13:08:47 MST 2026
+  **** Start of session at: Sun Dec 27 14:19:40 2026
+    ** Copyright 1986-2022 Xilinx, Inc. All Rights Reserved.
+    ** Copyright 2022-2026 Advanced Micro Devices, Inc. All Rights Reserved.
+
+source xsim.dir/finn_netlist/xsim_script.tcl
+# xsim {finn_netlist} -testplusarg DIR=v2_throughput_optimized_fixed/sim -testplusarg FRAMES=8 -testplusarg PERIOD_PS=3000 -testplusarg DUMP_AFTER=4 -testplusarg DUMP_CYCLES=2314 -autoloadwcfg -runall
+Time resolution is 1 ps
+run -all
+PASS frame=0 first_in=54 last_out=2284
+PASS frame=1 first_in=1078 last_out=3441
+PASS frame=2 first_in=2234 last_out=4598
+PASS frame=3 first_in=3390 last_out=5755
+DUMP starts after 4 correct frames
+PASS frame=4 first_in=4547 last_out=6912
+DUMP ends at cycle 8069, input transfers 7217 of 8192
+PASS frame=5 first_in=5704 last_out=8069
+PASS frame=6 first_in=6861 last_out=9226
+PASS frame=7 first_in=8018 last_out=10383
+DONE frames=8
+$finish called at time : 31150500 ps : File "finn/vivado/tb_finn_stream.sv" Line 114
+run: Time (s): cpu = 00:00:04 ; elapsed = 00:32:36 . Memory (MB): peak = 1260.160 ; gain = 8.004 ; free physical = 4789 ; free virtual = 20665
+exit
+INFO: Simulation Memory Usage: 1518480 KB (Peak: 1584016 KB)
+INFO: Simulation CPU Usage: 1959930 ms
+INFO: [Common 17-206] Exiting xsim at Sun Dec 27 14:52:26 2026...
