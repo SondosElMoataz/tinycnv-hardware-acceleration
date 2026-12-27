@@ -121,7 +121,7 @@ Against the [course specification](../CMP627_DNN_Hardware_Acceleration_Project.p
 | FINN routed on the same part with SAIF power | Met | F05, F06 |
 | Three-way comparison table | Met | [comparison.md](../results/comparison.md), with the formulas of the specification |
 | GPU SM utilization | Partly met | NVML busy time is reported; SM occupancy was not measured |
-| IEEE paper, 6-8 pages | **Open** | `paper/` is empty |
+| IEEE paper, 6-8 pages | Met | [8 pages](paper/ieeeconf.pdf), ICCV style of IEEE/CVF |
 | Live demo | **Open** | No script or plan |
 | Reproducible repository | Met except FINN | [Commands](../README.md#reproduce-from-a-fresh-clone); the current FINN scripts have no uninterrupted run in the container yet |
 
@@ -149,7 +149,7 @@ separate metadata framework.
 - SETUP-01: locked CPU setup, 18 imports, CPU tensor operation, Ruff, skills and
   documentation checks passed. CUDA training is evidenced by the imported T4 run.
 - P1-M01: [model configuration](../configs/model.yaml) and
-  [six contract tests](../tests/test_model_contract.py) verified against Brevitas
+  six contract tests (`tests/test_model_contract.py` on `rtl-v2-accelerator`) verified against Brevitas
   0.13.4. All tests, Ruff/format, lockfile, links and task dependencies pass;
   independent review found no actionable issues. PyTorch emits an upstream
   named-tensor warning. Deployment/export equivalence remains untested.

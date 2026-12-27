@@ -11,7 +11,7 @@
 % Caption text moved into the paragraph of Sec. 3.4. Prompt: "move table 6 description into paragraph".
 \begin{table}[H]
   \centering
-  \caption{Memory and input traffic.}
+  \caption{Memory and input traffic. $^\dagger$\,Provisional, see \cref{sec:limitations}.}
   \label{tab:memory}
   \footnotesize
   \setlength{\tabcolsep}{2.2pt}
@@ -21,7 +21,7 @@
     Design & Weights & BRAM36 & W & GB/s & share & stall \\
     \midrule
     Layer-reused & BRAM & 72 & 0.385 & 0.71 & 18\% & yes \\
-    Pipeline & logic + BRAM & 14.5 & 0.082 & 3.00 & 75\% & no \\
+    Pipeline & logic + BRAM & 14.5 & 0.082$^\dagger$ & 3.00 & 75\% & no \\
     FINN, res. & LUTRAM + BRAM & 17.5 & 0.055 & 0.24 & 6\% & yes \\
     FINN, thr. & LUTRAM + BRAM & 11 & 0.072 & 0.89 & 17\% & yes \\
     \bottomrule

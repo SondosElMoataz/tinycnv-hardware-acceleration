@@ -79,6 +79,36 @@ Power from this step is a rough estimate. For power from simulated activity, see
 **8. Write the result** in `$E/README.md`
 
 
+## Designs, results and reproduction
+
+| Design | Implementation | Results | Run |
+| --- | --- | --- | --- |
+| Baseline 8x8 RTL, zero gating | [`rtl/`](rtl/README.md) | [results/rtl](results/rtl) | [rtl/README.md](rtl/README.md#reproduce-verification) |
+| RTL V2, layer-reused array | [`rtl_v2/`](rtl_v2/README.md) | [experiment 11](experiments/11-rtl-v2/README.md) | `bash experiments/11-rtl-v2/run.sh` |
+| RTL V2 with AXI DMA | `rtl_v2/axi/` at `dca2e67`\* | [experiment 11](experiments/11-rtl-v2/README.md#memory-interface) | `rtl_v2/axi/README.md`\* |
+| DSP packing ablation | `experiments/synthesis/` at `f9104b3`\* | [experiment 11](experiments/11-rtl-v2/README.md#dsp-packing-ablation) | `experiments/synthesis/README.md`\* |
+| Layer pipeline | [`experiments/12-pipeline-rtl/`](experiments/12-pipeline-rtl/README.md) | same directory | same README |
+| Pipeline memory interface | [`experiments/14-memory-interface/`](experiments/14-memory-interface/README.md) | same directory | same README |
+| FINN, two verified designs | [`finn/`](finn/README.md) at `12b0634`\* | [results/finn](results/finn) | [finn/README.md](finn/README.md) |
+| GPU | [`gpu/`](gpu) | [results/gpu](results/gpu) | `python -m gpu.benchmark` |
+| Comparison | `analysis/benchmark_table.py` | [results/comparison.md](results/comparison.md) | `python -m analysis.benchmark_table` |
+| Demo, both custom designs | [`demo/`](demo) | - | `python -m demo.run_pipeline`, `python -m demo.run_reuse` |
+| Paper | [`docs/paper/`](docs/paper) | [ieeeconf.pdf](docs/paper/ieeeconf.pdf) | [Evidence of every table](docs/paper/tables/evidence.md) |
+
+\* On the branch `rtl-v2-accelerator`, which also holds the automated tests: `git worktree add ../tinycnv-rtl-v2 origin/rtl-v2-accelerator`.
+Vivado runs need Vivado 2026.2 and a licence for the XCZU9EG.
+
+## Known limitations
+
+- **Pipeline (12):** the routed netlist gives six false output pulses after reset. Not fixed. Its power is provisional, because the activity conversion can assign toggles to the wrong bits of a bus.
+- **Pipeline memory interface (14):** simulated with a stand-in for the pipeline; not verified with the pipeline itself, not routed.
+- **RTL V2 memory interface:** the external memory is a simulation model. No design ran on a board or with physical DDR.
+- **Power:** FPGA figures are Vivado estimates of the chip from simulated activity; GPU figures are measured for the whole board.
+- **GPU:** busy time was recorded, not SM occupancy. W4A4 is simulated in floating point.
+- **Fmax** is estimated from slack; results use the clock at which each design was routed.
+- **Exploration:** 43 of 64 Timeloop runs finished; the five shortlisted designs are complete.
+- **FINN:** the throughput design was placed and routed outside the container; the flow has no uninterrupted container run. The `e12_max` figures of experiment 13 have no retained reports.
+
 ## Repository Structure
 
 | Directory | Description |
@@ -88,13 +118,12 @@ Power from this step is a rough estimate. For power from simulated activity, see
 | `gpu/` | GPU benchmarking and profiling |
 | `artifacts/` | Model checkpoints and exported artifacts |
 | `configs/` | Experiment configurations |
-| `tests/` | Functional and numerical verification |
 | `timeloop/` | Architectural modeling and dataflow exploration |
 | [`rtl/`](rtl/README.md) | SystemVerilog accelerator, host interface and checkpoint-based simulation |
 | `finn/` | FINN compilation and folding configurations |
 | `results/` | Experimental results and figures |
 | `docs/` | Technical documentation |
-| `paper/` | Research paper |
+| [`docs/paper/`](docs/paper) | Research paper |
 
 ## Setup
 
@@ -126,7 +155,6 @@ with `uv run` commands.
 ```bash
 uv run --locked --extra cpu python --version
 uv lock --check
-uv run --locked --extra cpu python -m pytest
 ```
 
 After installing the GPU environment, check CUDA availability:

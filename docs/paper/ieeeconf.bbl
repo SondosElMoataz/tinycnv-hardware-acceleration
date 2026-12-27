@@ -13,7 +13,8 @@ M.~Alwani, H.~Chen, M.~Ferdman, and P.~Milder.
 
 \bibitem{amd2025ug907}
 {AMD}.
-\newblock {\em {Vivado} Design Suite User Guide: Power Analysis and Optimization}.
+\newblock {\em {Vivado} Design Suite User Guide: Power Analysis and
+  Optimization}.
 \newblock AMD.
 \newblock {UG907}.
 
@@ -25,18 +26,22 @@ M.~Alwani, H.~Chen, M.~Ferdman, and P.~Milder.
 
 \bibitem{xilinx2020wp521}
 {AMD/Xilinx}.
-\newblock Convolutional neural network with {INT4} optimization on {Xilinx} devices.
+\newblock Convolutional neural network with {INT4} optimization on {Xilinx}
+  devices.
 \newblock White paper WP521, 2020.
 
 \bibitem{blott2018finnr}
 M.~Blott, T.~B. Preu{\ss}er, N.~J. Fraser, G.~Gambardella, K.~O'Brien, et~al.
-\newblock {FINN-R}: An end-to-end deep-learning framework for fast exploration of quantized neural networks.
+\newblock {FINN-R}: An end-to-end deep-learning framework for fast exploration
+  of quantized neural networks.
 \newblock {\em ACM Trans. Reconfigurable Technol. Syst.}, 2018.
 
 \bibitem{chen2016eyeriss}
 Y.-H. Chen, J.~Emer, and V.~Sze.
-\newblock Eyeriss: A spatial architecture for energy-efficient dataflow for convolutional neural networks.
-\newblock In {\em Proc. ACM/IEEE Int. Symp. Computer Architecture (ISCA)}, 2016.
+\newblock Eyeriss: A spatial architecture for energy-efficient dataflow for
+  convolutional neural networks.
+\newblock In {\em Proc. ACM/IEEE Int. Symp. Computer Architecture (ISCA)},
+  2016.
 
 \bibitem{brevitas}
 G.~Franco, P.~Monteagudo-Lago, I.~Colbert, A.~Pappalardo, and N.~J. Fraser.
@@ -54,13 +59,15 @@ A.~Krizhevsky.
 
 \bibitem{nvidia2020t4brief}
 {NVIDIA}.
-\newblock {\em {NVIDIA T4 70W} Low Profile {PCIe} {GPU} Accelerator: Product Brief}.
+\newblock {\em {NVIDIA T4 70W} Low Profile {PCIe} {GPU} Accelerator: Product
+  Brief}.
 \newblock NVIDIA, 2020.
 
 \bibitem{parashar2019timeloop}
 A.~Parashar, P.~Raina, Y.~S. Shao, Y.-H. Chen, V.~A. Ying, et~al.
 \newblock Timeloop: A systematic approach to {DNN} accelerator evaluation.
-\newblock In {\em Proc. IEEE Int. Symp. Performance Analysis of Systems and Software (ISPASS)}, 2019.
+\newblock In {\em Proc. IEEE Int. Symp. Performance Analysis of Systems and
+  Software (ISPASS)}, 2019.
 
 \bibitem{petrica2020memory}
 L.~Petrica et~al.
@@ -69,42 +76,56 @@ L.~Petrica et~al.
 
 \bibitem{shen2017maximizing}
 Y.~Shen, M.~Ferdman, and P.~Milder.
-\newblock Maximizing {CNN} accelerator efficiency through resource partitioning.
-\newblock In {\em Proc. ACM/IEEE Int. Symp. Computer Architecture (ISCA)}, 2017.
+\newblock Maximizing {CNN} accelerator efficiency through resource
+  partitioning.
+\newblock In {\em Proc. ACM/IEEE Int. Symp. Computer Architecture (ISCA)},
+  2017.
 
 \bibitem{sommer2022dsppacking}
 J.~Sommer, M.~A. {\"O}zkan, O.~Keszocze, and J.~Teich.
-\newblock {DSP-Packing}: Squeezing low-precision arithmetic into {FPGA} {DSP} blocks.
-\newblock In {\em Proc. Int. Conf. Field-Programmable Logic and Applications (FPL)}, 2022.
+\newblock {DSP-Packing}: Squeezing low-precision arithmetic into {FPGA} {DSP}
+  blocks.
+\newblock In {\em Proc. Int. Conf. Field-Programmable Logic and Applications
+  (FPL)}, 2022.
 
 \bibitem{umuroglu2020logicnets}
 Y.~Umuroglu, Y.~Akhauri, N.~J. Fraser, and M.~Blott.
-\newblock {LogicNets}: Co-designed neural networks and circuits for extreme-throughput applications.
-\newblock In {\em Proc. Int. Conf. Field-Programmable Logic and Applications (FPL)}, 2020.
+\newblock {LogicNets}: Co-designed neural networks and circuits for
+  extreme-throughput applications.
+\newblock In {\em Proc. Int. Conf. Field-Programmable Logic and Applications
+  (FPL)}, 2020.
 
 \bibitem{umuroglu2017finn}
 Y.~Umuroglu, N.~J. Fraser, G.~Gambardella, M.~Blott, P.~Leong, et~al.
-\newblock {FINN}: A framework for fast, scalable binarized neural network inference.
-\newblock In {\em Proc. ACM/SIGDA Int. Symp. Field-Programmable Gate Arrays (FPGA)}, 2017.
+\newblock {FINN}: A framework for fast, scalable binarized neural network
+  inference.
+\newblock In {\em Proc. ACM/SIGDA Int. Symp. Field-Programmable Gate Arrays
+  (FPGA)}, 2017.
 
 \bibitem{venieris2016fpgaconvnet}
 S.~I. Venieris and C.-S. Bouganis.
-\newblock {fpgaConvNet}: A framework for mapping convolutional neural networks on {FPGAs}.
-\newblock In {\em Proc. IEEE Int. Symp. Field-Programmable Custom Computing Machines (FCCM)}, 2016.
+\newblock {fpgaConvNet}: A framework for mapping convolutional neural networks
+  on {FPGAs}.
+\newblock In {\em Proc. IEEE Int. Symp. Field-Programmable Custom Computing
+  Machines (FCCM)}, 2016.
 
 \bibitem{wang2019lutnet}
 E.~Wang, J.~J. Davis, P.~Y.~K. Cheung, and G.~A. Constantinides.
 \newblock {LUTNet}: Rethinking inference in {FPGA} soft logic.
-\newblock In {\em Proc. IEEE Int. Symp. Field-Programmable Custom Computing Machines (FCCM)}, 2019.
+\newblock In {\em Proc. IEEE Int. Symp. Field-Programmable Custom Computing
+  Machines (FCCM)}, 2019.
 
 \bibitem{williams2009roofline}
 S.~Williams, A.~Waterman, and D.~Patterson.
-\newblock Roofline: An insightful visual performance model for multicore architectures.
+\newblock Roofline: An insightful visual performance model for multicore
+  architectures.
 \newblock {\em Communications of the ACM}, 52(4):65--76, 2009.
 
 \bibitem{zhang2018dnnbuilder}
 X.~Zhang et~al.
-\newblock {DNNBuilder}: an automated tool for building high-performance {DNN} hardware accelerators for {FPGAs}.
-\newblock In {\em Proc. IEEE/ACM Int. Conf. Computer-Aided Design (ICCAD)}, 2018.
+\newblock {DNNBuilder}: an automated tool for building high-performance {DNN}
+  hardware accelerators for {FPGAs}.
+\newblock In {\em Proc. IEEE/ACM Int. Conf. Computer-Aided Design (ICCAD)},
+  2018.
 
 \end{thebibliography}

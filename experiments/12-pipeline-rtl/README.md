@@ -144,9 +144,12 @@ By stage: Conv3 4.935 W, Conv1 1.499 W, Conv2 1.453 W, FC 0.435 W.
 **The netlist simulation.** Images 0–9 come out of the routed netlist at cycles 640, 896, … with every logit
 correct. Six extra `valid_o` pulses at cycles 1–6 right after reset carry wrong logits, so the bench reports FAIL.
 The bench releases reset only after glbl's 100 ns global set/reset, so this is start-up behaviour of the routed
-netlist that the RTL simulation does not show; its cause is not yet found. The power numbers are final: the power
+netlist that the RTL simulation does not show; its cause is not yet found. The pulses do not affect the power: the power
 window (frames 4–5, 4,220–6,268 ns) starts long after the pulses (they end near 124 ns), and every image around it
 is correct.
+
+**The power is provisional for another reason.** `vcd2saif.py` takes bus ranges from the VCD, but XSim renumbers buses to start at bit 0, so a slice such as `[37:23]` can get the activity
+of other bits. `finn/flow/vcd2saif.py` on `rtl-v2-accelerator` corrects this for FINN. The effect here was not measured and the power run was not repeated.
 
 **What did not work.**
 - A SAIF from Verilator on the RTL matched 1 % of the nets, because synthesis flattened and renamed them.

@@ -1,0 +1,26 @@
+% AI-written: Claude Opus 5.6 (claude-opus-5-6).
+% RTL V2 with its memory interface. Source: rtl_v2/axi/ (accelerator_dma.sv, stream_adapter.sv, stream_fifo.sv) at dca2e67 on
+% rtl-v2-accelerator. Arrows: bits per beat. The core is the one of rtl_v2_block_diagram.tex, unchanged.
+\begin{tikzpicture}[
+    font=\scriptsize, >=latex,
+    block/.style={draw=black!70, rounded corners=1pt, minimum height=0.95cm, align=center, inner sep=2pt},
+    mem/.style={block, fill=black!7},
+    lut/.style={block, fill=blue!10},
+    dsp/.style={block, fill=orange!22},
+    bits/.style={inner sep=1pt, text=black!60},
+]
+\node[mem, dashed, minimum width=1.35cm] (ext) at (0,0) {\textbf{External}\\\textbf{memory}\\(model)};
+\node[lut, minimum width=1.05cm] (dma) at (2.2,0) {\textbf{AXI}\\\textbf{DMA}};
+\node[mem, minimum width=1.25cm] (fifo) at (4.1,0.62) {\textbf{FIFO}\\one image};
+\node[mem, minimum width=1.25cm] (res) at (4.1,-0.62) {\textbf{FIFO}\\results};
+\node[lut, minimum width=1.05cm, minimum height=2.19cm] (ad) at (5.75,0) {\textbf{Stream}\\\textbf{adapter}};
+\node[dsp, minimum width=1.05cm, minimum height=2.19cm] (core) at (7.6,0) {\textbf{Layer-}\\\textbf{reused}\\\textbf{array}};
+\draw[->] ([yshift=0.2cm]ext.east) -- node[bits, above] {64} ([yshift=0.2cm]dma.west);
+\draw[<-] ([yshift=-0.2cm]ext.east) -- node[bits, below] {64} ([yshift=-0.2cm]dma.west);
+\draw[->] ([yshift=0.2cm]dma.east) -| ++(0.32,0.42) -- node[bits, above] {64} (fifo.west);
+\draw[<-] ([yshift=-0.2cm]dma.east) -| ++(0.32,-0.42) -- node[bits, below] {32} (res.west);
+\draw[->] (fifo.east) -- (fifo.east -| ad.west);
+\draw[<-] (res.east) -- (res.east -| ad.west);
+\draw[->] ([yshift=0.62cm]ad.east) -- node[bits, above] {pixels} node[bits, below] {48} ([yshift=0.62cm]core.west);
+\draw[<-] ([yshift=-0.62cm]ad.east) -- node[bits, above] {logits} ([yshift=-0.62cm]core.west);
+\end{tikzpicture}

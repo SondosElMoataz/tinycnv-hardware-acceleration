@@ -1,10 +1,10 @@
-<!-- AI-written: Claude Opus 5.6 (claude-opus-5-6). Prompt: "Before writing the manuscript, prepare all the required tables. Create comprehensive internal evidence tables [...] Trace all numbers to original source files and raw reports. Verify calculations, units, measurement boundaries and evidence levels." -->
+<!-- AI-written: Claude Opus 5.6 (claude-opus-5-6). -->
 # Evidence tables
 
 Internal reference for the paper tables. Every paper table takes its numbers from here; open issues (I1, I2, ...) are in [README.md](README.md).
 
-**Sources.** Paths are relative to the repository root at `main` = `a63431d`. `V2:` marks a file that exists only on `rtl-v2-accelerator` = `d94e045`; read it with
-`git show d94e045:<path>`. `eNN` is short for the directory `experiments/NN-*`.
+**Sources.** Paths are relative to the repository root at `main` = `b474959`. `V2:` marks a file that exists only on `rtl-v2-accelerator` = `12b0634`; read it with
+`git show 12b0634:<path>`. `eNN` is short for the directory `experiments/NN-*`.
 
 **Evidence levels**
 
@@ -76,8 +76,8 @@ OI = operational intensity in operations per byte, from `analysis/roofline.py`. 
 | Latency per batch, mean (ms) | 0.5614 | 0.7551 | 10.253 | 10.275 |
 | Images/s, mean | 1,627 | 77,853 | 96.9 | 6,157 |
 | Board power, mean (W) | 28.65 | 51.62 | 30.81 | 34.70 |
-| **Power x mean latency (mJ/image)** (D, used in the paper) | **16.09** | **0.609** | **315.9** | **5.570** |
-| Energy of the measured window (mJ/image) | 17.81 | 0.673 | 318.3 | 5.643 |
+| Power x mean latency (mJ/image) (D) | **16.09** | **0.609** | **315.9** | **5.570** |
+| **Energy of the measured window (mJ/image)** (used in the paper) | **17.81** | **0.673** | **318.3** | **5.643** |
 | GOPS/W, power x latency / window | 0.357 / 0.322 | 9.42 / 8.53 | 0.0182 / 0.0180 | 1.03 / 1.02 |
 | Mean clock (MHz) | 585 | 1,490 | 585 | 585 |
 | GPU busy time | 29% | 38% | 19% | 28% |
@@ -100,7 +100,18 @@ Layer times come from a separate pass with hooks, which add overhead. Busy time 
 | FC2 | 45 | 128 | 59.96 | 59.10 |
 | **Total** | **59,693** | **52,096** | | |
 
-Energy is in relative units, not joules; the WS/OS energy difference is within the uncertainty of the coefficients. Architecture sweep with 8-bit pixels (two passes in Conv1):
+Input precision of Conv1:
+
+| Case | OS | WS | Level |
+| --- | ---: | ---: | --- |
+| Model above: pixels as 4-bit words, one MAC per PE and cycle | 6,912 | 18,432 | A |
+| Baseline RTL: 8-bit x 4-bit multiplier (`rtl/pe.sv`, `ACT_WIDTH = 8`) | 6,912 = 27 x 2 x 128 issue cycles (R) | 18,432 (D): 3 channels x 8 outputs = 24 PEs | R, D |
+| 4-bit multipliers, two passes | 13,824 | at least 18,432 (D): 3 channels x 2 halves x 8 outputs = 48 PEs at most | A, D |
+
+RTL issue cycles by layer (`rtl/controller.sv`): 6,912 + 18,432 + 18,432 + 8,192 + 128 = 52,096. With drain (28,746) and clear and flush (132): 80,974 (`rtl/README.md`). Utilization 2,867,840 / (64 x 80,974) =
+55.3%. OS stays faster in both 8-bit cases; the two-pass totals are 59,008 (OS) and at least 59,693 (WS) with the FC mappings above. 8-bit pixels double the input traffic of Conv1, which the energy does not include.
+
+Total energy: WS 10.02 M, OS 9.62 M, 4.0% lower. Energy is in relative units, not joules; the WS/OS energy difference is within the uncertainty of the coefficients. Architecture sweep with 8-bit pixels (two passes in Conv1):
 55,104 cycles for the 8x8 reference; weights on chip leave cycles unchanged and give 0.34x energy-delay product (`results/timeloop/experiments/arch_sweep/summary.md`).
 
 ## E6 Experiments 00-13
@@ -121,7 +132,7 @@ Modeled steps assume 100 MHz. Images/s = clock / interval.
 | 09 | Fixed weights in LUTs | S, A | 128 | | 2,496 | 182,724 | 314 | Built with 4 + 1 copies at 256 cycles; FC in LUTs | `e09/results/split.csv`, `blocks.csv` |
 | 10 | Line buffers | A | 128 | 2,050 -> 648 -> 1,160 | 2,496 | 182,724 | 88 -> 80 -> 42 | Row ring built; lock-step weights not | `e10/results/summary.csv` |
 | 11 | Layer-reused array, RTL V2 | R, P | 1,078 | 1,584 | 1,152 | 32,966 | 72 | Built | E10 |
-| 12 | Layer pipeline | R, P | 256 | 640 | 1,152 | 153,733 | 14.5 | Built | E10 |
+| 12 | Layer pipeline | R, P | 256 | 640 | 1,152 | 153,733 | 14.5 | Built; power provisional (I1) | E10 |
 | 13 | FINN | R, P | 3,142 / 1,157 | 6,822 / 2,231 | 255 / 770 | 24,690 / 59,178 | 17.5 / 11 | Built (`v2_resources` / `v2_throughput_optimized`) | E9, E10 |
 
 LUTs per MAC per cycle (S, `e09/results/blocks.csv`): generic 4-bit 35.1, generic 8-bit 44.4, fixed weights Conv1 12.4, Conv2 6.2, Conv3 6.3.
@@ -130,7 +141,7 @@ Why 12 runs at 256 cycles and not 128: DSP and LUT use, and the 16 GB memory of 
 
 ## E7 RTL V2 exploration (A, last rows R and P)
 
-`V2:results/timeloop/explore/report.md`, `status.csv`, `calibration.md`.
+`results/timeloop/explore/report.md`, `status.csv`, `calibration.md`.
 
 | Stage | Designs |
 | --- | ---: |
@@ -193,6 +204,8 @@ in LUTs 17% worse, LUT multipliers 71% worse. With the corrected costs of `calib
 | Power, total / dynamic (W) | 0.723 / 0.102 | 0.736 / 0.115 | +1.8% / +12.7% |
 | Energy, compute only (uJ) | 585.4 | 596.0 | +1.8% |
 
+Neither RTL V2 nor the pipeline gates zeros: the `GATE` parameter of `pe_group` is 0 and never set. The pipeline removes constant zero weights in synthesis, which is not activation gating.
+
 **Track C.** Packing: (w0 + w1 2^22)(a0 + a1 2^11); fields of 11 bits; nine products of at most 105 give 945, below the limit of 1,023. Without packing the 4,608 multipliers
 of RTL V2 would need 4,608 DSPs, 183% of the device (D).
 
@@ -221,7 +234,7 @@ Block-level only: power and slack do not scale to the whole accelerator; the DSP
 
 ## E9 FINN folding
 
-`V2:results/finn/<config>/inputs/folding.json`, `analytical_estimate/estimate_layer_cycles.json` (A), `post_implementation/utilization_hierarchical.rpt` (P). LUT, FF, BRAM and DSP
+`results/finn/<config>/inputs/folding.json`, `analytical_estimate/estimate_layer_cycles.json` (A), `post_implementation/utilization_hierarchical.rpt` (P). LUT, FF, BRAM and DSP
 include the weight streamer.
 
 | Layer | `v2_resources` PE x SIMD | Cycles A | LUT | FF | BRAM36 | DSP | `v2_throughput_optimized` PE x SIMD | Cycles A | LUT | FF | BRAM36 | DSP |
@@ -258,21 +271,34 @@ xczu9eg-ffvb1156-2-e, Vivado 2026.2, out of context. RTL V2, the pipeline and bo
 | FF | 9,474 (1.73%) | 28,765 (5.25%) | 124,777 (22.76%) | 42,433 (7.74%) | 107,035 (19.53%) |
 | BRAM36 | 15.5 (1.70%) | 72 (7.89%) | 14.5 (1.59%) | 17.5 (1.92%) | 11 (1.21%) |
 | DSP | 0 | 1,152 (45.71%) | 1,152 (45.71%) | 255 (10.12%) | 770 (30.56%) |
-| Power, total (W) | 0.723 | 3.192 | 9.118 | 2.976 | 7.406 |
-| Dynamic / static (W) | 0.102 / 0.621 | 2.557 / 0.636 | 8.442 / 0.676 | 2.342 / 0.634 | 6.743 / 0.663 |
-| Clocks / signals / logic (W) | | 0.395 / 0.556 / 0.489 | 0.910 / 2.803 / 2.168 | 0.430 / 0.584 / 0.760 | 1.259 / 1.736 / 2.122 |
-| BRAM / DSP (W) | | 0.385 / 0.733 | 0.082 / 2.480 | 0.055 / 0.513 | 0.072 / 1.554 |
+| Power, total (W) | 0.723 | 3.192 | 9.118 * | 2.976 | 7.406 |
+| Dynamic / static (W) | 0.102 / 0.621 | 2.557 / 0.636 | 8.442 / 0.676 * | 2.342 / 0.634 | 6.743 / 0.663 |
+| Clocks / signals / logic (W) | | 0.395 / 0.556 / 0.489 | 0.910 / 2.803 / 2.168 * | 0.430 / 0.584 / 0.760 | 1.259 / 1.736 / 2.122 |
+| BRAM / DSP (W) | | 0.385 / 0.733 | 0.082 / 2.480 * | 0.055 / 0.513 | 0.072 / 1.554 |
 | Nets with activity | 98.6% | 98.6% | 98.7% | 99.7% | 94.8% |
 | Images correct in RTL simulation | 16 | 16 | 10,000 | 2 | 2 |
 | Images correct in the routed netlist | | 3 | 10, after 6 false pulses | 7 | 8 |
-| Source | `results/rtl/gating0/` | `e11/results/rtl_v2/` | `e12/results/pipeline/` | `V2:results/finn/v2_resources/` | `V2:results/finn/v2_throughput_optimized/` |
+| Source | `results/rtl/gating0/` | `e11/results/rtl_v2/` | `e12/results/pipeline/` | `results/finn/v2_resources/` | `results/finn/v2_throughput_optimized/` |
 
+\* Provisional (I1). Two separate findings:
+
+- **False outputs.** Six `valid_o` pulses at cycles 1-6 after reset, a start-up bug of the routed design that was not fixed. The power window is cycles 1,055-1,567 (4,220-6,268 ns), so it does not
+  contain them, and images 0-9 are correct (`e12/README.md`, `power_sim.txt`).
+- **Activity conversion.** `e12/vcd2saif.py` takes bus ranges from the VCD, but XSim renumbers buses to start at bit 0. Bits of buses that start elsewhere can get the activity of other bits.
+  `finn/flow/vcd2saif.py` on `rtl-v2-accelerator` corrects this since `2acbf7a`; the pipeline's power report is older. 98.7% matched nets do not exclude wrong assignments. For FINN
+  `v2_throughput_optimized` the correction raised matched nets from 92.2% to 94.8% and changed the power from 7.416 to 7.406 W (`V2:finn/README.md`), which cannot be transferred to this design.
+  The netlist and VCD of the pipeline are not in the repository, so the effect is **unresolved**.
+
+FINN `v2_throughput_optimized`: Vivado assumed default activity for 12,952 nets of the weight memories; with these static the power is 7.22 W, so 7.41 W is probably up to 2.6% too high
+(`V2:finn/README.md`).
+
+Routed images: RTL V2 `V2:rtl_v2/README.md` (stated there; no log is retained), pipeline `power_sim.txt`, FINN `netsim.txt`.
 
 Longest paths: RTL V2 weight address register to weight BRAM, 97.8% routing; pipeline Conv2 output to Conv3 buffer, 3.88 ns, 98.0% routing (`critical_paths.rpt` of each design).
 
 Pipeline by stage (P, `utilization_hierarchy.rpt`, `power_hierarchy.rpt`):
 
-| Stage | LUT | FF | DSP | BRAM36 | Dynamic power (W) |
+| Stage | LUT | FF | DSP | BRAM36 | Dynamic power (W) * |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | Conv1 | 38,916 | 32,270 | 0 | 0 | 1.499 |
 | Conv2 | 44,030 | 47,737 | 0 | 0 | 1.453 |
@@ -281,7 +307,7 @@ Pipeline by stage (P, `utilization_hierarchy.rpt`, `power_hierarchy.rpt`):
 
 ## E11 Memory hierarchy and data movement
 
-No design has a processor system, AXI or DDR. Bandwidths are **theoretical**.
+Core designs. Bandwidths are **analytical**. RTL V2 with its memory interface is in E13. No design ran with a processor system or DDR.
 
 | | Baseline 00 | RTL V2, 11 | Pipeline, 12 | FINN `v2_resources` | FINN `v2_throughput_optimized` |
 | --- | --- | --- | --- | --- | --- |
@@ -291,28 +317,68 @@ No design has a processor system, AXI or DDR. Bandwidths are **theoretical**.
 | Peak feature read (bits/cycle) | 64 | 30 x 16 = 480 | not totalled | not totalled | not totalled |
 | Input port (bits/cycle) | 8 | 48 | 96 | 24 | 24 |
 | Input port peak (GB/s, D) | 0.10 | 1.50 | 3.00 | 0.75 | 1.00 |
-| Required = 3,072 bytes x images/s (GB/s, D) | 0.004 | 0.712 | 3.000 | 0.244 | 0.885 |
+| Payload = 3,072 bytes x images/s (GB/s, D) | 0.004 | 0.712 | 3.000 | 0.244 | 0.885 |
 | Share of one 128-bit port at the design clock (D) | 0.2% | 17.8% | 75.0% | 6.1% | 16.6% |
 | Input can stall | loads before start | yes, valid/ready | **no**, fixed schedule without ready | yes, AXI stream | yes, AXI stream |
-| Sustained bandwidth demonstrated | *none* | *pending* | *pending* | *pending* | *pending* |
-| On-chip accesses per image, data movement energy | *pending* | *pending* | *pending* | *pending* | *pending* |
+| Transferred, with the packing of the memory interface (GB/s) | | 0.950 (R, E13) | 3.000 (D; experiment 14 packs the pixels without padding, block design validated only) | no interface | no interface |
+
+Not measured for any design: on-chip accesses per image and the energy of data movement.
 
 Sources: port and memory declarations in `rtl/README.md`, `rtl_v2/accelerator.sv`, `rtl_v2/feature_memory.sv`, `e12/rtl/pipeline_top.sv`, `e12/rtl/pipeline.sv`; E9 for FINN (weight bits = 4 x PE x SIMD, checked against
-`V2:results/finn/v2_throughput_optimized/post_implementation/weights.txt`). Device limits: up to 128 bits per AXI port, 333 MHz, 19.2 GB/s DDR4 peak (`docs/zu9eg/README.md`).
+`results/finn/v2_throughput_optimized/post_implementation/weights.txt`). Device limits: up to 128 bits per AXI port, 333 MHz, 19.2 GB/s DDR4 peak (`docs/zu9eg/README.md`).
 
 ## E12 Final comparison (D from E4 and E10)
 
 | Design | Latency (us) | Images/s | Batch-1 energy (uJ) | Streaming energy (uJ) | GOPS/W, batch 1 / streaming |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| GPU FP32, batch 1 | 561 | 1,627 | 16,086 | | 0.357 |
-| GPU FP32, batch 64 | 755 per batch | 77,853 | | 609 per image | 9.42 |
-| GPU W4A4, batch 1 | 10,253 | 96.9 | 315,868 | | 0.0182 |
-| GPU W4A4, batch 64 | 10,275 per batch | 6,157 | | 5,570 per image | 1.03 |
+| GPU FP32, batch 1 | 533 | 1,627 | 17,810 | | 0.322 |
+| GPU FP32, batch 64 | 720 per batch, 11.2 per image | 77,853 | | 673 per image | 8.53 |
+| GPU W4A4, batch 1 | 10,012 | 96.9 | 318,336 | | 0.0180 |
+| GPU W4A4, batch 64 | 10,101 per batch, 158 per image | 6,157 | | 5,643 per image | 1.02 |
 | Baseline, with loading | 840.5 | 1,190 | 607.7 | 607.7 | 9.4 / 9.4 |
 | RTL V2 | 6.336 | 231,911 | 20.22 | 13.76 | 283.6 / 416.7 |
-| Pipeline | 2.560 | 976,563 | 23.34 | 9.34 | 245.7 / 614.3 |
+| Pipeline * | 2.560 | 976,563 | 23.34 | 9.34 | 245.7 / 614.3 |
 | FINN `v2_resources` | 27.288 | 79,567 | 81.21 | 37.40 | 70.6 / 153.4 |
 | FINN `v2_throughput_optimized` | 6.693 | 288,101 | 49.57 | 25.71 | 115.7 / 223.1 |
 
 Ratios that hold: pipeline / RTL V2 4.21x images/s with 4.66x LUT and equal DSP; pipeline / FINN throughput 3.39x images/s; FINN throughput / RTL V2 1.24x images/s, 1.80x LUT, 0.67x DSP and 1.87x streaming
-energy. The energy order depends on the use: RTL V2 leads at batch 1, the pipeline when streaming. Batch-1 energy uses the power of the streaming run, because no design was measured with single images.
+energy. The energy order depends on the use: RTL V2 leads at batch 1, the pipeline when streaming (provisional). Batch-1 energy uses the power of the streaming run, because no design was measured with single images.
+
+GPU rows: median latency and energy of the measured window. Computation only, the baseline takes 80,974 cycles, 810 us and 585 uJ.
+
+## E13 RTL V2 with its memory interface
+
+`results/rtl_v2_axi/results.json` (P), `simulation.json` (R), `4ns/netlist_simulation.json`; code at `dca2e67` on `rtl-v2-accelerator`, `rtl_v2/axi/`. The core RTL is unchanged. Not part of the core-only
+comparison.
+
+| | Core only | With interface | Change (D) |
+| --- | ---: | ---: | ---: |
+| LUT / FF | 32,966 / 28,765 | 34,922 / 31,859 | +5.9% / +10.8% |
+| BRAM36 / DSP | 72 / 1,152 | 76 / 1,152 | +4 / 0 |
+| WNS / WHS (ns) | +0.107 / +0.019 | +0.162 / +0.023 | separate placements, not a gain |
+| Interval (cycles) | 1,078 | 1,078 | 0 |
+| Batch-1 latency (us) | 6.336, first pixel to logits | 6.808, first read address to last write response | different boundaries |
+| Power, total / dynamic (W) | 3.192 / 2.557 | 3.256 / 2.620 | DMA 0.031, adapter and FIFOs 0.016 |
+| Streaming energy (uJ) | 13.76 | 14.04 | |
+| Images correct in the routed netlist | 3 | 6 | |
+
+| Simulated case | Interval (cycles) | Images/s (D) |
+| --- | ---: | ---: |
+| 16 images; also with random stalls | 1,078 | 231,911 |
+| Next image only after the previous result | 1,587 | 157,530 |
+| Network loaded for every image (3 images) | 31,424 | 7,956 |
+| 75, 60, 50 / 45 / 40 / 25% of the beats | 1,078 / 1,138 / 1,280 / 2,048 | |
+| Memory latency 100, 200, 400 / 800 cycles | 1,078 / 1,142 | |
+
+- One image: payload 3,072 bytes, transferred 512 beats = 4,096 bytes, so 0.95 GB/s of the 2 GB/s of the 64-bit port (47.5%). At 50% the core already waits 71 cycles in 7 images, without a longer interval.
+- Network: 29,838 beats = 238.7 kB, about 5.3 times the 44.8 kB of packed weights: thresholds, padding of the memory layout, and 72-bit words sent in 128 bits. The factor of 29 between the resident
+  and the reload case holds for this format only. It is not comparable with the analytical 17.7 times of Sec. 2.1.2.
+- The memory is a model with a set rate, latency and stalls, not a DDR4 controller. No board run. Power excludes memory, controller and processor.
+
+## E14 Memory interface of the pipeline (experiment 14)
+
+`experiments/14-memory-interface/`: DDR, HP0 port (128 bits), AXI DMA, FIFOs, pipeline of experiment 12. The block design is validated (`results/bd.txt`, clock 250.0 MHz). It needs
+3,072 bytes per 256 cycles = 3.0 GB/s of a theoretical 4.0 GB/s.
+
+The system is simulated (R, `results/sim.txt`): AMD's DMA, FIFOs and processor-system model, with `tb/pipeline_standin.sv` in place of the pipeline. 16 of 16 images, 256.0 cycles
+between images, no underrun. The stand-in returns the expected logits, so this verifies the data path, not the pipeline in the system. No routed result exists.

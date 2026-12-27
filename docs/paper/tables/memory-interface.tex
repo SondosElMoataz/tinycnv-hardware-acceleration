@@ -1,0 +1,43 @@
+% AI-written: Claude Opus 5.6 (claude-opus-5-6).
+% Sources: evidence.md E13. Separate from the core-only comparison in built-designs.tex.
+\begin{table}[!htb]
+  \centering
+  \caption{Layer-reused array with its memory interface, 250\,MHz. (a) Core alone and with the AXI DMA, post-route, placed separately. (b) Cycles between
+  images in RTL simulation with a memory model; the 64-bit port carries at most 2\,GB/s.}
+  \label{tab:memory-interface}
+  \footnotesize
+  \setlength{\tabcolsep}{2pt}
+  \begin{tabular}{@{}lrr@{}}
+    \toprule
+    (a) & Core only & With interface \\
+    \midrule
+    LUT / FF & 32,966 / 28,765 & 34,922 / 31,859 \\
+    BRAM36 / DSP & 72 / 1,152 & 76 / 1,152 \\
+    Setup / hold slack (ns) & 0.107 / 0.019 & 0.162 / 0.023 \\
+    Cycles between images & 1,078 & 1,078 \\
+    Batch-1 latency ($\mu$s)\textsuperscript{a} & 6.34 & 6.81 \\
+    Power, total / dynamic (W)\textsuperscript{b} & 3.192 / 2.557 & 3.256 / 2.620 \\
+    Streaming energy ($\mu$J/image)\textsuperscript{b} & 13.8 & 14.0 \\
+    Images correct in the routed netlist & 3 & 6 \\
+    \bottomrule
+  \end{tabular}
+
+  \vspace{4pt}
+  \begin{tabular}{@{}lrr@{}}
+    \toprule
+    (b) Simulated case & Cycles & Images/s \\
+    \midrule
+    Network on chip, loading overlapped & 1,078 & 231.9k \\
+    Next image only after the previous result & 1,587 & 157.5k \\
+    Network loaded again for every image\textsuperscript{c} & 31,424 & 8.0k \\
+    50\% / 45\% / 25\% of the port bandwidth & \multicolumn{2}{r@{}}{1,078 / 1,138 / 2,048 cycles} \\
+    Memory latency 400 / 800 cycles & \multicolumn{2}{r@{}}{1,078 / 1,142 cycles} \\
+    \bottomrule
+  \end{tabular}
+
+  \vspace{2pt}
+  \raggedright\scriptsize
+  \textsuperscript{a}\,Different boundaries: first pixel to logits; first read address to last write response.
+  \textsuperscript{b}\,Without external memory, its controller and the processor.
+  \textsuperscript{c}\,239\,kB transferred in the loading format, for 44.8\,kB of packed weights plus thresholds and padding.
+\end{table}
