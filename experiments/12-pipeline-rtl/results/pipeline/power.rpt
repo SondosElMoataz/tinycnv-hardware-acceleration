@@ -1,0 +1,475 @@
+Copyright 1986-2022 Xilinx, Inc. All Rights Reserved. Copyright 2022-2026 Advanced Micro Devices, Inc. All Rights Reserved.
+-------------------------------------------------------------------------------------------------------------------------------------------------
+| Tool Version     : Vivado v.2026.2 (lin64) Build 6713330 Sat Nov 07 07:29:37 UTC 2026
+| Date             : Sun Dec 27 04:14:26 2026
+| Host             : DESKTOP-0TKDNAF running 64-bit Ubuntu 24.04.2 LTS
+| Command          : report_power -file build/exp12/pipeline/power/power.rpt
+| Design           : tinycnv_pipeline
+| Device           : xczu9eg-ffvb1156-2-e
+| Design State     : routed
+| Grade            : extended
+| Process          : typical
+| Characterization : Production
+-------------------------------------------------------------------------------------------------------------------------------------------------
+
+Power Report
+
+Table of Contents
+-----------------
+1. Summary
+1.1 On-Chip Components
+1.2 Power Supply Summary
+1.3 Confidence Level
+2. Settings
+2.1 Environment
+2.2 Clock Constraints
+3. Detailed Reports
+3.1 By Hierarchy
+
+1. Summary
+----------
+
++--------------------------+------------------------------------------+
+| Total On-Chip Power (W)  | 9.118                                    |
+| Design Power Budget (W)  | Unspecified*                             |
+| Power Budget Margin (W)  | NA                                       |
+| Dynamic (W)              | 8.442                                    |
+| Device Static (W)        | 0.676                                    |
+| Effective TJA (C/W)      | 1.0                                      |
+| Max Ambient (C)          | 91.1                                     |
+| Junction Temperature (C) | 33.9                                     |
+| Confidence Level         | High                                     |
+| Setting File             | ---                                      |
+| Simulation Activity File | build/exp12/pipeline/power/activity.saif |
+| Design Nets Matched      | 99%   (470150/476160)                    |
++--------------------------+------------------------------------------+
+* Specify Design Power Budget using, set_operating_conditions -design_power_budget <value in Watts>
+
+
+1.1 On-Chip Components
+----------------------
+
++--------------------------+-----------+----------+-----------+-----------------+
+| On-Chip                  | Power (W) | Used     | Available | Utilization (%) |
++--------------------------+-----------+----------+-----------+-----------------+
+| Clocks                   |     0.910 |        3 |       --- |             --- |
+| CLB Logic                |     2.168 |   353441 |       --- |             --- |
+|   LUT as Logic           |     1.583 |   150893 |    274080 |           55.05 |
+|   LUT as Distributed RAM |     0.250 |     2580 |    144000 |            1.79 |
+|   Register               |     0.166 |   124777 |    548160 |           22.76 |
+|   CARRY8                 |     0.162 |    20175 |     34260 |           58.89 |
+|   LUT as Shift Register  |     0.006 |      260 |    144000 |            0.18 |
+|   BUFG                   |    <0.001 |        1 |        32 |            3.13 |
+|   Others                 |     0.000 |      766 |       --- |             --- |
+|   F7/F8 Muxes            |     0.000 |    10287 |    274080 |            3.75 |
+| Signals                  |     2.803 |   233238 |       --- |             --- |
+| Block RAM                |     0.082 |     14.5 |       912 |            1.59 |
+| DSPs                     |     2.480 |     1152 |      2520 |           45.71 |
+| Static Power             |     0.676 |          |           |                 |
+| Total                    |     9.118 |          |           |                 |
++--------------------------+-----------+----------+-----------+-----------------+
+
+
+1.2 Power Supply Summary
+------------------------
+
++------------------+-------------+-----------+-------------+------------+-------------+-------------+------------+
+| Source           | Voltage (V) | Total (A) | Dynamic (A) | Static (A) | Powerup (A) | Budget (A)  | Margin (A) |
++------------------+-------------+-----------+-------------+------------+-------------+-------------+------------+
+| Vccint           |       0.850 |    10.178 |       9.929 |      0.250 |       NA    | Unspecified | NA         |
+| Vccint_io        |       0.850 |     0.037 |       0.000 |      0.037 |       NA    | Unspecified | NA         |
+| Vccbram          |       0.850 |     0.007 |       0.004 |      0.004 |       NA    | Unspecified | NA         |
+| Vccaux           |       1.800 |     0.190 |       0.000 |      0.190 |       NA    | Unspecified | NA         |
+| Vccaux_io        |       1.800 |     0.033 |       0.000 |      0.033 |       NA    | Unspecified | NA         |
+| Vcco33           |       3.300 |     0.000 |       0.000 |      0.000 |       NA    | Unspecified | NA         |
+| Vcco25           |       2.500 |     0.000 |       0.000 |      0.000 |       NA    | Unspecified | NA         |
+| Vcco18           |       1.800 |     0.000 |       0.000 |      0.000 |       NA    | Unspecified | NA         |
+| Vcco15           |       1.500 |     0.000 |       0.000 |      0.000 |       NA    | Unspecified | NA         |
+| Vcco135          |       1.350 |     0.000 |       0.000 |      0.000 |       NA    | Unspecified | NA         |
+| Vcco12           |       1.200 |     0.000 |       0.000 |      0.000 |       NA    | Unspecified | NA         |
+| Vcco10           |       1.000 |     0.000 |       0.000 |      0.000 |       NA    | Unspecified | NA         |
+| Vccadc           |       1.800 |     0.008 |       0.000 |      0.008 |       NA    | Unspecified | NA         |
+| VCC_PSINTFP      |       0.850 |     0.000 |       0.000 |      0.000 |       NA    | Unspecified | NA         |
+| VCC_PSINTLP      |       0.850 |     0.006 |       0.000 |      0.006 |       NA    | Unspecified | NA         |
+| VPS_MGTRAVCC     |       0.850 |     0.000 |       0.000 |      0.000 |       NA    | Unspecified | NA         |
+| VCC_PSINTFP_DDR  |       0.850 |     0.000 |       0.000 |      0.000 |       NA    | Unspecified | NA         |
+| VCC_PSPLL        |       1.200 |     0.002 |       0.000 |      0.002 |       NA    | Unspecified | NA         |
+| VPS_MGTRAVTT     |       1.800 |     0.000 |       0.000 |      0.000 |       NA    | Unspecified | NA         |
+| VCCO_PSDDR_504   |       1.200 |     0.000 |       0.000 |      0.000 |       NA    | Unspecified | NA         |
+| VCC_PSAUX        |       1.800 |     0.002 |       0.000 |      0.002 |       NA    | Unspecified | NA         |
+| VCC_PSBATT       |       1.200 |     0.000 |       0.000 |      0.000 |       NA    | Unspecified | NA         |
+| VCC_PSDDR_PLL    |       1.800 |     0.000 |       0.000 |      0.000 |       NA    | Unspecified | NA         |
+| VCCO_PSIO0_500   |       3.300 |     0.000 |       0.000 |      0.000 |       NA    | Unspecified | NA         |
+| VCCO_PSIO1_501   |       3.300 |     0.000 |       0.000 |      0.000 |       NA    | Unspecified | NA         |
+| VCCO_PSIO2_502   |       3.300 |     0.000 |       0.000 |      0.000 |       NA    | Unspecified | NA         |
+| VCCO_PSIO3_503   |       3.300 |     0.000 |       0.000 |      0.000 |       NA    | Unspecified | NA         |
+| VCC_PSADC        |       1.800 |     0.002 |       0.000 |      0.002 |       NA    | Unspecified | NA         |
+| VMGTAVCC (GTH)   |       0.900 |     0.000 |       0.000 |      0.000 |       NA    | Unspecified | NA         |
+| VMGTAVTT (GTH)   |       1.200 |     0.000 |       0.000 |      0.000 |       NA    | Unspecified | NA         |
+| VMGTVCCAUX (GTH) |       1.800 |     0.000 |       0.000 |      0.000 |       NA    | Unspecified | NA         |
++------------------+-------------+-----------+-------------+------------+-------------+-------------+------------+
+
+
+1.3 Confidence Level
+--------------------
+
++-----------------------------+------------+------------------------------------------------+--------+
+| User Input Data             | Confidence | Details                                        | Action |
++-----------------------------+------------+------------------------------------------------+--------+
+| Design implementation state | High       | Design is routed                               |        |
+| Clock nodes activity        | High       | User specified more than 95% of clocks         |        |
+| I/O nodes activity          | High       | User specified more than 95% of inputs         |        |
+| Internal nodes activity     | High       | User specified more than 25% of internal nodes |        |
+| Device models               | High       | Device models are Production                   |        |
+|                             |            |                                                |        |
+| Overall confidence level    | High       |                                                |        |
++-----------------------------+------------+------------------------------------------------+--------+
+
+
+2. Settings
+-----------
+
+2.1 Environment
+---------------
+
++-----------------------+--------------------------+
+| Ambient Temp (C)      | 25.0                     |
+| ThetaJA (C/W)         | 1.0                      |
+| Airflow (LFM)         | 250                      |
+| Heat Sink             | medium (Medium Profile)  |
+| ThetaSA (C/W)         | 1.5                      |
+| Board Selection       | medium (10"x10")         |
+| # of Board Layers     | 12to15 (12 to 15 Layers) |
+| Board Temperature (C) | 25.0                     |
++-----------------------+--------------------------+
+
+
+2.2 Clock Constraints
+---------------------
+
++-------+--------+-----------------+
+| Clock | Domain | Constraint (ns) |
++-------+--------+-----------------+
+| clk   | clk_i  |             4.0 |
++-------+--------+-----------------+
+
+
+3. Detailed Reports
+-------------------
+
+3.1 By Hierarchy
+----------------
+
++-------------------------------+-----------+
+| Name                          | Power (W) |
++-------------------------------+-----------+
+| tinycnv_pipeline              |     8.442 |
+|   u_conv1                     |     1.499 |
+|     g_copy[0].u_layer         |     0.406 |
+|       u_layer                 |     0.406 |
+|     g_copy[1].u_layer         |     0.326 |
+|       u_layer                 |     0.326 |
+|     g_copy[2].u_layer         |     0.320 |
+|       u_layer                 |     0.320 |
+|     g_copy[3].u_layer         |     0.294 |
+|       u_layer                 |     0.294 |
+|   u_conv2                     |     1.453 |
+|     u_layer                   |     1.268 |
+|       u_layer                 |     1.268 |
+|   u_conv3                     |     4.935 |
+|     g_group[0].u_pe           |     0.124 |
+|       g_acc[0].g_local.u_sums |     0.003 |
+|       g_acc[0].u_tree         |     0.002 |
+|       g_acc[1].g_local.u_sums |     0.003 |
+|       g_acc[1].u_tree         |     0.003 |
+|       g_acc[2].g_local.u_sums |     0.003 |
+|       g_acc[2].u_tree         |     0.003 |
+|       g_acc[3].g_local.u_sums |     0.003 |
+|       g_acc[3].u_tree         |     0.003 |
+|     g_group[10].u_pe          |     0.122 |
+|       g_acc[0].g_local.u_sums |     0.003 |
+|       g_acc[0].u_tree         |     0.002 |
+|       g_acc[1].g_local.u_sums |     0.003 |
+|       g_acc[1].u_tree         |     0.003 |
+|       g_acc[2].g_local.u_sums |     0.002 |
+|       g_acc[2].u_tree         |     0.003 |
+|       g_acc[3].g_local.u_sums |     0.002 |
+|       g_acc[3].u_tree         |     0.003 |
+|     g_group[11].u_pe          |     0.123 |
+|       g_acc[0].g_local.u_sums |     0.003 |
+|       g_acc[0].u_tree         |     0.002 |
+|       g_acc[1].g_local.u_sums |     0.003 |
+|       g_acc[1].u_tree         |     0.003 |
+|       g_acc[2].g_local.u_sums |     0.003 |
+|       g_acc[2].u_tree         |     0.003 |
+|       g_acc[3].g_local.u_sums |     0.003 |
+|       g_acc[3].u_tree         |     0.003 |
+|     g_group[12].u_pe          |     0.124 |
+|       g_acc[0].g_local.u_sums |     0.003 |
+|       g_acc[0].u_tree         |     0.002 |
+|       g_acc[1].g_local.u_sums |     0.003 |
+|       g_acc[1].u_tree         |     0.003 |
+|       g_acc[2].g_local.u_sums |     0.003 |
+|       g_acc[2].u_tree         |     0.003 |
+|       g_acc[3].g_local.u_sums |     0.003 |
+|       g_acc[3].u_tree         |     0.003 |
+|     g_group[13].u_pe          |     0.115 |
+|       g_acc[0].g_local.u_sums |     0.003 |
+|       g_acc[0].u_tree         |     0.002 |
+|       g_acc[1].g_local.u_sums |     0.003 |
+|       g_acc[1].u_tree         |     0.003 |
+|       g_acc[2].g_local.u_sums |     0.003 |
+|       g_acc[2].u_tree         |     0.002 |
+|       g_acc[3].g_local.u_sums |     0.003 |
+|       g_acc[3].u_tree         |     0.003 |
+|     g_group[14].u_pe          |     0.124 |
+|       g_acc[0].g_local.u_sums |     0.003 |
+|       g_acc[0].u_tree         |     0.002 |
+|       g_acc[1].g_local.u_sums |     0.003 |
+|       g_acc[1].u_tree         |     0.003 |
+|       g_acc[2].g_local.u_sums |     0.003 |
+|       g_acc[2].u_tree         |     0.003 |
+|       g_acc[3].g_local.u_sums |     0.003 |
+|       g_acc[3].u_tree         |     0.003 |
+|     g_group[15].u_pe          |     0.124 |
+|       g_acc[0].g_local.u_sums |     0.003 |
+|       g_acc[0].u_tree         |     0.002 |
+|       g_acc[1].g_local.u_sums |     0.003 |
+|       g_acc[1].u_tree         |     0.003 |
+|       g_acc[2].g_local.u_sums |     0.003 |
+|       g_acc[2].u_tree         |     0.004 |
+|       g_acc[3].g_local.u_sums |     0.003 |
+|       g_acc[3].u_tree         |     0.003 |
+|     g_group[16].u_pe          |     0.123 |
+|       g_acc[0].g_local.u_sums |     0.003 |
+|       g_acc[0].u_tree         |     0.002 |
+|       g_acc[1].g_local.u_sums |     0.003 |
+|       g_acc[1].u_tree         |     0.003 |
+|       g_acc[2].g_local.u_sums |     0.002 |
+|       g_acc[2].u_tree         |     0.003 |
+|       g_acc[3].g_local.u_sums |     0.002 |
+|       g_acc[3].u_tree         |     0.003 |
+|     g_group[17].u_pe          |     0.123 |
+|       g_acc[0].g_local.u_sums |     0.003 |
+|       g_acc[0].u_tree         |     0.002 |
+|       g_acc[1].g_local.u_sums |     0.003 |
+|       g_acc[1].u_tree         |     0.003 |
+|       g_acc[2].g_local.u_sums |     0.003 |
+|       g_acc[2].u_tree         |     0.003 |
+|       g_acc[3].g_local.u_sums |     0.002 |
+|       g_acc[3].u_tree         |     0.003 |
+|     g_group[18].u_pe          |     0.123 |
+|       g_acc[0].g_local.u_sums |     0.003 |
+|       g_acc[0].u_tree         |     0.002 |
+|       g_acc[1].g_local.u_sums |     0.003 |
+|       g_acc[1].u_tree         |     0.003 |
+|       g_acc[2].g_local.u_sums |     0.003 |
+|       g_acc[2].u_tree         |     0.003 |
+|       g_acc[3].g_local.u_sums |     0.003 |
+|       g_acc[3].u_tree         |     0.003 |
+|     g_group[19].u_pe          |     0.117 |
+|       g_acc[0].g_local.u_sums |     0.003 |
+|       g_acc[0].u_tree         |     0.002 |
+|       g_acc[1].g_local.u_sums |     0.003 |
+|       g_acc[1].u_tree         |     0.003 |
+|       g_acc[2].g_local.u_sums |     0.003 |
+|       g_acc[2].u_tree         |     0.003 |
+|       g_acc[3].g_local.u_sums |     0.003 |
+|       g_acc[3].u_tree         |     0.003 |
+|     g_group[1].u_pe           |     0.119 |
+|       g_acc[0].g_local.u_sums |     0.003 |
+|       g_acc[0].u_tree         |     0.002 |
+|       g_acc[1].g_local.u_sums |     0.003 |
+|       g_acc[1].u_tree         |     0.003 |
+|       g_acc[2].g_local.u_sums |     0.003 |
+|       g_acc[2].u_tree         |     0.003 |
+|       g_acc[3].g_local.u_sums |     0.003 |
+|       g_acc[3].u_tree         |     0.003 |
+|     g_group[20].u_pe          |     0.116 |
+|       g_acc[0].g_local.u_sums |     0.003 |
+|       g_acc[0].u_tree         |     0.002 |
+|       g_acc[1].g_local.u_sums |     0.003 |
+|       g_acc[1].u_tree         |     0.003 |
+|       g_acc[2].g_local.u_sums |     0.003 |
+|       g_acc[2].u_tree         |     0.003 |
+|       g_acc[3].g_local.u_sums |     0.003 |
+|       g_acc[3].u_tree         |     0.003 |
+|     g_group[21].u_pe          |     0.129 |
+|       g_acc[0].g_local.u_sums |     0.003 |
+|       g_acc[0].u_tree         |     0.002 |
+|       g_acc[1].g_local.u_sums |     0.003 |
+|       g_acc[1].u_tree         |     0.003 |
+|       g_acc[2].g_local.u_sums |     0.002 |
+|       g_acc[2].u_tree         |     0.003 |
+|       g_acc[3].g_local.u_sums |     0.002 |
+|       g_acc[3].u_tree         |     0.003 |
+|     g_group[22].u_pe          |     0.116 |
+|       g_acc[0].g_local.u_sums |     0.003 |
+|       g_acc[0].u_tree         |     0.002 |
+|       g_acc[1].g_local.u_sums |     0.003 |
+|       g_acc[1].u_tree         |     0.003 |
+|       g_acc[2].g_local.u_sums |     0.002 |
+|       g_acc[2].u_tree         |     0.003 |
+|       g_acc[3].g_local.u_sums |     0.002 |
+|       g_acc[3].u_tree         |     0.003 |
+|     g_group[23].u_pe          |     0.126 |
+|       g_acc[0].g_local.u_sums |     0.003 |
+|       g_acc[0].u_tree         |     0.003 |
+|       g_acc[1].g_local.u_sums |     0.003 |
+|       g_acc[1].u_tree         |     0.004 |
+|       g_acc[2].g_local.u_sums |     0.003 |
+|       g_acc[2].u_tree         |     0.004 |
+|       g_acc[3].g_local.u_sums |     0.003 |
+|       g_acc[3].u_tree         |     0.004 |
+|     g_group[24].u_pe          |     0.121 |
+|       g_acc[0].g_local.u_sums |     0.003 |
+|       g_acc[0].u_tree         |     0.002 |
+|       g_acc[1].g_local.u_sums |     0.003 |
+|       g_acc[1].u_tree         |     0.003 |
+|       g_acc[2].g_local.u_sums |     0.003 |
+|       g_acc[2].u_tree         |     0.003 |
+|       g_acc[3].g_local.u_sums |     0.003 |
+|       g_acc[3].u_tree         |     0.003 |
+|     g_group[25].u_pe          |     0.133 |
+|       g_acc[0].g_local.u_sums |     0.003 |
+|       g_acc[0].u_tree         |     0.002 |
+|       g_acc[1].g_local.u_sums |     0.003 |
+|       g_acc[1].u_tree         |     0.004 |
+|       g_acc[2].g_local.u_sums |     0.003 |
+|       g_acc[2].u_tree         |     0.004 |
+|       g_acc[3].g_local.u_sums |     0.003 |
+|       g_acc[3].u_tree         |     0.004 |
+|     g_group[26].u_pe          |     0.120 |
+|       g_acc[0].g_local.u_sums |     0.003 |
+|       g_acc[0].u_tree         |     0.003 |
+|       g_acc[1].g_local.u_sums |     0.003 |
+|       g_acc[1].u_tree         |     0.003 |
+|       g_acc[2].g_local.u_sums |     0.003 |
+|       g_acc[2].u_tree         |     0.003 |
+|       g_acc[3].g_local.u_sums |     0.002 |
+|       g_acc[3].u_tree         |     0.003 |
+|     g_group[27].u_pe          |     0.121 |
+|       g_acc[0].g_local.u_sums |     0.003 |
+|       g_acc[0].u_tree         |     0.002 |
+|       g_acc[1].g_local.u_sums |     0.003 |
+|       g_acc[1].u_tree         |     0.003 |
+|       g_acc[2].g_local.u_sums |     0.003 |
+|       g_acc[2].u_tree         |     0.003 |
+|       g_acc[3].g_local.u_sums |     0.003 |
+|       g_acc[3].u_tree         |     0.003 |
+|     g_group[28].u_pe          |     0.119 |
+|       g_acc[0].g_local.u_sums |     0.003 |
+|       g_acc[0].u_tree         |     0.002 |
+|       g_acc[1].g_local.u_sums |     0.003 |
+|       g_acc[1].u_tree         |     0.003 |
+|       g_acc[2].g_local.u_sums |     0.003 |
+|       g_acc[2].u_tree         |     0.003 |
+|       g_acc[3].g_local.u_sums |     0.003 |
+|       g_acc[3].u_tree         |     0.003 |
+|     g_group[29].u_pe          |     0.125 |
+|       g_acc[0].g_local.u_sums |     0.003 |
+|       g_acc[0].u_tree         |     0.002 |
+|       g_acc[1].g_local.u_sums |     0.003 |
+|       g_acc[1].u_tree         |     0.004 |
+|       g_acc[2].g_local.u_sums |     0.003 |
+|       g_acc[2].u_tree         |     0.004 |
+|       g_acc[3].g_local.u_sums |     0.003 |
+|       g_acc[3].u_tree         |     0.004 |
+|     g_group[2].u_pe           |     0.128 |
+|       g_acc[0].g_local.u_sums |     0.003 |
+|       g_acc[0].u_tree         |     0.002 |
+|       g_acc[1].g_local.u_sums |     0.003 |
+|       g_acc[1].u_tree         |     0.003 |
+|       g_acc[2].g_local.u_sums |     0.003 |
+|       g_acc[2].u_tree         |     0.003 |
+|       g_acc[3].g_local.u_sums |     0.003 |
+|       g_acc[3].u_tree         |     0.003 |
+|     g_group[30].u_pe          |     0.121 |
+|       g_acc[0].g_local.u_sums |     0.003 |
+|       g_acc[0].u_tree         |     0.002 |
+|       g_acc[1].g_local.u_sums |     0.003 |
+|       g_acc[1].u_tree         |     0.003 |
+|       g_acc[2].g_local.u_sums |     0.003 |
+|       g_acc[2].u_tree         |     0.003 |
+|       g_acc[3].g_local.u_sums |     0.003 |
+|       g_acc[3].u_tree         |     0.003 |
+|     g_group[31].u_pe          |     0.124 |
+|       g_acc[0].g_local.u_sums |     0.003 |
+|       g_acc[0].u_tree         |     0.002 |
+|       g_acc[1].g_local.u_sums |     0.003 |
+|       g_acc[1].u_tree         |     0.003 |
+|       g_acc[2].g_local.u_sums |     0.003 |
+|       g_acc[2].u_tree         |     0.003 |
+|       g_acc[3].g_local.u_sums |     0.003 |
+|       g_acc[3].u_tree         |     0.003 |
+|     g_group[3].u_pe           |     0.131 |
+|       g_acc[0].g_local.u_sums |     0.002 |
+|       g_acc[0].u_tree         |     0.002 |
+|       g_acc[1].g_local.u_sums |     0.002 |
+|       g_acc[1].u_tree         |     0.003 |
+|       g_acc[2].g_local.u_sums |     0.003 |
+|       g_acc[2].u_tree         |     0.003 |
+|       g_acc[3].g_local.u_sums |     0.003 |
+|       g_acc[3].u_tree         |     0.003 |
+|     g_group[4].u_pe           |     0.122 |
+|       g_acc[0].g_local.u_sums |     0.003 |
+|       g_acc[0].u_tree         |     0.002 |
+|       g_acc[1].g_local.u_sums |     0.002 |
+|       g_acc[1].u_tree         |     0.003 |
+|       g_acc[2].g_local.u_sums |     0.003 |
+|       g_acc[2].u_tree         |     0.003 |
+|       g_acc[3].g_local.u_sums |     0.003 |
+|       g_acc[3].u_tree         |     0.003 |
+|     g_group[5].u_pe           |     0.123 |
+|       g_acc[0].g_local.u_sums |     0.003 |
+|       g_acc[0].u_tree         |     0.002 |
+|       g_acc[1].g_local.u_sums |     0.003 |
+|       g_acc[1].u_tree         |     0.003 |
+|       g_acc[2].g_local.u_sums |     0.003 |
+|       g_acc[2].u_tree         |     0.003 |
+|       g_acc[3].g_local.u_sums |     0.003 |
+|       g_acc[3].u_tree         |     0.003 |
+|     g_group[6].u_pe           |     0.120 |
+|       g_acc[0].g_local.u_sums |     0.003 |
+|       g_acc[0].u_tree         |     0.002 |
+|       g_acc[1].g_local.u_sums |     0.002 |
+|       g_acc[1].u_tree         |     0.003 |
+|       g_acc[2].g_local.u_sums |     0.003 |
+|       g_acc[2].u_tree         |     0.003 |
+|       g_acc[3].g_local.u_sums |     0.003 |
+|       g_acc[3].u_tree         |     0.003 |
+|     g_group[7].u_pe           |     0.125 |
+|       g_acc[0].g_local.u_sums |     0.003 |
+|       g_acc[0].u_tree         |     0.002 |
+|       g_acc[1].g_local.u_sums |     0.003 |
+|       g_acc[1].u_tree         |     0.003 |
+|       g_acc[2].g_local.u_sums |     0.003 |
+|       g_acc[2].u_tree         |     0.003 |
+|       g_acc[3].g_local.u_sums |     0.003 |
+|       g_acc[3].u_tree         |     0.003 |
+|     g_group[8].u_pe           |     0.129 |
+|       g_acc[0].g_local.u_sums |     0.003 |
+|       g_acc[0].u_tree         |     0.003 |
+|       g_acc[1].g_local.u_sums |     0.003 |
+|       g_acc[1].u_tree         |     0.004 |
+|       g_acc[2].g_local.u_sums |     0.003 |
+|       g_acc[2].u_tree         |     0.004 |
+|       g_acc[3].g_local.u_sums |     0.003 |
+|       g_acc[3].u_tree         |     0.004 |
+|     g_group[9].u_pe           |     0.132 |
+|       g_acc[0].g_local.u_sums |     0.003 |
+|       g_acc[0].u_tree         |     0.002 |
+|       g_acc[1].g_local.u_sums |     0.003 |
+|       g_acc[1].u_tree         |     0.003 |
+|       g_acc[2].g_local.u_sums |     0.002 |
+|       g_acc[2].u_tree         |     0.003 |
+|       g_acc[3].g_local.u_sums |     0.003 |
+|       g_acc[3].u_tree         |     0.003 |
+|     g_skew[0].u_skew          |     0.079 |
+|     g_skew[1].u_skew          |     0.037 |
+|   u_fc                        |     0.435 |
+|     u_fc2                     |     0.051 |
+|       u_layer                 |     0.051 |
++-------------------------------+-----------+
+
+

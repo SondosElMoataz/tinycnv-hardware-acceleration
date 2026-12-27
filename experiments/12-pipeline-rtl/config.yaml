@@ -14,10 +14,10 @@ layers:                         # input of the layer in the integer reference tr
   conv1: {input: pixels, channels: 3, size: 32, outputs: 16, a_bits: 8}
   conv2: {input: conv1, channels: 16, size: 16, outputs: 32, a_bits: 4}
 out_bits: 24                    # each sum, sign-extended
-# SAIF power (run.py pipeline_power): RTL simulation of the images back to back, activity of full frames only
+# SAIF power (run.py pipeline_power): XSim of the routed netlist on the images back to back, activity of full frames only
+# (an RTL SAIF matched 1 % of the nets: synthesis flattened each stage and renamed them)
 power:
-  verilator: ~/tools/verilator-5.054/bin/verilator   # 5.054: --trace-saif (XSim took > 45 min to elaborate Conv3)
-  strip_path: tb_pipeline/dut   # SAIF instance of the design
+  strip_path: tb_pipeline/dut   # VCD instance of the design
   checkpoint: build/exp12/pipeline/vivado_v1/post_route.dcp   # routed design of the first build (timing met)
   warmup_frames: 4          # reset and pipeline fill (latency 640 cycles)
-  window_frames: 12         # frames 4 .. 15, every stage busy
+  window_frames: 2          # frames 4 and 5, every stage busy (VCD from the bench; xsim log_saif never returned)

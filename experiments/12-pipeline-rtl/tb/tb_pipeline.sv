@@ -21,6 +21,9 @@ module tb_pipeline;
             $readmemh($sformatf("%s/%0d_outputs.hex", dir, n), outputs, n * 7232, n * 7232 + 7231);
             $readmemh($sformatf("%s/%0d_expected.hex", dir, n), expected, n * 28746, n * 28746 + 28745);
         end
+`ifdef NETLIST
+        #100;                               // global set/reset of glbl.v
+`endif
         repeat (4) @(posedge clk);
         rst <= 0;
     end
@@ -31,7 +34,21 @@ module tb_pipeline;
     logic [7:0] image_o;
     logic [10*24-1:0] logits;
     tinycnv_pipeline dut (.clk_i(clk), .rst_i(rst), .valid_i(valid), .pix_i(pix), .valid_o, .image_o, .logits_o(logits));
+`ifdef NETLIST
+    logic [15:0] cyc_q = '0;                // the design's counter, rebuilt: the netlist has no hierarchy names
+    always @(posedge clk) cyc_q <= rst ? '0 : cyc_q + 1'b1;
+    wire [15:0] cyc = cyc_q;
+    // Power activity: VCD of the netlist over +WARMUP_NS .. +WINDOW_NS, written by the simulator itself
+    // (xsim's log_saif [get_objects -r] over the flat netlist ran 2.5 h without returning).
+    longint warm, window;
+    initial if ($value$plusargs("WARMUP_NS=%d", warm) && $value$plusargs("WINDOW_NS=%d", window)) begin
+        #warm $dumpfile("activity.vcd");
+        $dumpvars(0, dut);
+        #window $dumpoff;
+    end
+`else
     wire [15:0] cyc = dut.cyc_q;
+`endif
     wire [7:0] n = cyc[15:8];
     always_comb begin
         valid = !rst && int'(n) < images;
@@ -40,22 +57,6 @@ module tb_pipeline;
             for (int i = 0; i < 4; i++)
                 for (int c = 0; c < 3; c++)
                     pix[(3*i + c)*8 +: 8] = pixels[int'(n) * 3072 + c * 1024 + int'(cyc[7:3]) * 32 + 4 * int'(cyc[2:0]) + i];
-    end
-
-    // Power run (Verilator --trace-saif): +SAIF=<file> +WARMUP=<cycle> +WINDOW=<cycles> records the activity of full
-    // frames, then stops; the functional result comes from the normal run.
-    string saif;
-    int warmup, window;
-    initial if ($value$plusargs("SAIF=%s", saif)) begin
-        void'($value$plusargs("WARMUP=%d", warmup));
-        void'($value$plusargs("WINDOW=%d", window));
-        wait (!rst && int'(cyc) == warmup);
-        $dumpfile(saif);
-        $dumpvars(0, dut);
-        wait (int'(cyc) == warmup + window);
-        $display("SAIF window cycles %0d .. %0d", warmup, warmup + window);
-        $dumpflush;
-        $finish;
     end
 
     int checked [5], bad [5], done = 0;
@@ -67,6 +68,7 @@ module tb_pipeline;
         end
     endfunction
     always @(posedge clk) if (!rst) begin
+`ifndef NETLIST                             // stage outputs; the netlist checks the logits only
         if (dut.e1_valid && int'(dut.e1_img) < images)
             for (int p = 0; p < 2; p++)
                 for (int c = 0; c < 16; c++)
@@ -75,16 +77,20 @@ module tb_pipeline;
         if (dut.e2_valid && int'(dut.e2_img) < images)
             for (int c = 0; c < 32; c++)
                 check(1, dut.e2_img, dut.e2_codes[c*4 +: 4], outputs[dut.e2_img * 7232 + 4096 + c * 64 + dut.e2_py * 8 + dut.e2_px], "conv2");
-        if (dut.e3_valid && int'(dut.e3_img) < 2 && $test$plusargs("TRACE")) $display("e3 cyc=%0d img=%0d q=%0d", cyc, dut.e3_img, dut.e3_q);
         if (dut.e3_valid && int'(dut.e3_img) < images)
             for (int m = 0; m < 64; m++)
                 check(2, dut.e3_img, dut.e3_codes[m*4 +: 4], outputs[dut.e3_img * 7232 + 6144 + m * 16 + dut.e3_q], "conv3");
         if (dut.f_valid && int'(dut.f_img) < images)
             for (int k = 0; k < 64; k++)
                 check(3, dut.f_img, dut.f_codes[k*4 +: 4], outputs[dut.f_img * 7232 + 7168 + k], "fc1");
+`endif
         if (valid_o && int'(image_o) < images) begin
+            automatic int prior = bad[4];
             for (int k = 0; k < 10; k++)
                 check(4, image_o, $signed(logits[k*24 +: 24]), $signed(expected[image_o * 28746 + 28736 + k][35:4]), "logit");
+            if ($isunknown(logits)) bad[4]++;                       // X or Z, which an int would turn into 0
+            $display("image %0d at cycle %0d: %s%s", image_o, cyc, bad[4] == prior ? "PASS" : "FAIL",
+                     $isunknown(logits) ? " (unknown X/Z bits in the logits)" : "");
             done++;
             if (done == images) begin
                 $display("checked conv1 %0d, conv2 %0d, conv3 %0d, fc1 %0d codes, %0d logits", checked[0], checked[1], checked[2],

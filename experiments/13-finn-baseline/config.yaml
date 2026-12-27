@@ -1,0 +1,11 @@
+# AI-written: Claude Opus 5.5 (claude-opus-5-5). Prompt: "can we make it exper folder 13-finn-baseline"
+# FINN baseline: the branch's flow (finn/run.sh) on the folding matched to RTL V2, one stage at a time.
+finn: finn/run.sh
+build_root: build/finn                              # FINN_BUILD_ROOT (Linux file system, >= 40 GB free)
+results_root: experiments/13-finn-baseline/results  # FINN_RESULTS_ROOT
+xilinx_path: ~/tools/Xilinx                         # FINN_XILINX_PATH (<root>/2026.2/{Vivado,Vitis})
+license_mac: e8:fb:1c:14:dd:99                      # LICENSE_MAC: node-locked licence, Docker Desktop hides the MAC
+workers: 3                                          # NUM_DEFAULT_WORKERS: parallel layer jobs (HLS, ~1-2 GB each)
+setup: [fetch, image, check, toolcheck]             # once per machine
+configs: [v2_throughput]                            # folders of finn/configs/
+stages: [estimate, hardware, implement, power, report]

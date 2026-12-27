@@ -1,0 +1,35 @@
+% AI-written: Claude Opus 5.5 (claude-opus-5-5). Prompt: "make figure of idea B but dont add it let me see first"
+% Images/s against energy per image (both log). FPGA: on-chip power of the routed design from simulated activity.
+% GPU: Tesla T4 board power (NVML), results/gpu/nvml/results.json. FINN is added when its power run finishes.
+\begin{tikzpicture}
+\begin{axis}[
+    scale only axis, width=0.82\columnwidth, height=4.6cm,
+    xmode=log, ymode=log, xmin=4, xmax=1e6, ymin=40, ymax=4e6,
+    x dir=reverse,
+    xlabel={Energy per image ($\mu$J), lower is better $\to$}, ylabel={Images per second},
+    xlabel style={font=\footnotesize}, ylabel style={font=\footnotesize},
+    ticklabel style={font=\scriptsize},
+    axis lines*=left, grid=major, grid style={black!10},
+    clip=false,
+    every node near coord/.append style={font=\scriptsize, text=black},
+]
+% GPU, Tesla T4 (board power).
+\addplot[only marks, mark=square*, mark size=1.8pt, black!45,
+         nodes near coords, point meta=explicit symbolic, nodes near coords align={anchor=west}]
+    coordinates {(17810,1627)[GPU FP32, batch 1] (673,77853)[GPU FP32, batch 64]
+                 (318336,96.9)[GPU W4A4, batch 1] (5643,6157)[GPU W4A4, batch 64]};
+% FPGA designs built on the ZU9EG.
+\addplot[only marks, mark=*, mark size=2pt, blue!70!black,
+         nodes near coords, point meta=explicit symbolic, nodes near coords align={anchor=west}]
+    coordinates {(585,1235)[generic $8{\times}8$ array]};
+\addplot[only marks, mark=*, mark size=2pt, blue!70!black,
+         nodes near coords, point meta=explicit symbolic, nodes near coords align={anchor=east}]
+    coordinates {(13.8,231911)[single shared array]};
+% This work.
+\addplot[only marks, mark=star, mark size=4pt, very thick, orange!85!black,
+         nodes near coords, point meta=explicit symbolic, nodes near coords align={anchor=east}]
+    coordinates {(9.34,976563)[\textbf{layer pipeline}]};
+\draw[->, black!60] (axis cs:13.8,231911) -- (axis cs:9.8,880000)
+    node[midway, right, font=\scriptsize] {$4.2\times$};
+\end{axis}
+\end{tikzpicture}

@@ -1,0 +1,215 @@
+% IEEE Conference Template v1.1 (2026/11/02)
+% Body rewritten by Claude Opus 5.5 (claude-opus-5-5). Prompt: "also can you add tables with all experiments inside
+% Methadology / Results (remove all text in tempate and ourts) (the image should be one-col so it be page summary)"
+% Requires ieeeconf.cls v1.1.
+
+% Document class:
+%   Default: \documentclass{ieeeconf}  % 10pt, cameraready
+%
+% Modes:
+%   singleanonymous  review mode (authors visible, line numbers)
+%   doubleanonymous  review mode (authors hidden, line numbers)
+%   cameraready      camera-ready mode (authors visible) (default)
+%
+% Font size:
+%   Use 10pt (default). Use 9pt only if allowed by the conference.
+%
+% Hyperlinks:
+%   Hyperlinks are enabled by default. Use nohyperlinks to disable them if they cause compatibility or submission issues.
+%
+% Example:
+%   \documentclass[doubleanonymous]{ieeeconf}
+%   \documentclass[9pt,singleanonymous]{ieeeconf}
+
+\documentclass[10pt]{ieeeconf}
+
+% Add packages here (several common packages are already included in the .sty file).
+% --------------------
+\usepackage{bm} % for bold math symbols (incl. Greek letters) with \bm{}
+\usepackage{siunitx}
+\robustify\bfseries
+\usepackage{booktabs}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usetikzlibrary{positioning,decorations.pathreplacing}
+\usepackage[capitalize,nameinlink]{cleveref}
+\crefname{equation}{}{}
+\Crefname{equation}{Equation}{Equations}
+
+% Add definitions here.
+% --------------------
+\newcommand{\RR}{\mathbb{R}}
+
+% Title
+\title{No Layer Left Waiting}
+
+% Authors:
+% Use \addauthor{Name}{affiliation ids}; affiliation ids must match those used in \addaffiliation.
+% Use \authorbreak to start a new line
+\addauthor{Sondos}{1}
+\addauthor{Aliaa}{1}
+\addauthor{Hossam}{1}
+
+% Affiliations:
+% Use \addaffiliation{id}{text} (displayed marker will be affiliation id)
+% (Advanced) \addaffiliation{id}{marker}{text} can override the displayed marker (e.g., $\dagger$, etc).
+% Use an empty marker as \addaffiliation{id}{}{text} to suppress the marker entirely.
+\addaffiliation{1}{Cairo University Faculty of Engineering}
+
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+\end{abstract}
+
+\section{Introduction}
+\label{sec:intro}
+
+\begin{figure}[t]
+  \centering
+  \input{figures/cycles_per_image_by_design_step}
+  \caption{Cycles per image after each design step (log scale). Filled marks are built designs (post-route), hollow
+  marks are modeled. The last step is modeled at 128 cycles with 2,496 DSPs and built at 256 cycles with 1,152 DSPs.
+  Gray band: built baselines, single shared array (1,078 cycles) and FINN (1,157 cycles).}
+  \label{fig:cycles-per-image-by-design-step}
+\end{figure}
+
+\section{Methodology}
+\label{sec:methodology}
+
+TinyCNV (\cref{fig:tinycnv-on-layer-pipeline}) classifies CIFAR-10~\cite{krizhevsky2009cifar} with 4-bit weights and
+activations on the ZU9EG (2,520 DSP48E2~\cite{amd2025ug579}, 274k LUTs, 912 BRAM36). The design steps
+(\cref{tab:modeled-designs}) were modeled with Timeloop~\cite{parashar2019timeloop} and analytical models: dataflows
+\cite{chen2016eyeriss}, layer pipelining~\cite{shen2017maximizing,venieris2016fpgaconvnet,zhang2018dnnbuilder,
+alwani2016fused}, DSP packing~\cite{sommer2022dsppacking,xilinx2020wp521}, LUT MACs~\cite{wang2019lutnet,
+umuroglu2020logicnets} and buffering~\cite{petrica2020memory}. The best step was written in SystemVerilog,
+implemented in Vivado 2026.2 at 250\,MHz, and its power taken from a simulation of the routed
+netlist~\cite{amd2025ug907}. Baselines: a single shared array and FINN~\cite{umuroglu2017finn,blott2018finnr}.
+
+\subsection{Workload and Roofline Characterization}
+\label{sec:workload-and-roofline}
+
+\Cref{fig:tinycnv-layers-on-t4-roofline} places the five layers on the T4 roofline using their operational
+intensities. In FP32 the three convolutions sit at or beyond the 25\,ops/B ridge and are compute-bound, while FC1 and
+FC2 (below 0.5\,ops/B) are memory-bound. With INT8 or INT4 the ridge moves to 406 and 812\,ops/B, so every layer
+becomes memory-bound: low-bit arithmetic only pays off if weights and activations stay on chip.
+
+\begin{figure}[!htb]
+  \centering
+  \includegraphics[width=\columnwidth]{figures/roofline_t4.png}
+  \caption{TinyCNV layers on the T4 roofline for FP32, INT8 and INT4.}
+  \label{fig:tinycnv-layers-on-t4-roofline}
+\end{figure}
+
+\subsection{Architectural Design and Timeloop Exploration}
+\label{sec:architectural-design}
+
+\begin{figure}[!htb]
+  \centering
+  \input{figures/tinycnv_on_layer_pipeline}
+  \caption{TinyCNV on the layer pipeline. Per layer: output, multiply-accumulates (MACs) and 4-bit weight bits per
+  image, and the hardware. Stacked boxes are copies; Conv3's DSPs do four MACs each. Input: $32{\times}32{\times}3$
+  8-bit image; convolutions are $3{\times}3$, each followed by $2{\times}2$ max-pooling.}
+  \label{fig:tinycnv-on-layer-pipeline}
+\end{figure}
+
+\subsubsection{Single Array Dataflow}
+\label{sec:single-array-dataflow}
+
+\subsubsection{Whole Network on Chip}
+\label{sec:whole-network-on-chip}
+
+\subsubsection{One Array per Layer}
+\label{sec:one-array-per-layer}
+
+\subsubsection{DSP48E2 Packing}
+\label{sec:dsp48e2-packing}
+
+One DSP48E2 computes $(w_0 + 2^{22}w_1)(a_0 + 2^{11}a_1)$, four 4-bit MACs (\cref{fig:dsp-packing}). A+D (27 bit)
+holds $w_0$ at bit 0 and $w_1$ at bit 22; B (18 bit) holds $a_0$ at bit 0 and $a_1$ at bit 11. P (48 bit) holds
+$w_0a_0$, $w_0a_1$, $w_1a_0$ and $w_1a_1$ in 11-bit fields at bits 0, 11, 22 and 33. Nine DSPs add their fields
+through the cascade (PCOUT$\to$PCIN), and the four sums are unpacked once, each field taking the borrow of the field
+below. Weights are $-7$ to $7$ and activations $0$ to $15$, so per field $9 \times 7 \cdot 15 = 945 \le 1{,}023$; a
+tenth DSP would overflow ($1{,}050$). Conv3 uses 32 groups $\times$ 4 chains $\times$ 9 DSPs = 1,152 DSPs, and
+$\times$ 4 MACs gives 4,608 MACs per cycle: Conv3's 1.18\,M MACs in 256 cycles.
+
+\begin{figure}[!htb]
+  \centering
+  \input{figures/dsp_packing}
+  \caption{DSP packing in Conv3: operand and product fields of one DSP48E2, and a cascade of nine.}
+  \label{fig:dsp-packing}
+\end{figure}
+
+\subsubsection{Rows Between Stages}
+\label{sec:rows-between-stages}
+
+\subsubsection{Several Arrays per Stage}
+\label{sec:several-arrays-per-stage}
+
+\subsubsection{LUT MACs}
+\label{sec:lut-macs}
+
+\subsubsection{Shared Line Buffers}
+\label{sec:shared-line-buffers}
+
+\subsubsection{Layer Pipeline in SystemVerilog}
+\label{sec:layer-pipeline-in-systemverilog}
+
+\subsection{FINN Compilation and Folding Methodology}
+\label{sec:finn-compilation-and-folding}
+
+\section{Results}
+\label{sec:results}
+
+\begin{table}[!htb]
+  \centering
+  \caption{Modeled designs, one per design step, each adding to the one above. Cycles per image; images/s at
+  100\,MHz. Bold: best in each column.}
+  \label{tab:modeled-designs}
+  \footnotesize
+  \setlength{\tabcolsep}{2.5pt}
+  \begin{tabular}{@{}lrrrrr@{}}
+    \toprule
+    Design step & Cycles & Images/s & DSP & LUT & BRAM36 \\
+    \midrule
+    Best single array ($32{\times}32$, OS) & 4,032 & 24.8k & -- & & \\
+    Whole network on chip, batch 4 & 3,237 & 30.9k & -- & & \\
+    One array per layer, pipelined & 1,728 & 57.9k & 2,304 & & \\
+    Four MACs per DSP & 432 & 231.5k & \textbf{2,112} & & \\
+    Rows between stages & -- & -- & -- & & \\
+    Several arrays per stage & 384 & 260.4k & 2,368 & & \\
+    Packing a DSP48E2 can build & 384 & 260.4k & 2,368 & \textbf{110k} & 269 \\
+    LUT MACs, weights in logic & \textbf{128} & \textbf{781.3k} & 2,496 & 183k & 314 \\
+    Shared line buffers & \textbf{128} & \textbf{781.3k} & 2,496 & 183k & \textbf{42--88} \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{table}[!htb]
+  \centering
+  \caption{Built designs on the xczu9eg-ffvb1156-2-e (post-route). Power from simulated activity of the routed
+  netlist.}
+  \label{tab:built-designs}
+  \footnotesize
+  \setlength{\tabcolsep}{2pt}
+  \begin{tabular}{@{}lrrrrrrr@{}}
+    \toprule
+    Design & MHz & Cycles & Images/s & DSP & LUT & W & $\mu$J/img \\
+    \midrule
+    Generic $8{\times}8$ array & 100 & 80,974 & 1.2k & 0 & 10.7k & 0.72 & 585 \\
+    Single shared array & 250 & 1,078 & 231.9k & 1,152 & 33.0k & 3.19 & 13.8 \\
+    FINN, fastest folding & 250 & 1,157 & 216.1k & 755 & 58.1k & & \\
+    \textbf{Layer pipeline} & 250 & \textbf{256} & \textbf{976.6k} & 1,152 & 153.7k & 9.12 & \textbf{9.34} \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\section{Conclusion}
+\label{sec:conclusion}
+
+\bibliographystyle{IEEEtran}
+\bibliography{refs}
+
+\end{document}

@@ -1,0 +1,22 @@
+mismatch logit image 0: got 0, want -78
+mismatch logit image 0: got 0, want -67
+mismatch logit image 0: got 0, want -2
+mismatch logit image 0: got 0, want 134
+mismatch logit image 0: got 0, want -31
+image 0 at cycle 1: FAIL                                 
+image 0 at cycle 2: FAIL                                 
+image 0 at cycle 3: FAIL                                 
+image 0 at cycle 4: FAIL                                 
+image 0 at cycle 5: FAIL                                 
+image 0 at cycle 6: FAIL                                 
+image 0 at cycle 640: PASS                                 
+image 1 at cycle 896: PASS                                 
+image 2 at cycle 1152: PASS                                 
+image 3 at cycle 1408: PASS                                 
+image 4 at cycle 1664: PASS                                 
+image 5 at cycle 1920: PASS                                 
+image 6 at cycle 2176: PASS                                 
+image 7 at cycle 2432: PASS                                 
+image 8 at cycle 2688: PASS                                 
+image 9 at cycle 2944: PASS                                 
+FAIL conv1 0 conv2 0 conv3 0 fc1 0 logits 60

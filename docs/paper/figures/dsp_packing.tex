@@ -1,0 +1,42 @@
+% AI-written: Claude Opus 5.5 (claude-opus-5-5). Prompt: "I want a figure how we able to pack DSP and how many DSP packed
+% we done with each other"
+% Packing of experiments/synthesis/rtl/pe_group.sv (STYLE 2) as used by Conv3: A+D = w0 + w1*2^22, B = a0 + a1*2^11,
+% P holds w0a0, w0a1, w1a0, w1a1 in 11-bit fields; 9 lanes are summed in the DSP cascade and unpacked once.
+% Weights are narrow-range 4-bit (-7..7, configs/model.yaml), activations unsigned 4-bit (0..15).
+\begin{tikzpicture}[font=\scriptsize, >=latex]
+\def\u{0.152}   % cm per bit; bit b spans x = (47-b)*u .. (48-b)*u
+% \field{low bit}{high bit}{y}{label}{fill}
+\newcommand{\field}[5]{%
+  \draw[black!70, fill=#5] ({(47-#2)*\u},#3) rectangle ({(48-#1)*\u},#3+0.36);
+  \node at ({(95-#1-#2)*\u/2},#3+0.18) {#4};}
+\newcommand{\rowlabel}[2]{\node[anchor=east, align=right, inner sep=1pt] at (-0.08,#1+0.18) {#2};}
+
+% Operands.
+\rowlabel{0}{A+D\\27 bit}
+\field{4}{21}{0}{0}{white} \field{22}{26}{0}{$w_1$}{blue!18} \field{0}{3}{0}{$w_0$}{blue!18}
+\rowlabel{-0.55}{B\\18 bit}
+\field{15}{17}{-0.55}{}{white} \field{11}{14}{-0.55}{$a_1$}{orange!25} \field{4}{10}{-0.55}{0}{white}
+\field{0}{3}{-0.55}{$a_0$}{orange!25}
+% Product.
+\rowlabel{-1.25}{P\\48 bit}
+\field{44}{47}{-1.25}{}{black!8}
+\field{33}{43}{-1.25}{$w_1a_1$}{green!15} \field{22}{32}{-1.25}{$w_1a_0$}{green!15}
+\field{11}{21}{-1.25}{$w_0a_1$}{green!15} \field{0}{10}{-1.25}{$w_0a_0$}{green!15}
+\foreach \b in {0,11,22,33} \node[below, inner sep=1pt, text=black!60] at ({(48-\b)*\u},-1.25) {\b};
+
+% Cascade of nine lanes, unpacked once.
+\begin{scope}[yshift=-2.45cm,
+    dsp/.style={draw=black!70, fill=green!10, rounded corners=1pt, minimum width=0.78cm, minimum height=0.5cm,
+                align=center, inner sep=1pt}]
+  \node[dsp] (d1) at (0.45,0) {DSP 1};
+  \node[dsp] (d2) at (1.55,0) {DSP 2};
+  \node (dd) at (2.5,0) {$\cdots$};
+  \node[dsp] (d9) at (3.45,0) {DSP 9};
+  \draw[->] (d1) -- (d2); \draw[->] (d2) -- (dd); \draw[->] (dd) -- (d9);
+  \node[above=0pt of d1.north east, xshift=0.15cm, text=black!60] {cascade (PCOUT$\to$PCIN)};
+  \node[draw=black!70, rounded corners=1pt, align=center, inner sep=2pt] (un) at (5.05,0)
+    {unpack once\\4 fields + borrow};
+  \draw[->] (d9) -- (un);
+  \draw[->] (un) -- ++(1.05,0) node[right, align=left] {4 sums\\of 9 MACs};
+\end{scope}
+\end{tikzpicture}

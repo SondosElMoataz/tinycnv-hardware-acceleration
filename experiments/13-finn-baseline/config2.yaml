@@ -1,0 +1,12 @@
+# AI-written: Claude Opus 5.5 (claude-opus-5-5). Prompt: "after it finishes run FINN on expr-12"
+# FINN at its fastest folding (finn/configs/e12_max, 1,024 cycles per image at 4 ns) for the comparison with
+# experiment 12. A teammate ran the RTL V2 match (v2_throughput) separately.
+finn: finn/run.sh
+build_root: build/finn
+results_root: experiments/13-finn-baseline/results
+xilinx_path: ~/tools/Xilinx
+license_mac: e8:fb:1c:14:dd:99
+workers: 3
+setup: [image, check, toolcheck]                    # image of the pinned FINN v1.0.0-alpha (~/tools/finn's is a newer dev)
+configs: [e12_max]
+stages: [estimate, hardware, implement, power, report]

@@ -1,0 +1,55 @@
+% AI-written: Claude Opus 5.5 (claude-opus-5-5). Prompt: "the conv1 -> conv2 etc.. should be another graph ... remove
+% 256 cycles in each layer the above only is enough ... move 4xLUT, LUT, 32xDSP LUT,BRAM, LUT down ... actually merge
+% it with TinyCNV layout ... mention number macs with size of weights"
+% TinyCNV mapped onto the layer pipeline: per layer its output, MACs and weight bits (4-bit weights) per image, and
+% the hardware it runs on. Stacked boxes: copies. Every layer finishes one image per 256-cycle frame.
+\begin{tikzpicture}[
+    font=\scriptsize, >=latex,
+    stage/.style={draw=black!70, rounded corners=1pt, minimum width=1.1cm, minimum height=0.8cm, align=center,
+                  inner sep=1pt},
+    lut/.style={stage, fill=blue!10},
+    dsp/.style={stage, fill=orange!22},
+    copy/.style={draw=black!50, rounded corners=1pt, minimum width=1.1cm, minimum height=0.8cm},
+    row/.style={anchor=base, inner sep=1pt},
+    head/.style={anchor=base east, inner sep=1pt, text=black!60},
+]
+\def\step{1.45}
+\def\rowA{-0.75} \def\rowB{-1.07} \def\rowC{-1.39} \def\rowD{-1.71}
+% Copies behind a stage: three offset boxes.
+\newcommand{\copies}[2]{%
+  \foreach \k in {3,2,1}
+    \node[copy, fill=#2] at ([xshift=\k*1.5pt, yshift=\k*1.5pt]#1) {};}
+
+\copies{1*\step,0}{blue!10}
+\copies{3*\step,0}{orange!22}
+\node[lut] (s1) at (1*\step,0) {\textbf{Conv1}\\16 ch};
+\node[lut] (s2) at (2*\step,0) {\textbf{Conv2}\\32 ch};
+\node[dsp] (s3) at (3*\step,0) {\textbf{Conv3}\\64 ch};
+\node[lut] (s4) at (4*\step,0) {\textbf{FC1}\\$1{,}024{\to}64$};
+\node[lut] (s5) at (5*\step,0) {\textbf{FC2}\\$64{\to}10$};
+
+\draw[->] ([xshift=-0.28cm]s1.west) -- (s1.west);
+\foreach \a/\b in {s1/s2, s2/s3, s3/s4, s4/s5} \draw[->] ([xshift=4.5pt]\a.east) -- (\b.west);
+\draw[->] (s5.east) -- ++(0.28,0);
+
+% Rows under the layers.
+\node[head] at (0.55,\rowA) {output};
+\node[head] at (0.55,\rowB) {MACs};
+\node[head] at (0.55,\rowC) {weight bits};
+\node[head] at (0.55,\rowD) {hardware};
+\foreach \x/\out/\macs/\bits/\hw in {
+    1/{$16{\times}16{\times}16$}/442k/1.7k/{$4\times$ LUT},
+    2/{$8{\times}8{\times}32$}/1.18M/18.4k/LUT,
+    3/{$4{\times}4{\times}64$}/1.18M/73.7k/{$32\times$ DSP},
+    4/64/65.5k/262k/{LUT, BRAM},
+    5/10/640/2.6k/LUT} {
+  \node[row] at (\x*\step,\rowA) {\out};
+  \node[row] at (\x*\step,\rowB) {\macs};
+  \node[row] at (\x*\step,\rowC) {\bits};
+  \node[row, font=\scriptsize\bfseries] at (\x*\step,\rowD) {\hw};
+}
+
+\draw[decorate, decoration={brace, amplitude=4pt}, black!70]
+  ([yshift=6pt]s1.north west) -- ([yshift=6pt, xshift=4.5pt]s5.north east)
+  node[midway, above=4pt] {one image per layer every 256 cycles, no layer waits};
+\end{tikzpicture}

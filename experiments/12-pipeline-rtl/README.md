@@ -116,3 +116,41 @@ with the same 1,152 DSPs: that is **4.2×** for 4.7× its LUTs.
 The worst path is a single wire with no logic: Conv2's output register to Conv3's map buffer, 3.88 ns of routing
 (98 % of the path). The two stages are placed far apart. A second register on that bus would give back most of the
 margin.
+
+### Power (`results/pipeline/power.rpt`, `power_hierarchy.rpt`, `power_sim.txt`)
+
+Vectorless estimates are not used. The routed v1 checkpoint is written as a funcsim netlist and simulated in XSim on
+the golden images (as RTL V2). The bench dumps a VCD of the whole design over frames 4–5, when every stage is busy
+(4,220–6,268 ns). `vcd2saif.py` turns it into a SAIF in XSim's naming, and Vivado reads it on the routed design.
+
+```bash
+source ~/tools/Xilinx/2026.2/Vivado/settings64.sh
+uv run --locked --extra cpu python experiments/12-pipeline-rtl/run.py experiments/12-pipeline-rtl/config.yaml pipeline_power
+```
+
+| | Experiment 12 | RTL V2 (experiment 11) |
+|---|---|---|
+| Design nets matched | 470,150 / 476,160 (**98.7 %**), confidence High | 99 % |
+| Total on-chip | **9.118 W** | 3.19 W |
+| Dynamic | 8.442 W | 2.56 W |
+| Device static | 0.676 W | |
+| Images/s | 976,563 | 231,911 |
+| Energy per image | **9.34 µJ** | 13.8 µJ |
+| Efficiency (2 × 2,867,840 ops per image) | **614 GOPS/W** | 417 GOPS/W |
+
+Dynamic power by resource: signals 2.803 W, DSPs 2.480 W, logic 2.168 W, clocks 0.910 W, block RAM 0.082 W.
+By stage: Conv3 4.935 W, Conv1 1.499 W, Conv2 1.453 W, FC 0.435 W.
+
+**The netlist simulation.** Images 0–9 come out of the routed netlist at cycles 640, 896, … with every logit
+correct. Six extra `valid_o` pulses at cycles 1–6 right after reset carry wrong logits, so the bench reports FAIL.
+This is a real start-up bug of the routed design, which the RTL simulation does not show, and fixing it needs a
+rebuild. The power window starts after them.
+
+**What did not work.**
+- A SAIF from Verilator on the RTL matched 1 % of the nets, because synthesis flattened and renamed them.
+- XSim's own `log_saif [get_objects -r ...]` on the flat netlist ran 2.5 h without returning.
+- Vivado 2026.2's `read_vcd` is deprecated and matched no nets.
+- 568 nets that synthesis named `(null)[0]...` are left out: Vivado's SAIF parser rejects the names.
+
+The bus register on the worst path (Conv2 → Conv3) was tried. The rerun was stopped for FINN at an intermediate
+routing result of +0.007 ns, so the register was removed and the results above are for the first build (`results/pipeline_v1_no_bus_register/`).
