@@ -7,6 +7,9 @@
 //
 //   +DIR=<directory with in.hex and out.hex>  +FRAMES=<n>
 //   +PERIOD_PS=<clock of the implementation, if it differs from the build>
+//   +DUMP_AFTER=<n> +DUMP_CYCLES=<n>  once this many frames are correct, record all signals in activity.vcd
+//
+// The simulation stops at the first frame with a wrong logit.
 `timescale 1ns / 1ps
 `include "stream.vh"
 
@@ -66,6 +69,19 @@ module tb_finn_stream;
     #1 rst_n = 1;
   end
 
+  int dump_after, dump_cycles;
+  initial if ($value$plusargs("DUMP_AFTER=%d", dump_after) && $value$plusargs("DUMP_CYCLES=%d", dump_cycles)) begin
+    wait (received == dump_after * `OUT_WORDS);
+    if (errors == 0) begin
+      $display("DUMP starts after %0d correct frames", dump_after);
+      $dumpfile("activity.vcd");
+      $dumpvars(0, dut);
+      repeat (dump_cycles) @(posedge clk);
+      $dumpoff;
+      $display("DUMP ends at cycle %0d, input transfers %0d of %0d", cycle, sent, frames * `IN_WORDS);
+    end
+  end
+
   // Inputs change 1 ns after the clock edge, so netlist simulations have hold time.
   always @(posedge clk) begin
     cycle <= cycle + 1;
@@ -92,8 +108,8 @@ module tb_finn_stream;
         received = received + 1;
         if (received % `OUT_WORDS == 0 && errors == 0)
           $display("PASS frame=%0d first_in=%0d last_out=%0d", frame, first_in[frame], cycle);
+        if (received % `OUT_WORDS == 0 && errors != 0) $fatal(1, "%0d wrong transfers", errors);
         if (received == frames * `OUT_WORDS) begin
-          if (errors != 0) $fatal(1, "%0d wrong transfers", errors);
           $display("DONE frames=%0d", frames);
           $finish;
         end

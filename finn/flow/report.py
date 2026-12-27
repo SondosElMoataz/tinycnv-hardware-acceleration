@@ -15,7 +15,6 @@ import hashlib
 import json
 import math
 import re
-import shutil
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -102,12 +101,12 @@ def netlist_frames(sim):
     return len(re.findall(r"^PASS frame=", text, re.MULTILINE))
 
 
-def saif_window(performance, period_ns, images=2):
-    """Skip pipeline fill plus one image, then record whole images."""
+def saif_window(performance, period_ns, images=2, verified=4):
+    """Record whole images in steady state, once the first ones have been compared with the golden logits."""
     latency, interval = performance["latency_cycles"], performance["interval_cycles"]
-    warmup = 40 + latency + interval
-    window = images * interval
-    return {"PERIOD_PS": round(period_ns * 1000), "WARMUP_NS": math.ceil(warmup * period_ns), "WINDOW_NS": round(window * period_ns), "FRAMES": math.ceil((warmup + window) / interval) + 1}
+    end = latency + (verified - 1 + images) * interval
+    # One more image than fits before the end, so inputs still arrive when recording stops.
+    return {"PERIOD_PS": round(period_ns * 1000), "DUMP_AFTER": verified, "DUMP_CYCLES": images * interval, "FRAMES": math.ceil(end / interval) + 1}
 
 
 def derive(performance, timing, power):
@@ -181,10 +180,14 @@ def collect(build):
     return results
 
 
-def copy(source, target):
+def copy(source, target, roots):
+    """Copy a text file without host names and local paths, as in the RTL results."""
     if source.is_file():
+        text = "".join(line for line in source.read_text().splitlines(keepends=True) if not re.match(r"\|\s*(Host|Command)\s*:", line))
+        for root in roots:
+            text = text.replace(f"{root}/", "")
         target.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copyfile(source, target)
+        target.write_text(text)
 
 
 def write_results(build, output, results):
@@ -192,23 +195,24 @@ def write_results(build, output, results):
     source = build / ("hardware" if "simulation" in results else "estimate")
     if not (source / "build.json").is_file():
         source = build / "hardware"
+    roots = (ROOT, build.resolve().parent)
     output.mkdir(parents=True, exist_ok=True)
     (output / "results.json").write_text(json.dumps(results, indent=2) + "\n")
     config = ROOT / "finn/configs" / results["config"]
     for name in ("folding.json", "specialize.json"):
-        copy(config / name, output / "inputs" / name)
-    copy(source / "build.json", output / "inputs/build.json")
+        copy(config / name, output / "inputs" / name, roots)
+    copy(source / "build.json", output / "inputs/build.json", roots)
     for name in ("check_streamlined", "check_hw_graph", "check_final_parameters", "logit_scale"):
-        copy(source / f"report/{name}.json", output / "functional" / f"{name}.json")
+        copy(source / f"report/{name}.json", output / "functional" / f"{name}.json", roots)
     for name in ("estimate_network_performance", "estimate_layer_cycles", "estimate_layer_resources"):
-        copy(source / f"report/{name}.json", output / "analytical_estimate" / f"{name}.json")
+        copy(source / f"report/{name}.json", output / "analytical_estimate" / f"{name}.json", roots)
     if "simulation" in results:
-        copy(build / "hardware/report/rtlsim_performance.json", output / "simulation/rtlsim_performance.json")
-        copy(build / "hardware/final_hw_config.json", output / "simulation/final_hw_config.json")
+        copy(build / "hardware/report/rtlsim_performance.json", output / "simulation/rtlsim_performance.json", roots)
+        copy(build / "hardware/final_hw_config.json", output / "simulation/final_hw_config.json", roots)
     if "post_implementation" in results:
-        for name in ("timing.txt", "timing_summary.rpt", "utilization.rpt", "utilization_hierarchical.rpt", "route_status.rpt", "power.rpt"):
-            copy(build / "impl" / name, output / "post_implementation" / name)
-        copy(build / "sim/netsim.txt", output / "post_implementation/netsim.txt")
+        for name in ("timing.txt", "timing_summary.rpt", "utilization.rpt", "utilization_hierarchical.rpt", "route_status.rpt", "power.rpt", "weights.txt"):
+            copy(build / "impl" / name, output / "post_implementation" / name, roots)
+        copy(build / "sim/netsim.txt", output / "post_implementation/netsim.txt", roots)
     files = sorted(p for p in output.rglob("*") if p.is_file() and p.name != "SHA256SUMS")
     sums = (f"{hashlib.sha256(p.read_bytes()).hexdigest()}  {p.relative_to(output)}\n" for p in files)
     (output / "SHA256SUMS").write_text("".join(sums))
@@ -218,7 +222,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     parser.add_argument("--build", type=Path, required=True)
     parser.add_argument("--output", type=Path, help="Result directory of the configuration")
-    parser.add_argument("--window", action="store_true", help="Print PERIOD_PS, WARMUP_NS, WINDOW_NS and FRAMES")
+    parser.add_argument("--window", action="store_true", help="Print PERIOD_PS, DUMP_AFTER, DUMP_CYCLES and FRAMES")
     args = parser.parse_args()
     if args.window:
         performance = simulated_performance(args.build / "hardware")

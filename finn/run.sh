@@ -98,8 +98,24 @@ unpack() { # <name> <destination>: packaged sources, if this is a package
   git -C "$2" reset -q --hard
 }
 
+# Refuse a placed or routed design whose one-word weight memories were not checked: Vivado drops their values, and the
+# design then computes with zero weights although its timing report looks valid (see finn/README.md).
+require_checked_weights() {
+  [ -f "$build/impl/post_place.dcp" ] || [ -f "$build/impl/post_route.dcp" ] || return 0
+  local wrapper layer
+  for wrapper in "$build"/hardware/stitched_ip/ip/verilog/rtl_ops/*/*_memstream_wrapper.v; do
+    grep -qE 'parameter +SETS *= *1,' "$wrapper" && grep -qE 'parameter +DEPTH *= *1,' "$wrapper" || continue
+    layer=$(basename "$wrapper" _memstream_wrapper.v)
+    grep -qsE "^$layer after_optimization .*grounded=0$" "$build/impl/weights.txt" && continue
+    echo "FUNCTIONAL FAILURE: $build/impl was placed without checking the weights of $layer. Set it aside and keep the synthesis:" \
+      "mv $build/impl $build/impl_failed; mkdir $build/impl; cp $build/impl_failed/{post_synth.dcp,clock.xdc} $build/impl/" >&2
+    exit 1
+  done
+}
+
 run_stage() {
   local stage=$1
+  case $stage in implement | power | report) require_checked_weights ;; esac
   case $stage in
     estimate) in_container python "$root/finn/flow/build.py" --config "$root/finn/configs/$name" --output "$build" --stage estimate --images "${IMAGES:-16}" --resume ;;
     hardware)
@@ -148,6 +164,7 @@ case $command in
     for stage in $stages; do
       echo "== $name: $stage, started $(date '+%F %T'), log: $build/logs/$stage.log"
       echo "running since $(date '+%F %T')" >"$build/logs/$stage.state"
+      seen=$(stat -c %s "$build/logs/$stage.log" 2>/dev/null || echo 0)
       # A subshell with its own errexit: "set -e" is inactive on the left side of || and in conditions.
       set +e
       (set -e; run_stage "$stage") 2>&1 | tee -a "$build/logs/$stage.log"
@@ -155,6 +172,11 @@ case $command in
       set -e
       if ((code)); then
         echo "failed (exit $code) at $(date '+%F %T')" >"$build/logs/$stage.state"
+        # Exit 3: this run computed wrong values. Repeating it gives the same result.
+        if tail -c "+$((seen + 1))" "$build/logs/$stage.log" | grep -aE '^(FUNCTIONAL FAILURE:|AssertionError: .*differs from the integer|ValueError: (Simulation did not verify|The netlist simulation did not pass))'; then
+          echo "error: $stage found wrong results; see $build/logs/$stage.log" >&2
+          exit 3
+        fi
         die "$stage failed; see $build/logs/$stage.log, then run the same command again to resume"
       fi
       echo "finished at $(date '+%F %T')" >"$build/logs/$stage.state"
