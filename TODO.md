@@ -22,25 +22,26 @@
 - [ ] Ablation: packing on vs off
 - [x] Track A: zero-gating in baseline RTL, ablated on/off with SAIF power
 - [x] Layer-pipeline RTL (experiment 12), simulation passes
-- [-] Experiment 12 Vivado rerun with the Conv2→Conv3 register
+- [x] Experiment 12 built (Conv2→Conv3 register rerun dropped)
 
 ## Phase 3: FINN
 - [x] FINN flow scripts and folding configs
-- [ ] Run the FINN build
-- [-] Tune PE/SIMD to match the RTL (folding JSONs + estimates done, not built)
+- [x] Run the FINN builds (e12_max, v2_resources, v2_throughput_optimized)
+- [x] Tune PE/SIMD to match the RTL
 - [ ] Folding that matches experiment 12 (256-cycle interval)
-- [-] FINN rtlsim on CIFAR-10 samples
-- [-] FINN place and route on ZU9EG (e12_max running)
+- [x] FINN rtlsim on CIFAR-10 samples
+- [x] Fix zero Conv1 weights in the FINN netlist (memstream patch)
+- [x] FINN place and route on ZU9EG
 
 ## Phase 4: evaluation
 - [x] RTL V2 place and route + SAIF power
 - [x] Experiment 12 SAIF power (9.118 W, 614 GOPS/W)
-- [ ] RTL accuracy on the full 10,000 test images
-- [-] FINN SAIF power
-- [ ] Fill the 3-way table (GPU / RTL / FINN)
-- [ ] Plots for the paper
+- [x] RTL accuracy on the full 10,000 test images (experiment 12: 81.62 %, logits equal the reference)
+- [x] FINN SAIF power (e12_max: 5.71 W, 26.4 µJ/img)
+- [-] Fill the 3-way table (GPU / RTL / FINN): FINN power blank in paper Table 2
+- [-] Plots for the paper (throughput vs energy not added)
 
 ## Final deliverables
-- [ ] IEEE paper, 6–8 pages
-- [ ] Clean, reproducible Git repo (commit experiments 10 and 12)
+- [-] IEEE paper, 6–8 pages (3 pages, text sections empty)
+- [ ] Clean, reproducible Git repo (commit FINN patch and Sondos's results)
 - [ ] Defense / demo
