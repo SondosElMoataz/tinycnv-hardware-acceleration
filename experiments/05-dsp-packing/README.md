@@ -120,3 +120,8 @@ New best pipelines (`results/pipeline.csv`):
 
 Seeds passed to experiment 06 (before config2): the 2,520-DSP, pack-4 design (Conv1 32x32, Conv2 48x8 p4, Conv3 48x8 p4,
 FC 16x4 p4).
+
+## Measured afterwards
+
+The LUTs that this model leaves out were measured on a routed block of four PEs with 144 multipliers: 36 DSPs and 824 LUTs with four products per DSP, 144 DSPs and 768 LUTs with one.
+See the [packing ablation](../11-rtl-v2/README.md#dsp-packing-ablation) of experiment 11.

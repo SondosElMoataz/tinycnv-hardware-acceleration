@@ -113,7 +113,7 @@ Against the [course specification](../CMP627_DNN_Hardware_Acceleration_Project.p
 | RTL verified against golden tensors on all layers | Met | RTL-01, RTL-03, RTL-05 |
 | **Week 14** | | |
 | Specialization with an ablation | Met by the baseline with zero gating (Track A) | RTL-02, RTL-04: routed with gating off and on; gating raised power by 2% |
-| The same for RTL V2: DSP packing (Track C) | **Pending** | Packing is implemented and measured; its ablation has not run ([V1](../experiments/synthesis/README.md#dsp-packing-ablation-pending)). Needed if RTL V2 fills the RTL column |
+| The same for RTL V2: DSP packing (Track C) | Met on one block | [Routed with packing on and off](../experiments/11-rtl-v2/README.md#dsp-packing-ablation): 36 against 144 DSPs for 144 multipliers, 824 against 768 LUTs, 0.083 against 0.173 W dynamic, both meeting 4 ns. A complete array without packing does not fit the chip. Implementation: `f9104b3` on `rtl-v2-accelerator` |
 | Custom RTL routed, WNS >= 0, SAIF power | Met | RTL-04, RTL-06 |
 | Memory interface of the custom RTL and effect of data movement | Met in simulation and routing | RTL-08: [results](../experiments/11-rtl-v2/README.md#interface-results); external memory is a model, no board run |
 | FINN build with tuned folding | Met | F04: `v2_resources`, `v2_throughput_optimized` ([results](../finn/README.md#implemented-designs)) |

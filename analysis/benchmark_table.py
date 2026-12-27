@@ -6,6 +6,7 @@ Formulas of the course table: energy = power x latency everywhere; FPS is measur
 apart: FPS is measured (GPU) or 1 / interval (RTL) and energy = power / FPS.
 """
 
+import csv
 import json
 from pathlib import Path
 
@@ -98,6 +99,20 @@ def memory_interface():
              "pixel to the logits of the core. The memory is a simulation model; power excludes it, its controller and the processor."), ""]
 
 
+def packing_ablation():
+    """One block of four PEs routed with four products and with one product per DSP; block-level figures, not an accelerator."""
+    runs = {row["run"]: row for row in csv.DictReader((ROOT / "results/synthesis/results.csv").open())}
+    data = {}
+    for name, run in (("Packing on", "P_packing_on"), ("Packing off", "P_packing_off")):
+        source = ROOT / "results/synthesis" / run
+        facts = dict(line.split(maxsplit=1) for line in (source / "facts.txt").read_text().splitlines())
+        dsp_power = next(line.split("|")[2].strip() for line in (source / "power.rpt").read_text().splitlines() if line.startswith("| DSPs "))
+        data[name] = {"multipliers": runs[run]["multipliers"], "dsp": facts["dsp"], "logic": f"{int(facts['lut']):,} / {int(facts['ff']):,}",
+                      "slack": f"{float(facts['wns_ns']):+.3f} / {float(facts['whs_ns']):+.3f}", "power": f"{runs[run]['dynamic_w']} / {dsp_power}"}
+    rows = [("Multipliers", "multipliers"), ("DSP48E2", "dsp"), ("LUT / FF", "logic"), ("Setup / hold slack at 4 ns, ns", "slack"), ("Dynamic power, block / its DSPs, W", "power")]
+    return grid(list(data), data, [(label, lambda c, k=key: c[k]) for label, key in rows])
+
+
 def number(value):
     return f"{value:,.0f}" if value >= 1000 else f"{value:.3g}"
 
@@ -129,6 +144,8 @@ def render():
         *grid(rtl, data, [("First pixel to logits, ms", lambda c: number(c["batch1"]["latency_ms"])), ("Last pixel to logits, ms", lambda c: number(c["last_pixel_ms"])),
                           ("Start of computation to logits, ms", lambda c: number(c["compute_ms"])), ("Between images, ms", lambda c: number(c["steady"]["interval_ms"]))]),
         "## RTL V2 with its memory interface", "", "The tables above use the core alone. This one adds the AXI DMA path to external memory; both designs are routed separately.", "", *memory_interface(),
+        "## DSP packing ablation", "", ("One block of four PEs with the parameters of RTL V2, post-route. Power, energy and slack of the block must not be scaled to an accelerator; "
+                                        "only the DSP count carries over: 4,608 multipliers with one DSP each would not fit the 2,520 of the chip."), "", *packing_ablation(),
         "## Basis of the figures", "",
         "- **Timing boundary.** GPU images are already in GPU memory, so its latency has no input transfer. The closest RTL figure is last pixel to logits.",
         "- **GPU throughput** covers complete passes over the test set, gaps between batches included, so it is below 1000 / latency.",

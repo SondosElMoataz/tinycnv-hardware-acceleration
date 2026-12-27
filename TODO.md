@@ -19,7 +19,7 @@
 - [x] Baseline RTL: PE array, BRAM buffer, FSM, all layers
 - [x] Bit-accurate testbench on every layer
 - [x] Track C: DSP48E2 packing (RTL V2, experiment 11)
-- [ ] Ablation: packing on vs off
+- [x] Ablation: packing on vs off, on one block of four PEs (experiment 11; code at `f9104b3` on `rtl-v2-accelerator`)
 - [x] Track A: zero-gating in baseline RTL, ablated on/off with SAIF power
 - [x] RTL V2 memory interface: AXI DMA, data-movement study, routed, SAIF power (experiment 11; code at `dca2e67` on `rtl-v2-accelerator`)
 - [x] Layer-pipeline RTL (experiment 12), simulation passes

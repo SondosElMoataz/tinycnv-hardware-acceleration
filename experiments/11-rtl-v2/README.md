@@ -151,3 +151,38 @@ Latency up to 400 cycles (1.6 us) costs no throughput.
 - Out of context: no processor system, interconnect or board run. The bench, not software, writes the DMA registers.
 - The routed netlist is simulated without delays; timing comes from static analysis.
 - One clock drives the DMA and the core. Images use 48 of 64 bits per beat.
+
+<!-- AI-written: Claude Opus 5.6 (claude-opus-5-6). Prompt: "document the completed DSP packing ablation from commit f9104b3 on main, following the same approach used for the memory interface" -->
+## DSP packing ablation
+
+**The implementation is not on this branch.** It is commit `f9104b3` of `rtl-v2-accelerator`, directory `experiments/synthesis/`: `rtl/pe_group_unpacked.sv`, the run definitions `P_packing_on` and
+`P_packing_off`, and the commands (`git show f9104b3:experiments/synthesis/README.md`). The packed block `pe_group.sv` is the same on both branches. The reports here are copies of that commit's:
+[P_packing_on](../../results/synthesis/P_packing_on), [P_packing_off](../../results/synthesis/P_packing_off), [results.csv](../../results/synthesis/results.csv) and
+[simulation.csv](../../results/synthesis/simulation.csv).
+
+RTL V2 packs four W4A4 products into each DSP48E2 (Track C of the specification). The two runs implement the same block with packing on and off: one `pe_group` with
+the parameters of RTL V2, that is four PEs with 36 multipliers each, cascades of nine and 16 partial-sum slots. `pe_group_unpacked.sv` uses one DSP per product and keeps the ports, operand skew,
+register stages, cascade length, adder trees, accumulators and latency.
+
+| Post-route, 4 ns, out of context | `P_packing_on` | `P_packing_off` |
+| --- | ---: | ---: |
+| Multipliers | 144 | 144 |
+| DSP48E2 (in a cascade) | 36 (32) | 144 (128) |
+| Products per DSP | 4 | 1 |
+| LUT, whole slice | 824 | 768 |
+| LUT, PEs only | 392 | 320 |
+| FF | 1,423 | 1,439 |
+| WNS / WHS (ns) | +1.106 / +0.039 | +1.341 / +0.047 |
+| Latency (cycles) | 17 | 17 |
+| Dynamic power (W) | 0.083 | 0.173 |
+| of which DSPs (W) | 0.024 | 0.110 |
+| Nets with recorded activity | 100% | 100% |
+
+Packing needs a quarter of the DSPs for 72 more LUTs in the PEs, which separate the four fields at the end of each cascade, and 0.235 ns of slack. Both versions return every sum of the random,
+worst-case and Conv2 vectors, and both routed netlists return the Conv2 sums. Power uses the activity of all 256 positions of Conv2 for two output channels of the trained network. The routed DSPs have the same
+register settings (`AREG`, `BREG`, `MREG`, `PREG`); only the packed ones use the pre-adder.
+
+Scope: this measures the block, not an accelerator. Its power, energy and slack must not be scaled to a complete design, where memories, routing and fan-out dominate. Only the DSP count carries over directly:
+RTL V2 has 4,608 multipliers, and one DSP for each would exceed the 2,520 of the chip.
+
+Experiment 12 uses the same `pe_group` with the same lanes and cascades in Conv3, with four slots instead of 16, so the block-level result applies to it too. Its other layers use no DSPs.
