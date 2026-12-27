@@ -21,6 +21,7 @@
 %   \documentclass[doubleanonymous]{ieeeconf}
 %   \documentclass[9pt,singleanonymous]{ieeeconf}
 
+\PassOptionsToPackage{nocompress}{cite} % list every number, [5], [6], [7], [8], not [5]--[8]
 \documentclass[10pt]{ieeeconf}
 
 % Add packages here (several common packages are already included in the .sty file).
@@ -29,12 +30,17 @@
 \usepackage{siunitx}
 \robustify\bfseries
 \usepackage{booktabs}
+\usepackage{float} % [H]: Results tables stay under their paragraph
 \usepackage{amsmath}
 \newcommand{\port}[1]{\textbf{\textit{#1}}} % DSP48E2 port names
 \usepackage{pgfplots}
 \pgfplotsset{compat=1.18}
 \usetikzlibrary{positioning,decorations.pathreplacing}
 \usepackage[capitalize,nameinlink]{cleveref}
+% Bold run-in sub-subsection headings (the class sets them in italics).
+\makeatletter
+\def\subsubsection{\@startsection{subsubsection}{3}{\parindent}{0ex plus 0.1ex minus 0.1ex}{0ex}{\normalfont\normalsize\bfseries}}
+\makeatother
 \crefname{equation}{}{}
 \Crefname{equation}{Equation}{Equations}
 
@@ -81,22 +87,30 @@
 \section{Methodology}
 \label{sec:methodology}
 
-TinyCNV (\cref{fig:tinycnv-on-layer-pipeline}) classifies CIFAR-10~\cite{krizhevsky2009cifar} with 4-bit weights and
-activations on the ZU9EG (2,520 DSP48E2~\cite{amd2025ug579}, 274k LUTs, 912 BRAM36). The design steps
-(\cref{tab:modeled-designs}) were modeled with Timeloop~\cite{parashar2019timeloop} and analytical models: dataflows
-\cite{chen2016eyeriss}, layer pipelining~\cite{shen2017maximizing,venieris2016fpgaconvnet,zhang2018dnnbuilder,
-alwani2016fused}, DSP packing~\cite{sommer2022dsppacking,xilinx2020wp521}, LUT MACs~\cite{wang2019lutnet,
-umuroglu2020logicnets} and buffering~\cite{petrica2020memory}. The best step was written in SystemVerilog,
-implemented in Vivado 2026.2 at 250\,MHz, and its power taken from a simulation of the routed
-netlist~\cite{amd2025ug907}. Baselines: a single shared array and FINN~\cite{umuroglu2017finn,blott2018finnr}.
+We accelerate TinyCNV, a CNN with 4-bit weights and activations that classifies CIFAR-10
+images~\cite{krizhevsky2009cifar} (\cref{fig:tinycnv-on-layer-pipeline}), on the Zynq UltraScale+ ZU9EG~\cite{amd2025ds891}, which
+provides:
+\begin{itemize}\setlength{\itemsep}{0pt}
+  \item 2,520 DSP48E2 slices~\cite{amd2025ug579},
+  \item 274k LUTs,
+  \item 912 BRAM36 blocks.
+\end{itemize}
+We first explore the design space
+with Timeloop~\cite{parashar2019timeloop} and analytical models, adding one optimization per step
+(\cref{tab:modeled-designs}): dataflow selection~\cite{chen2016eyeriss}, layer
+pipelining~\cite{shen2017maximizing,venieris2016fpgaconvnet,zhang2018dnnbuilder,alwani2016fused}, DSP
+packing~\cite{sommer2022dsppacking,xilinx2020wp521}, LUT-based MACs~\cite{wang2019lutnet,umuroglu2020logicnets} and
+on-chip buffering~\cite{petrica2020memory}. We then implement the best step in SystemVerilog, place and route it in
+Vivado 2026.2 at 250\,MHz, and estimate its power from a simulation of the routed netlist~\cite{amd2025ug907}. We
+compare it with two baselines: a single shared array and FINN~\cite{umuroglu2017finn,blott2018finnr}.
 
 \subsection{Workload and Roofline Characterization}
 \label{sec:workload-and-roofline}
 
-\Cref{fig:tinycnv-layers-on-t4-roofline} places the five layers on the T4 roofline using their operational
-intensities. In FP32 the three convolutions sit at or beyond the 25\,ops/B ridge and are compute-bound, while FC1 and
-FC2 (below 0.5\,ops/B) are memory-bound. With INT8 or INT4 the ridge moves to 406 and 812\,ops/B, so every layer
-becomes memory-bound: low-bit arithmetic only pays off if weights and activations stay on chip.
+TinyCNV becomes memory-bound as its precision drops (\cref{fig:tinycnv-layers-on-t4-roofline}). In FP32, the three
+convolutions reach or exceed the T4 ridge point of 25\,ops/B and are compute-bound, while FC1 and FC2 stay below
+0.5\,ops/B and are memory-bound. In INT8 and INT4, the ridge point rises to 406 and 812\,ops/B, so every layer is
+memory-bound. Low-bit arithmetic therefore pays off only when weights and activations stay on chip.
 
 \begin{figure}[!htb]
   \centering
@@ -129,34 +143,28 @@ becomes memory-bound: low-bit arithmetic only pays off if weights and activation
 \subsubsection{DSP48E2 Packing}
 \label{sec:dsp48e2-packing}
 
-A DSP48E2 multiplies a 27-bit operand by an 18-bit operand into a 48-bit accumulator \port{P}~\cite{amd2025ug579}. The
-27-bit operand is the output of its pre-adder, $\bm{A+D}$, which adds the \port{A} and \port{D} inputs. Its \port{PCOUT} port feeds \port{P} to the
-\port{PCIN} port of the next DSP.
-
-\paragraph*{Chain length}
-Weights are narrow-range 4-bit and activations unsigned 4-bit:
+We use 1,152 DSP48E2s~\cite{amd2025ug579} as the multipliers of Conv3. A DSP48E2 multiplies a 27-bit operand by an 18-bit operand into
+a 48-bit accumulator \port{P}. The 27-bit operand is the output of its pre-adder, $\bm{A+D}$,
+which adds the \port{A} and \port{D} inputs. Conv3 weights are narrow-range 4-bit and its activations unsigned 4-bit:
 \begin{equation*}
   |w| \le 7, \qquad 0 \le a \le 15 \quad\Rightarrow\quad |w\,a| \le 105 .
 \end{equation*}
-A signed 11-bit field holds $-1024$ to $1023$, so a sum of $N$ products fits if
-\begin{equation*}
-  105\,N \le 1023 \quad\Rightarrow\quad N \le 9 ,
-\end{equation*}
-
-\paragraph*{Packing}
-Two weights share the 27-bit operand and two activations the 18-bit operand:
+Two weights share the 27-bit operand and two activations the 18-bit operand, so one DSP computes four products, each
+in its own 11-bit field of \port{P}:
 \begin{align*}
   \bm{A+D} &= w_0 + 2^{22} w_1, \qquad \bm{B} = a_0 + 2^{11} a_1, \\
   \bm{P} &= (\bm{A+D})\,\bm{B} \\
     &= w_0a_0 + 2^{11} w_0a_1 + 2^{22} w_1a_0 + 2^{33} w_1a_1 .
 \end{align*}
-
-
-\paragraph*{Mapping to Conv3}
-A chain covers the $3{\times}3$ taps of one input channel, for two output channels ($w_0, w_1$) at two positions
-($a_0, a_1$). A group has 4 chains (4 input channels), 36 DSPs:
+The \port{PCOUT} port of a DSP feeds its \port{P} to the \port{PCIN} port of the next, so a cascade adds the
+products of $N$ DSPs. A signed 11-bit field holds $-1024$ to $1023$, so the sums fit if
+\begin{equation*}
+  105\,N \le 1023 \quad\Rightarrow\quad N \le 9 .
+\end{equation*}
+We model Conv3 with cascades of nine. A cascade covers the nine weights of the $3{\times}3$ kernel of one input channel, one per DSP, for two output
+channels ($w_0, w_1$) at two positions ($a_0, a_1$). A group has 4 cascades (4 input channels), 36 DSPs:
 \begin{align*}
-  32 \text{ groups} \times 4 \text{ chains} \times 9 \text{ DSPs} &= 1{,}152 \text{ DSPs}, \\
+  32 \text{ groups} \times 4 \text{ cascades} \times 9 \text{ DSPs} &= 1{,}152 \text{ DSPs}, \\
   1{,}152 \text{ DSPs} \times 4 \text{ MACs} &= 4{,}608 \text{ MACs/cycle}, \\
   1{,}179{,}648 \text{ MACs} \,/\, 4{,}608 &= 256 \text{ cycles}.
 \end{align*}
@@ -189,34 +197,41 @@ A chain covers the $3{\times}3$ taps of one input channel, for two output channe
 \section{Results}
 \label{sec:results}
 
-\Cref{tab:gpu-rtl-finn} compares the Tesla T4 with the FPGA designs. GPU power is board power. FPGA power is the
-on-chip power of the routed design on the xczu9eg-ffvb1156-2-e, from simulated activity while images stream back to
-back. Energy per image is power divided by images/s. Ours was simulated on all 10,000 test images and
-its logits equal the integer reference; the other FPGA designs match the reference on the images simulated.
+Our design processes 976.6k images/s, the highest throughput of all designs (\cref{tab:gpu-rtl-finn}). It is
+3.4$\times$ faster than the fastest FINN build (288.1k images/s at 333\,MHz) and 12.5$\times$ faster than the T4 at
+batch 64, the best GPU result. Its latency is 2.56\,$\mu$s per image. Its logits equal the integer reference on all
+10,000 test images, so it keeps the 81.62\% top-1 accuracy of the 4-bit model.
 
-\begin{table}[!htb]
+\begin{table}[H]
   \centering
-  \caption{GPU, RTL and FINN. $^*$Integer reference on the 10,000 test images.}
+  \caption{GPU, RTL and FINN.}
   \label{tab:gpu-rtl-finn}
   \footnotesize
   \setlength{\tabcolsep}{1.6pt}
   \begin{tabular}{@{}llrrrrr@{}}
     \toprule
-    Design & Batch & Top-1 & Latency & Images/s & W & $\mu$J/img \\
+    Design & Batch & Top-1 (\%) & Latency ($\mu$s) & Images/s & W & $\mu$J/img \\
     \midrule
-    GPU T4 FP32 & 1 & \textbf{83.74\%} & 533\,$\mu$s & 1.6k & 28.7 & 17,810 \\
-    GPU T4 FP32 & 64 & \textbf{83.74\%} & 11\,$\mu$s & 77.9k & 51.6 & 670 \\
-    GPU T4 W4A4 & 1 & 81.63\% & 10\,ms & 0.1k & 30.8 & 318,340 \\
-    GPU T4 W4A4 & 64 & 81.53\% & 158\,$\mu$s & 6.2k & 34.7 & 5,640 \\
-    Baseline $8{\times}8$ RTL & 1 & 81.62\%$^*$ & 810\,$\mu$s & 1.2k & 0.72 & 585 \\
-    \textbf{Ours} & stream & 81.62\% & \textbf{2.56\,$\mu$s} & \textbf{976.6k} & 9.12 & \textbf{9.34} \\
-    FINN, 250\,MHz & stream & 81.62\%$^*$ & 12.9\,$\mu$s & 216.1k & 5.71 & 26.4 \\
-    FINN, 333\,MHz & stream & 81.62\%$^*$ & 6.69\,$\mu$s & 288.1k & 7.41 & 25.7 \\
+    GPU T4 FP32 & 1 & \textbf{83.74} & 533 & 1.6k & 28.7 & 17.8k \\
+    GPU T4 FP32 & 64 & \textbf{83.74} & 11 & 77.9k & 51.6 & 670 \\
+    GPU T4 W4A4 & 1 & 81.63 & 10.0k & 97 & 30.8 & 318k \\
+    GPU T4 W4A4 & 64 & 81.53 & 158 & 6.2k & 34.7 & 5.6k \\
+    Baseline $8{\times}8$ RTL & 1 & 81.62 & 810 & 1.2k & 0.72 & 585 \\
+    \textbf{Ours} & stream & 81.62 & \textbf{2.56} & \textbf{977k} & 9.12 & \textbf{9.34} \\
+    FINN, 250\,MHz & stream & 81.62 & 12.9 & 216k & 5.71 & 26.4 \\
+    FINN, 333\,MHz & stream & 81.62 & 6.69 & 288k & 7.41 & 25.7 \\
     \bottomrule
   \end{tabular}
 \end{table}
 
-\begin{table}[!htb]
+The design steps lower the cycles per image from 4,032 to 128 (\cref{tab:modeled-designs}). Four MACs per DSP give
+the largest drop, from 1,728 to 432 cycles. Three steps keep the cycles of the step above and change another cost:
+packing only what a DSP48E2 can build sets the LUTs, sharing line buffers cuts BRAM36 from 314 to 80, and
+passing rows between stages shortens latency. Passing rows hands every finished row of a feature map to the next
+layer instead of the whole map. On the design it was modeled on, it halves the latency of one image (2,660 to 1,358
+cycles) and reduces each buffer between stages to under 1\,KiB.
+
+\begin{table}[H]
   \centering
   \caption{Modeled designs, one per design step, each adding to the one above. Cycles per image; images/s at
   100\,MHz.}
@@ -231,16 +246,23 @@ its logits equal the integer reference; the other FPGA designs match the referen
     Whole network on chip, batch 4 & 3,237 & 30.9k & -- & & \\
     One array per layer, pipelined & 1,728 & 57.9k & 2,304 & & \\
     Four MACs per DSP & 432 & 231.5k & \textbf{2,112} & & \\
-    Rows between stages & -- & -- & -- & & \\
+    Rows between stages & 432 & 231.5k & \textbf{2,112} & & \\
     Several arrays per stage & 384 & 260.4k & 2,368 & & \\
     Packing a DSP48E2 can build & 384 & 260.4k & 2,368 & \textbf{110k} & 269 \\
     LUT MACs, weights in logic & \textbf{128} & \textbf{781.3k} & 2,496 & 183k & 314 \\
-    Shared line buffers & \textbf{128} & \textbf{781.3k} & 2,496 & 183k & \textbf{42--88} \\
+    Shared line buffers & \textbf{128} & \textbf{781.3k} & 2,496 & 183k & \textbf{80} \\
     \bottomrule
   \end{tabular}
 \end{table}
 
-\begin{table}[!htb]
+Our design uses 9.34\,$\mu$J per image, the lowest energy of all designs
+(\cref{tab:gpu-rtl-finn,tab:built-designs}). It draws 9.12\,W, more than FINN (5.71\,W at 250\,MHz) and the single
+shared array (3.19\,W), but finishes each image 4.5$\times$ and 4.2$\times$ sooner, so it uses 2.8$\times$ and
+1.5$\times$ less energy per image. The T4 at batch 64 uses 72$\times$ more. GPU power is board power measured with
+NVML. FPGA power is the on-chip power of the routed design, estimated from simulated activity while images stream
+back to back. Energy per image is power divided by throughput.
+
+\begin{table}[H]
   \centering
   \caption{Built designs on the xczu9eg-ffvb1156-2-e (post-route). Power from simulated activity of the routed
   netlist.}
@@ -253,13 +275,19 @@ its logits equal the integer reference; the other FPGA designs match the referen
     \midrule
     Generic $8{\times}8$ array & 100 & 80,974 & 1.2k & 0 & 10.7k & 0.72 & 585 \\
     Single shared array & 250 & 1,078 & 231.9k & 1,152 & 33.0k & 3.19 & 13.8 \\
-    FINN, fastest folding & 250 & 1,157 & 216.1k & 755 & 58.1k & & \\
+    FINN, fastest folding & 250 & 1,157 & 216.1k & 755 & 60.1k & 5.71 & 26.4 \\
     \textbf{Ours} & 250 & \textbf{256} & \textbf{976.6k} & 1,152 & 153.7k & 9.12 & \textbf{9.34} \\
     \bottomrule
   \end{tabular}
 \end{table}
 
-\begin{table}[!htb]
+FINN reaches at most 288.1k images/s, with its highest-throughput folding at 333\,MHz (\cref{tab:finn-builds}).
+Its fewest-resources folding needs 255 DSPs and 2.98\,W but processes 79.6k images/s. FINN is limited by its Conv1
+input window generator, which reads one pixel per cycle and needs 1,158 cycles per image. Its Conv1 to FC1 layers
+take 512 to 1,152 cycles per image, while each of ours takes 256
+(\cref{fig:cycles-per-layer-finn-vs-layer-pipeline}).
+
+\begin{table}[H]
   \centering
   \caption{FINN builds on the xczu9eg-ffvb1156-2-e (post-route). Interval and latency in cycles from RTL
   simulation; energy is power divided by images/s.}
@@ -276,7 +304,7 @@ its logits equal the integer reference; the other FPGA designs match the referen
   \end{tabular}
 \end{table}
 
-\begin{figure}[!htb]
+\begin{figure}[H]
   \centering
   \input{figures/cycles_per_layer_finn_vs_layer_pipeline}
   \caption{Busy cycles per image of each layer: FINN at its highest-throughput folding and ours.

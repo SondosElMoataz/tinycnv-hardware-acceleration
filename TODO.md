@@ -28,7 +28,7 @@
 - [x] FINN flow scripts and folding configs
 - [x] Run the FINN builds (e12_max, v2_resources, v2_throughput_optimized)
 - [x] Tune PE/SIMD to match the RTL
-- [ ] Folding that matches experiment 12 (256-cycle interval)
+- [x] Folding that matches experiment 12: not possible, FINN floors at 1,158 cycles (Conv1 input generator)
 - [x] FINN rtlsim on CIFAR-10 samples
 - [x] Fix zero Conv1 weights in the FINN netlist (memstream patch)
 - [x] FINN place and route on ZU9EG
@@ -38,7 +38,7 @@
 - [x] Experiment 12 SAIF power (9.118 W, 614 GOPS/W)
 - [x] RTL accuracy on the full 10,000 test images (experiment 12: 81.62 %, logits equal the reference)
 - [x] FINN SAIF power (e12_max: 5.71 W, 26.4 µJ/img)
-- [-] Fill the 3-way table (GPU / RTL / FINN): FINN power blank in paper Table 2
+- [x] Fill the 3-way table (GPU / RTL / FINN)
 - [-] Plots for the paper (throughput vs energy not added)
 
 ## Final deliverables
