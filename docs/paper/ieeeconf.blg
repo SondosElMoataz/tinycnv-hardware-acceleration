@@ -1,59 +1,49 @@
 This is BibTeX, Version 0.99d (TeX Live 2023/Debian)
 Capacity: max_strings=200000, hash_size=200000, hash_prime=170003
 The top-level auxiliary file: ieeeconf.aux
-The style file: IEEEtran.bst
-Reallocated singl_function (elt_size=4) to 100 items from 50.
-Reallocated singl_function (elt_size=4) to 100 items from 50.
-Reallocated singl_function (elt_size=4) to 100 items from 50.
-Reallocated wiz_functions (elt_size=4) to 6000 items from 3000.
-Reallocated singl_function (elt_size=4) to 100 items from 50.
+The style file: ieee.bst
 Database file #1: refs.bib
 Warning--entry type for "brevitas" isn't style-file defined
 --line 149 of file refs.bib
--- IEEEtran.bst version 1.14 (2015/08/26) by Michael Shell.
--- http://www.michaelshell.org/tex/ieeetran/bibtex/
--- See the "IEEEtran_bst_HOWTO.pdf" manual for usage information.
-
-Done.
 You've used 21 entries,
-            4087 wiz_defined-function locations,
-            916 strings with 11179 characters,
-and the built_in function-call counts, 10229 in all, are:
-= -- 752
-> -- 259
-< -- 9
-+ -- 126
-- -- 61
-* -- 456
-:= -- 1723
-add.period$ -- 37
+            2120 wiz_defined-function locations,
+            587 strings with 7173 characters,
+and the built_in function-call counts, 6008 in all, are:
+= -- 525
+> -- 361
+< -- 0
++ -- 143
+- -- 122
+* -- 352
+:= -- 1056
+add.period$ -- 65
 call.type$ -- 21
-change.case$ -- 16
-chr.to.int$ -- 18
+change.case$ -- 115
+chr.to.int$ -- 0
 cite$ -- 21
-duplicate$ -- 835
-empty$ -- 1014
-format.name$ -- 75
-if$ -- 2326
+duplicate$ -- 242
+empty$ -- 500
+format.name$ -- 122
+if$ -- 1235
 int.to.chr$ -- 0
 int.to.str$ -- 21
-missing$ -- 191
-newline$ -- 98
-num.names$ -- 21
-pop$ -- 495
+missing$ -- 13
+newline$ -- 110
+num.names$ -- 42
+pop$ -- 177
 preamble$ -- 1
-purify$ -- 0
-quote$ -- 2
-skip$ -- 805
+purify$ -- 98
+quote$ -- 0
+skip$ -- 140
 stack$ -- 0
-substring$ -- 64
-swap$ -- 494
-text.length$ -- 3
+substring$ -- 124
+swap$ -- 36
+text.length$ -- 0
 text.prefix$ -- 0
-top$ -- 5
-type$ -- 21
+top$ -- 0
+type$ -- 84
 warning$ -- 0
-while$ -- 25
+while$ -- 44
 width$ -- 23
-write$ -- 211
+write$ -- 215
 (There was 1 warning)

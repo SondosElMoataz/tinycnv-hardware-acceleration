@@ -91,7 +91,7 @@ def sim():
             if subprocess.run(["bash", script], cwd=xsim, stdout=handle, stderr=subprocess.STDOUT).returncode:
                 sys.exit(f"FAILED: {xsim / script}, see {xsim / (script[:-3] + '_console.log')}")
     simlog = xsim / "simulate.log"
-    keep = ("address", "pl_clk0_mhz", "MM2S", "S2MM", "image", "images", "dma_start", "interval", "PASS", "FAIL")
+    keep = ("address", "pl_clk0_mhz", "MM2S", "S2MM", "image", "images", "dma_start", "interval", "HP0", "PASS", "FAIL")
     lines = [l for l in (work / "console.log").read_text(errors="replace").splitlines() if l.startswith(keep[:2])]
     lines += [l for l in simlog.read_text(errors="replace").splitlines() if l.startswith(keep[2:])]
     print("\n".join(lines), flush=True)

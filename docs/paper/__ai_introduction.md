@@ -12,6 +12,38 @@ Zobel, *Writing for Computer Science*; Simon Peyton Jones, "How to Write a Great
 
 ---
 
+## 0. Chosen draft: Style A, short
+
+<!-- AI-written: Claude Opus 5.5 (claude-opus-5-5). Prompt: "I want the smallest intro with first style like decrease each bullet point make it smaller direct sentence and same with each paragraph in __ai_introduction.md write it here first" then "write it" -->
+
+> Low-bit CNNs fit well on FPGAs, because multipliers and memory can match the bit
+> width~\cite{umuroglu2017finn,blott2018finnr}. TinyCNV uses 4-bit weights and activations on
+> CIFAR-10~\cite{krizhevsky2009cifar}, and the whole network fits on one device.
+>
+> Most accelerators use one compute array that runs the layers in turn~\cite{chen2016eyeriss}. On the AMD Zynq
+> UltraScale+ ZU9EG at 250 MHz, our shared array takes 1,078 cycles per image. The fastest FINN build takes 1,157.
+>
+> In a shared array, the layers wait for each other. A generic array also treats all layers the same, even though
+> LUTs, DSPs and BRAM each suit different layers. Layer pipelining removes the
+> wait~\cite{venieris2016fpgaconvnet,zhang2018dnnbuilder,shen2017maximizing}. How much it gains depends on how
+> each layer is mapped.
+>
+> We give every layer its own hardware, and each layer finishes an image every 256 cycles.
+> \Cref{fig:cycles-per-image-by-design-step} shows the design steps, from 80,974 cycles on a generic 8x8 array
+> down to 256 in the built design.
+>
+> Our contributions are:
+> - A TinyCNV layer pipeline on the ZU9EG that classifies 976.6k images/s at 250 MHz (Section III).
+> - A mapping chosen per layer: LUT MACs for Conv1–2, packed DSPs for Conv3, and BRAM weights for FC1 (Section II).
+> - A study of each design step in Timeloop and analytical models, checked against the built design
+>   (\cref{tab:modeled-designs}).
+> - A post-route comparison: 4.2x the shared array's throughput, 32% less energy per image, and 4.5x fewer cycles
+>   than FINN (Section III).
+>
+> Section II covers the method, Section III the results, and Section IV concludes.
+
+---
+
 ## 1. Rules
 
 ### The funnel

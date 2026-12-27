@@ -1,28 +1,18 @@
-% IEEE Conference Template v1.1 (2026/11/02)
+% ICCV-style template (iccv.sty, copied from the NLP project paper).
+% Preamble switched from ieeeconf.cls by Claude Opus 5.5 (claude-opus-5-5). Prompt: "I hate the template
+% \\wsl.localhost\Ubuntu-24.04\home\aliaagheis\master-study\nlp\project\docs\paper can we make it like this".
 % Body rewritten by Claude Opus 5.5 (claude-opus-5-5). Prompt: "also can you add tables with all experiments inside
 % Methadology / Results (remove all text in tempate and ourts) (the image should be one-col so it be page summary)"
-% Requires ieeeconf.cls v1.1.
 
-% Document class:
-%   Default: \documentclass{ieeeconf}  % 10pt, cameraready
-%
-% Modes:
-%   singleanonymous  review mode (authors visible, line numbers)
-%   doubleanonymous  review mode (authors hidden, line numbers)
-%   cameraready      camera-ready mode (authors visible) (default)
-%
-% Font size:
-%   Use 10pt (default). Use 9pt only if allowed by the conference.
-%
-% Hyperlinks:
-%   Hyperlinks are enabled by default. Use nohyperlinks to disable them if they cause compatibility or submission issues.
-%
-% Example:
-%   \documentclass[doubleanonymous]{ieeeconf}
-%   \documentclass[9pt,singleanonymous]{ieeeconf}
+\documentclass[10pt,twocolumn,letterpaper]{article}
 
-\PassOptionsToPackage{nocompress}{cite} % list every number, [5], [6], [7], [8], not [5]--[8]
-\documentclass[10pt]{ieeeconf}
+\usepackage{iccv}
+\usepackage{times}
+\usepackage{graphicx}
+\usepackage{amssymb}
+\usepackage[nocompress]{cite} % list every number, [5], [6], [7], [8], not [5]--[8]
+\usepackage{xcolor}
+\setlength{\parskip}{4pt plus 1pt}
 
 % Add packages here (several common packages are already included in the .sty file).
 % --------------------
@@ -36,10 +26,11 @@
 \usepackage{pgfplots}
 \pgfplotsset{compat=1.18}
 \usetikzlibrary{positioning,decorations.pathreplacing}
+\usepackage[breaklinks=true,bookmarks=false,colorlinks=true,allcolors=black]{hyperref}
 \usepackage[capitalize,nameinlink]{cleveref}
-% Bold run-in sub-subsection headings (the class sets them in italics).
+% Bold run-in sub-subsection headings.
 \makeatletter
-\def\subsubsection{\@startsection{subsubsection}{3}{\parindent}{0ex plus 0.1ex minus 0.1ex}{0ex}{\normalfont\normalsize\bfseries}}
+\def\subsubsection{\@startsection{subsubsection}{3}{\parindent}{0ex plus 0.1ex minus 0.1ex}{-0.5em}{\normalfont\normalsize\bfseries}}
 \makeatother
 \crefname{equation}{}{}
 \Crefname{equation}{Equation}{Equations}
@@ -50,21 +41,16 @@
 \input{tables/macros}
 
 % Title
-\title{No Layer Left Waiting}
+\title{No Layer Left Waiting: Layer Pipelining for TinyCNV on FPGA}
 
-% Authors:
-% Use \addauthor{Name}{affiliation ids}; affiliation ids must match those used in \addaffiliation.
-% Use \authorbreak to start a new line
-\addauthor{Sondos}{1}
-\addauthor{Aliaa}{1}
-\addauthor{Hossam}{1}
+\author{Aliaa Gheis \and Sondos ElMoataz \and Hossam Nabil \\
+\and Computer Engineering Department \\
+ Faculty of Engineering, Cairo University, Egypt
+}
 
-% Affiliations:
-% Use \addaffiliation{id}{text} (displayed marker will be affiliation id)
-% (Advanced) \addaffiliation{id}{marker}{text} can override the displayed marker (e.g., $\dagger$, etc).
-% Use an empty marker as \addaffiliation{id}{}{text} to suppress the marker entirely.
-\addaffiliation{1}{Cairo University Faculty of Engineering}
-
+\iccvfinalcopy
+\def\iccvPaperID{****}
+\setcounter{page}{1}
 
 \begin{document}
 
@@ -86,16 +72,49 @@ We also build an array that all layers reuse. It needs \textbf{4.7$\times$ fewer
 
 \section{Introduction}
 \label{sec:intro}
+% Text by Claude Opus 5.5 (claude-opus-5-5). Prompt: "I want the smallest intro with first style like decrease each
+% bullet point make it smaller direct sentence ... write it here first", then "write it", then "no in .tex".
+% Source: __ai_introduction.md, section 0.
 
-\begin{figure}[H]
+Low-bit CNNs fit well on FPGAs, because multipliers and memory can match the bit
+width~\cite{umuroglu2017finn,blott2018finnr}. TinyCNV uses 4-bit weights and activations on
+CIFAR-10~\cite{krizhevsky2009cifar}, and the whole network fits on one device.
+
+\begin{figure}[t]
   \centering
   \input{figures/cycles_per_image_by_design_step}
-  \caption{Cycles per image after each design step (log scale). Filled marks are built designs (post-route), hollow
-  marks are modeled, the cross is a rejected configuration. Path 1 leads to the layer-reused array, path 2 to the layer pipeline, whose last step
-  is modeled at 128 cycles with 2,496 DSPs and built at 256 cycles with 1,152 DSPs. Network on chip: batch 4.}
+  \caption{Cycles per image after each design step. Filled marks are built, hollow marks are modeled.}
   \label{fig:cycles-per-image-by-design-step}
 \end{figure}
 
+Most accelerators use one compute array that runs the layers in turn~\cite{chen2016eyeriss}. On the AMD Zynq
+UltraScale+ ZU9EG at 250~MHz, our shared array takes 1,078 cycles per image. The fastest FINN build takes 1,157.
+
+In a shared array, the layers wait for each other. A generic array also treats all layers the same, even though
+LUTs, DSPs and BRAM each suit different layers. Layer pipelining removes the
+wait~\cite{venieris2016fpgaconvnet,zhang2018dnnbuilder,shen2017maximizing}. How much it gains depends on how each
+layer is mapped.
+
+We give every layer its own hardware, and each layer finishes an image every 256 cycles.
+\Cref{fig:cycles-per-image-by-design-step} shows the design steps, from 84,048 cycles on a generic $8\times8$ array
+down to 256 in the built design. One path leads to an array that all layers reuse, the other to the layer pipeline.
+The models predict 128 cycles with 2,496 DSPs; the built pipeline reaches 256 cycles with 1,152 DSPs.
+
+Our contributions are:
+\begin{itemize}\setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}
+  \item A TinyCNV layer pipeline on the ZU9EG that classifies 976.6k images/s at 250~MHz (\cref{sec:results}).
+  \item A mapping chosen per layer: LUT MACs for Conv1--2, packed DSPs for Conv3, and BRAM weights for FC1
+  (\cref{sec:methodology}).
+  \item A study of each design step in Timeloop and analytical models, checked against the built design
+  (\cref{tab:modeled-designs}).
+  \item A post-route comparison: $4.2\times$ the shared array's throughput, 32\% less energy per image, and
+  $4.5\times$ fewer cycles than FINN (\cref{sec:results}).
+\end{itemize}
+
+\Cref{sec:methodology} covers the method, \cref{sec:results} the results, and \cref{sec:conclusion} concludes.
+
+
+\clearpage
 \section{Methodology}
 \label{sec:methodology}
 
@@ -332,7 +351,7 @@ build (333\,MHz) and 12.5$\times$ the T4 at batch 64, the best GPU result. Its l
 
 \begin{table}[H]
   \centering
-  \caption{GPU, RTL and FINN.}
+  \caption{GPU, RTL and FINN. FINN res./thr.: resource and throughput match.}
   \label{tab:gpu-rtl-finn}
   \footnotesize
   \setlength{\tabcolsep}{1.6pt}
@@ -345,10 +364,11 @@ build (333\,MHz) and 12.5$\times$ the T4 at batch 64, the best GPU result. Its l
     GPU T4 W4A4 & 1 & 81.63 & 10.0k & 97 & 30.8 & 318k \\
     GPU T4 W4A4 & 64 & 81.53 & 158 & 6.2k & 34.7 & 5.6k \\
     Baseline $8{\times}8$ RTL & 1 & 81.62 & 810 & 1.2k & 0.72 & 585 \\
+    FINN res., 250\,MHz & stream & 81.62 & 27.3 & 79.6k & \textbf{2.98} & 37.4 \\
+    FINN thr., 250\,MHz & stream & 81.62 & 12.9 & 216k & 5.71 & 26.4 \\
+    FINN thr., 333\,MHz & stream & 81.62 & 6.69 & 288k & 7.41 & 25.7 \\
     Ours, layer-reused & stream & 81.62 & 6.34 & 232k & 3.19 & 13.8 \\
     \textbf{Ours, pipeline} & stream & 81.62 & \textbf{2.56} & \textbf{977k} & 9.12 & \textbf{9.34} \\
-    FINN, 250\,MHz & stream & 81.62 & 12.9 & 216k & 5.71 & 26.4 \\
-    FINN, 333\,MHz & stream & 81.62 & 6.69 & 288k & 7.41 & 25.7 \\
     \bottomrule
   \end{tabular}
 \end{table}
@@ -358,7 +378,7 @@ build (333\,MHz) and 12.5$\times$ the T4 at batch 64, the best GPU result. Its l
 
 The generic $8{\times}8$ array takes 80,974 cycles per image at 100\,MHz; OS beats WS on it (52,096 against
 59,693 modeled cycles). Zero gating, which skips the accumulator update when an operand is zero, removes 45.8\% of the
-updates but no cycles, adds 22.3\% LUTs and raises total power by 1.8\% (\cref{tab:ablations}a): dynamic power is
+updates but no cycles, adds 22.3\% LUTs and raises total power by 1.8\% (\cref{tab:ablations}): dynamic power is
 only 14\% of the total. Shaping the memories to the ZU9EG gives 54,848 cycles. The best single array is OS
 $32{\times}32$ at 4,032 cycles; RS $48{\times}32$ has 50\% more PEs but needs 4,608, because the three input
 channels of Conv1 fill only 9 of its rows. With all weights and activations on chip, more BRAM banks do not speed up
@@ -419,14 +439,15 @@ The layer-reused array also needs 4.7$\times$ fewer LUTs than the pipeline.
   netlist.}
   \label{tab:built-designs}
   \footnotesize
-  \setlength{\tabcolsep}{2pt}
+  \setlength{\tabcolsep}{1.8pt}
   \begin{tabular}{@{}lrrrrrrr@{}}
     \toprule
     Design & MHz & Cycles & Images/s & DSP & LUT & W & $\mu$J/img \\
     \midrule
     Generic $8{\times}8$ array & 100 & 80,974 & 1.2k & 0 & 10.7k & 0.72 & 585 \\
-    Ours, layer-reused & 250 & 1,078 & 231.9k & 1,152 & 33.0k & 3.19 & 13.8 \\
+    FINN, resource match & 250 & 3,142 & 79.6k & \textbf{255} & \textbf{24.7k} & \textbf{2.98} & 37.4 \\
     FINN, throughput match & 250 & 1,157 & 216.1k & 755 & 60.1k & 5.71 & 26.4 \\
+    Ours, layer-reused & 250 & 1,078 & 231.9k & 1,152 & 33.0k & 3.19 & 13.8 \\
     \textbf{Ours, pipeline} & 250 & \textbf{256} & \textbf{976.6k} & 1,152 & 153.7k & 9.12 & \textbf{9.34} \\
     \bottomrule
   \end{tabular}
@@ -472,7 +493,9 @@ take 512 to 1,152 cycles per image (\cref{tab:finn-folding}), while each of ours
 \section{Conclusion}
 \label{sec:conclusion}
 
-\bibliographystyle{IEEEtran}
+{\small
+\bibliographystyle{ieee}
 \bibliography{refs}
+}
 
 \end{document}

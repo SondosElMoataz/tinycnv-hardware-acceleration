@@ -44,6 +44,5 @@
 
 ## Final deliverables
 - [-] IEEE paper, 6–8 pages (3 pages, text sections empty)
-  - [ ] Ablation section: zero-gating on/off, packing on/off
-- [ ] Clean, reproducible Git repo (commit FINN patch and Sondos's results)
+- [ ] Clean, reproducible Git repo
 - [ ] Defense / demo

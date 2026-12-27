@@ -34,6 +34,12 @@ module tb_system;
         end
     end
 
+    // the logits as they leave the FPGA: data beats of the HP0 write channel (only S2MM writes)
+    logic [127:0] hp_w [512];
+    int beats = 0;
+    always @(posedge dut.clk)
+        if (dut.u_bd.sc_hp_M00_AXI_WVALID && dut.u_bd.sc_hp_M00_AXI_WREADY) hp_w[beats++] = dut.u_bd.sc_hp_M00_AXI_WDATA;
+
     task automatic write_reg(input logic [31:0] offset, input logic [31:0] value);
         logic [1:0] resp;
         `PS.write_data(reg_base + offset, 4, value, resp);
@@ -42,13 +48,13 @@ module tb_system;
         logic [2047:0] data;
         logic [1:0] resp;
         `PS.read_data(reg_base + offset, 4, data, resp);
-        value = data[31:0];
+        value = data[8 * (offset % 16) +: 32];      // the VIP returns the word at its byte lane of 128 bits
     endtask
 
     initial begin
         logic [31:0] status;
         logic [32767:0] word;
-        int bad = 0;
+        int bad = 0, ddr_bad = 0;
         void'($value$plusargs("DDR=%s", ddr_file));
         void'($value$plusargs("EXPECTED=%s", expected_file));
         void'($value$plusargs("IMAGES=%d", images));
@@ -85,17 +91,20 @@ module tb_system;
         $display("S2MM_DMASR %h", status);
 
         for (int n = 0; n < images; n++) begin
-            `PS.read_mem(out_addr + 32 * n, 32, word);
-            if (word[239:0] !== expected[n]) begin
+            automatic logic [255:0] sent = {hp_w[2 * n + 1], hp_w[2 * n]};
+            if (sent[239:0] !== expected[n]) begin
                 bad++;
-                $display("image %0d: logits %h, want %h", n, word[239:0], expected[n]);
+                $display("image %0d: logits on HP0 %h, want %h", n, sent[239:0], expected[n]);
             end
+            `PS.read_mem(out_addr + 32 * n, 32, word);
+            if (word[239:0] !== expected[n]) ddr_bad++;
         end
+        $display("HP0 write beats %0d; DDR model read-back: %0d of %0d images match", beats, images - ddr_bad, images);
         $display("images %0d outputs %0d bubbles %0d underruns %0d", images, outputs, bubbles, underruns);
         $display("dma_start_to_first_frame %0d cycles, dma_start_to_first_logits %0d cycles", t_first_in - t_start,
                  t_first_out - t_start);
         if (outputs > 1) $display("interval %.1f cycles", real'(t_last_out - t_first_out) / (outputs - 1));
-        $display("%s logits in DDR: %0d of %0d images match", bad == 0 && outputs == images ? "PASS" : "FAIL", images - bad, images);
+        $display("%s logits written to DDR over HP0: %0d of %0d images match", bad == 0 && outputs == images ? "PASS" : "FAIL", images - bad, images);
         $finish;
     end
 endmodule

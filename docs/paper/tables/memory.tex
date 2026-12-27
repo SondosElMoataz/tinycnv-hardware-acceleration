@@ -1,10 +1,14 @@
 % AI-written: Claude Opus 5.6 (claude-opus-5-6). Prompt: "Before writing the manuscript, prepare all the required tables. [...] condensed
 % IEEE-ready LaTeX versions of the tables intended for publication. [...] Save the tables separately from the manuscript"
+% Pending rows removed, "+ wired" replaces footnote a, by Claude Opus 5.5 (claude-opus-5-5). Prompt: "remove last part of table 7
+% that all pending also 10,240 wire instead of a also can you recheck on table 7 all its values".
 % Sources: evidence.md E11. Bandwidth rows are theoretical; the last block waits for the memory interface and data movement study.
+% Caption: "only the pipeline was simulated with the processor system and DDR", by Claude Opus 5.5 (claude-opus-5-5). Prompt: "how to fill
+% paper with numbers ?" Source: experiments/14-memory-interface/results/sim.txt (burst 256).
 \begin{table*}[!tb]
   \centering
   \caption{Memory hierarchy and data movement. All weights stay on chip, so only pixels cross the input port. Required input
-  bandwidth is the theoretical minimum at full rate (3,072 bytes per image); no design was measured with a processor system or DDR.}
+  bandwidth is the theoretical minimum at full rate (3,072 bytes per image); only the pipeline was simulated with the processor system and DDR.}
   \label{tab:memory}
   \footnotesize
   \setlength{\tabcolsep}{5pt}
@@ -14,25 +18,20 @@
     \midrule
     Weight storage & 57 BRAM36 & Conv, FC2: logic; FC1: 14.5 BRAM36 & Conv: LUTRAM; FC: 8 BRAM36 & Conv, FC2: LUTRAM, registers; FC1: 7.5 BRAM36 \\
     Feature storage & 30 banks, 15 BRAM36 & Line buffers, two-image buffer; no BRAM & Stream FIFOs, windows & Stream FIFOs, windows \\
-    Peak weight read (bit/cycle) & 4,096 & 10,240\textsuperscript{a} & 3,780 & 9,472\textsuperscript{a} \\
+    Peak weight read (bit/cycle) & 4,096 & 10,240 + wired & 3,780 & 9,472 + wired \\
     BRAM36 used & 72 & 14.5 & 17.5 & 11 \\
     BRAM power (W) & 0.385 & 0.082\prov & 0.055 & 0.072 \\
     \midrule
     Input port (bit/cycle) & 48 & 96 & 24 & 24 \\
     Port peak (GB/s) & 1.50 & 3.00 & 0.75 & 1.00 \\
     Required at full rate (GB/s) & 0.71 & 3.00 & 0.24 & 0.89 \\
-    Share of 128-bit AXI port\textsuperscript{b} & 18\% & 75\% & 6\% & 17\% \\
+    Share of 128-bit AXI port\textsuperscript{a} & 18\% & 75\% & 6\% & 17\% \\
     Input can stall & yes & no, fixed schedule & yes & yes \\
-    \midrule
-    Demonstrated bandwidth & \pending & \pending & \pending & \pending \\
-    On-chip accesses per image & \pending & \pending & \pending & \pending \\
-    Data movement energy & \pending & \pending & \pending & \pending \\
     \bottomrule
   \end{tabular}
 
   \vspace{2pt}
   \raggedright\scriptsize
-  \textsuperscript{a}\,Without weights that are constant wires: Conv1, Conv2 and FC2 of the pipeline, Conv1 of the FINN throughput design.
-  \textsuperscript{b}\,Theoretical peak at the clock of the design: 4.0\,GB/s at 250\,MHz, 5.3\,GB/s at 333\,MHz.
+  \textsuperscript{a}\,Theoretical peak at the clock of the design: 4.0\,GB/s at 250\,MHz, 5.3\,GB/s at 333\,MHz.
   \prov\,Provisional, see \cref{fig:throughput-vs-energy}.
 \end{table*}

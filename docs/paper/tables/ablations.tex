@@ -1,16 +1,16 @@
 % AI-written: Claude Opus 5.6 (claude-opus-5-6). Prompt: "Before writing the manuscript, prepare all the required tables. [...] condensed
 % IEEE-ready LaTeX versions of the tables intended for publication. [...] Save the tables separately from the manuscript"
+% DSP packing part (b) dropped by Claude Opus 5.5 (claude-opus-5-5). Prompt: "drop 5b".
 % Sources: evidence.md E8. Track C cells stay \pending until V1_lut_9, V1_split_9 and V1_chain_9 are routed.
 \begin{table}[!htb]
   \centering
-  \caption{Ablation of the two specializations. (a) Zero gating on the $8{\times}8$ baseline, post-route at 100\,MHz; energy covers
-  computation only. (b) DSP packing on a slice of four PEs with nine multipliers each.}
+  \caption{Zero gating on the $8{\times}8$ baseline, post-route at 100\,MHz; energy covers computation only.}
   \label{tab:ablations}
   \footnotesize
   \setlength{\tabcolsep}{4pt}
   \begin{tabular}{@{}lrrr@{}}
     \toprule
-    (a) Zero gating & Off & On & Change \\
+    Zero gating & Off & On & Change \\
     \midrule
     Accumulator updates per image & 2,867,840 & 1,554,645 & $-45.8\%$ \\
     Cycles per image & 80,974 & 80,974 & 0\% \\
@@ -21,14 +21,4 @@
     \bottomrule
   \end{tabular}
 
-  \vspace{4pt}
-  \begin{tabular}{@{}lrrr@{}}
-    \toprule
-    (b) DSP packing & LUT & DSP & WNS (ns) \\
-    \midrule
-    LUT multipliers & \pending & \pending & \pending \\
-    Packed, every product unpacked & \pending & \pending & \pending \\
-    Packed, sums in the DSP cascade & \pending & \pending & \pending \\
-    \bottomrule
-  \end{tabular}
 \end{table}

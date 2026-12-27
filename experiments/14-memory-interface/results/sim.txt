@@ -1,0 +1,14 @@
+address SEG_zynq_ultra_ps_e_0_HP0_DDR_LOW 0x00000000 0x80000000
+address SEG_zynq_ultra_ps_e_0_HP0_DDR_LOW 0x00000000 0x80000000
+address Reg  0x00001000
+address SEG_axi_dma_0_Reg 0x00A0000000 0x0000010000
+address HP0_DDR_LOW  0x80000000
+address HP0_LPS_OCM  0x01000000
+pl_clk0_mhz 249.997498
+MM2S_DMASR 00000000
+S2MM_DMASR 00000000
+HP0 write beats 32; DDR model read-back: 0 of 16 images match
+images 16 outputs 16 bubbles 0 underruns 0
+dma_start_to_first_frame 628 cycles, dma_start_to_first_logits 1269 cycles
+interval 256.0 cycles
+PASS logits written to DDR over HP0: 16 of 16 images match

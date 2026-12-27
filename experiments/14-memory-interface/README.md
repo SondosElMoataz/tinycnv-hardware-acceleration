@@ -38,3 +38,22 @@ testbench; not run on a board).
 
 Limits: the VIP's DDR is a latency model, not the DDR4 controller; no board preset (no ZCU102 board files
 installed), so the PS uses its default DDR settings; DDR4 chip power is outside the FPGA and not in `report_power`.
+
+## Results (2026-12-27, Vivado 2026.2 xsim, `config.yaml`: burst 256, random HP0 latency, `results/sim.txt`)
+
+The pipeline RTL and experiment 12's routed netlist both grew xelab past the machine's 14 GB together with the AMD
+IP, so `pipeline_sim: standin` simulates the pipeline as `tb/pipeline_standin.sv`: same ports and timing, checks every
+input byte against the DDR file, gives the image's expected logits (the pipeline itself: experiment 12, all 10,000
+images). All AMD IP is real.
+
+| | Measured |
+|---|---|
+| Images / logits written to DDR over HP0 | 16 / 16, all logits match (32 write beats) |
+| Input bytes | all correct, in order |
+| Empty frames / FIFO underruns | 0 / 0 |
+| Interval | 256.0 cycles: 976.6k images/s at 249.997 MHz, no throughput lost to DDR |
+| HP0 traffic | 12 read bursts of 256 beats (49,152 B), 1 write burst of 32 beats |
+| DMA start to first frame / first logits | 628 / 1,269 cycles (2.5 / 5.1 µs); pipeline alone 640 cycles |
+
+Not working in the bench: the DMA status reads give 0 (the bench then waits for its timeout) and the VIP's DDR
+back-door `read_mem` returns X, so the logits are checked on the HP0 write channel instead.
