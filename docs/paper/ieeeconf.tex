@@ -70,6 +70,16 @@
 \maketitle
 
 \begin{abstract}
+FPGA accelerators for convolutional neural networks often run all layers on one shared compute array, 
+so while one layer runs, the hardware sized for the others waits. 
+Dataflow frameworks such as \textit{FINN} give each layer its own hardware, 
+but their slowest layer still sets the rate. 
+We propose a layer pipeline for TinyCNV, a quantized image classifier, 
+on the AMD Zynq UltraScale+ ZU9EG, in which every layer has its own hardware 
+and all layers finish an image at the same rate. 
+Each layer uses the FPGA resource that suits it: lookup tables for the first convolutions and DSP slices for the last. 
+The design classifies 976.6k images per second without losing accuracy. 
+It is 3.4x faster than the fastest FINN build and uses 2.8x less energy per image.
 \end{abstract}
 
 \section{Introduction}
