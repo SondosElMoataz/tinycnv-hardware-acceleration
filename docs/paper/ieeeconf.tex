@@ -189,10 +189,37 @@ A chain covers the $3{\times}3$ taps of one input channel, for two output channe
 \section{Results}
 \label{sec:results}
 
+\Cref{tab:gpu-rtl-finn} compares the Tesla T4 with the FPGA designs. GPU power is board power. FPGA power is the
+on-chip power of the routed design on the xczu9eg-ffvb1156-2-e, from simulated activity while images stream back to
+back. Energy per image is power divided by images/s. Ours was simulated on all 10,000 test images and
+its logits equal the integer reference; the other FPGA designs match the reference on the images simulated.
+
+\begin{table}[!htb]
+  \centering
+  \caption{GPU, RTL and FINN. $^*$Integer reference on the 10,000 test images.}
+  \label{tab:gpu-rtl-finn}
+  \footnotesize
+  \setlength{\tabcolsep}{1.6pt}
+  \begin{tabular}{@{}llrrrrr@{}}
+    \toprule
+    Design & Batch & Top-1 & Latency & Images/s & W & $\mu$J/img \\
+    \midrule
+    GPU T4 FP32 & 1 & \textbf{83.74\%} & 533\,$\mu$s & 1.6k & 28.7 & 17,810 \\
+    GPU T4 FP32 & 64 & \textbf{83.74\%} & 11\,$\mu$s & 77.9k & 51.6 & 670 \\
+    GPU T4 W4A4 & 1 & 81.63\% & 10\,ms & 0.1k & 30.8 & 318,340 \\
+    GPU T4 W4A4 & 64 & 81.53\% & 158\,$\mu$s & 6.2k & 34.7 & 5,640 \\
+    Baseline $8{\times}8$ RTL & 1 & 81.62\%$^*$ & 810\,$\mu$s & 1.2k & 0.72 & 585 \\
+    \textbf{Ours} & stream & 81.62\% & \textbf{2.56\,$\mu$s} & \textbf{976.6k} & 9.12 & \textbf{9.34} \\
+    FINN, 250\,MHz & stream & 81.62\%$^*$ & 12.9\,$\mu$s & 216.1k & 5.71 & 26.4 \\
+    FINN, 333\,MHz & stream & 81.62\%$^*$ & 6.69\,$\mu$s & 288.1k & 7.41 & 25.7 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
 \begin{table}[!htb]
   \centering
   \caption{Modeled designs, one per design step, each adding to the one above. Cycles per image; images/s at
-  100\,MHz. Bold: best in each column.}
+  100\,MHz.}
   \label{tab:modeled-designs}
   \footnotesize
   \setlength{\tabcolsep}{2.5pt}
@@ -227,10 +254,35 @@ A chain covers the $3{\times}3$ taps of one input channel, for two output channe
     Generic $8{\times}8$ array & 100 & 80,974 & 1.2k & 0 & 10.7k & 0.72 & 585 \\
     Single shared array & 250 & 1,078 & 231.9k & 1,152 & 33.0k & 3.19 & 13.8 \\
     FINN, fastest folding & 250 & 1,157 & 216.1k & 755 & 58.1k & & \\
-    \textbf{Layer pipeline} & 250 & \textbf{256} & \textbf{976.6k} & 1,152 & 153.7k & 9.12 & \textbf{9.34} \\
+    \textbf{Ours} & 250 & \textbf{256} & \textbf{976.6k} & 1,152 & 153.7k & 9.12 & \textbf{9.34} \\
     \bottomrule
   \end{tabular}
 \end{table}
+
+\begin{table}[!htb]
+  \centering
+  \caption{FINN builds on the xczu9eg-ffvb1156-2-e (post-route). Interval and latency in cycles from RTL
+  simulation; energy is power divided by images/s.}
+  \label{tab:finn-builds}
+  \footnotesize
+  \setlength{\tabcolsep}{1.4pt}
+  \begin{tabular}{@{}lrrrrrrrr@{}}
+    \toprule
+    Folding & MHz & Interval & Latency & Images/s & DSP & LUT & W & $\mu$J/img \\
+    \midrule
+    Fewest resources & 250 & 3,142 & 6,822 & 79.6k & \textbf{255} & \textbf{24.7k} & \textbf{2.98} & 37.4 \\
+    Highest throughput & 333 & \textbf{1,157} & \textbf{2,231} & \textbf{288.1k} & 770 & 59.2k & 7.41 & \textbf{25.7} \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{figure}[!htb]
+  \centering
+  \input{figures/cycles_per_layer_finn_vs_layer_pipeline}
+  \caption{Busy cycles per image of each layer: FINN at its highest-throughput folding and ours.
+  Dashed: the interval of each design. FINN's interval is set by the Conv1 input window generator (1,158 cycles).}
+  \label{fig:cycles-per-layer-finn-vs-layer-pipeline}
+\end{figure}
 
 \section{Conclusion}
 \label{sec:conclusion}
