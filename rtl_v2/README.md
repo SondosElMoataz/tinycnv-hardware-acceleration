@@ -89,8 +89,8 @@ With 16 GB of memory use the [low-memory run](../optional/rtl_v2_lowmem/README.m
 ## Limits
 
 - All 16 images and the reset cases ran on the RTL with Verilator; the routed netlist ran three images in XSim, with their logits checked.
-- **The DSP packing ablation is pending.** 4,608 multipliers in 1,152 DSPs are measured, but no version without packing has been implemented. The
-  [V1 runs](../experiments/synthesis/README.md#dsp-packing-ablation-pending) are prepared for that.
+- The [DSP packing ablation](../experiments/synthesis/README.md#dsp-packing-ablation) covers one block of four PEs, not the accelerator: a complete array with one DSP per
+  product needs 4,608 DSPs and does not fit the chip.
 - The layer registers of the array have a four-cycle timing exception: they change at least six cycles before `start_i`.
 - The feature-map borders rely on block RAM starting at zero, which the bitstream provides.
 - Implementation is out of context: no processor system, AXI or board I/O. The host must supply up to 48 bits per cycle.

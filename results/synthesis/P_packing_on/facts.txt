@@ -1,0 +1,14 @@
+vivado 2026.2
+period_ns 4.0
+wns_ns 1.106
+whs_ns 0.039
+lut 824
+lut_memory 510
+ff 1423
+carry 36
+bram36 0
+dsp 36
+dsp_chained 32
+dsp_pipelined 36
+dsp_preadder 36
+routing_errors 0

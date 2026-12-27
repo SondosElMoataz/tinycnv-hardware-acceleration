@@ -38,7 +38,7 @@ module tb_array_slice;
         .read_slot_i(read_slot), .read_col_i(read_col), .valid_o(valid_o), .sum_o(sum)
     );
 
-    always #5 clk = ~clk;
+    always #2 clk = ~clk;  // 4 ns, the period of the implementations: recorded activity sets the power
 
     string dir;
     int stimulus, answers, tiles, steps, status;
@@ -71,6 +71,9 @@ module tb_array_slice;
         answers = $fopen({dir, "/expected.txt"}, "r");
         if (stimulus == 0 || answers == 0) $fatal(1, "missing vectors in %s", dir);
         status = $fscanf(stimulus, "%d %d\n", tiles, steps);
+`ifdef NETLIST
+        #200;  // global set/reset of a netlist
+`endif
         repeat (4) @(negedge clk);
         fork
             begin

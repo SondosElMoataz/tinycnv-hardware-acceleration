@@ -52,7 +52,7 @@ Model and quantization settings are defined in [configs/model.yaml](configs/mode
 | Model, integer reference, `.hex` and QONNX exports | Done | [Results](results/seed42-v1), [artifacts](artifacts/seed42-v1) |
 | Workload analysis, Roofline, GPU benchmark | Done | [Report](docs/first-milestone/first_milestone_report.pdf), [GPU results](results/gpu) |
 | Baseline RTL, 8x8 array | Done, measured | [results/rtl](results/rtl) |
-| RTL V2, 16x8x36 array with DSP packing | Done, measured; **DSP packing ablation pending** | [results/rtl_v2](results/rtl_v2/4ns/results.json) |
+| RTL V2, 16x8x36 array with DSP packing | Done, measured; [DSP packing ablation](experiments/synthesis/README.md#dsp-packing-ablation) done on one block | [results/rtl_v2](results/rtl_v2/4ns/results.json) |
 | Dataflow exploration | Dataflow settled; array size open between two designs | [Calibration](results/timeloop/explore/calibration.md) |
 | FINN accelerator | Two designs routed, verified and measured | [Results](finn/README.md#implemented-designs), [plan](docs/FINN_PLAN.md) |
 | Three-way comparison | Done | [results/comparison.md](results/comparison.md) |

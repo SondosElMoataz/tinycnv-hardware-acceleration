@@ -2,9 +2,9 @@
 """Vivado experiments for the designs of timeloop/scripts/explore.py and open_search.py. Standard library only.
 
   run.py list                     every run, and whether it is finished
-  run.py simulate [--only RE]     functional check of each distinct module (iverilog, or --simulator verilator)
+  run.py simulate [--only RE]     functional check of each distinct module (iverilog, or --simulator verilator or xsim)
   run.py synth    [--only RE]     Vivado implementation; finished runs are skipped, so it can be interrupted
-  run.py power    [--only RE]     V4: netlist simulation with real Conv2 activity, then post-route power
+  run.py power    [--only RE]     V4, P: netlist simulation with real Conv2 activity, then post-route power
   run.py collect                  results/synthesis/summary.md and results.csv
   run.py package                  dist/synthesis.tar.gz with everything the Vivado machine needs, and its checksum
 
@@ -32,7 +32,7 @@ import plans
 VIVADO = "2026.2"  # one version for all runs, so that they can be compared
 ROOT = HERE.parents[1]
 BUILD, RESULTS = ROOT / "build/synthesis", ROOT / "results/synthesis"
-STYLES = ("lut", "split", "chain")
+STYLES = ("lut", "split", "chain", "unpacked")
 
 
 def pe(style, lanes, period, rows=2, cols=2, drains=1, pipe=1, gate=0):
@@ -53,7 +53,11 @@ def runs():
     shortlist = json.loads((ROOT / "results/timeloop/explore/shortlist.json").read_text())
     # The array module accumulates in the PEs; other dataflows add along a PE chain into banks and need their own module.
     shortlist = [d for d in shortlist if d["role"] == "candidate" and d["config"]["dataflow"] == "os"]
-    out = {f"V1_{style}_9": pe(style, 9, 4.0) for style in STYLES}
+    out = {f"V1_{style}_9": pe(style, 9, 4.0) for style in STYLES[:3]}
+    # DSP packing ablation: the packed cell of RTL V2 with its lanes and slots, against one DSP per product.
+    for name, style in (("on", "chain"), ("off", "unpacked")):
+        out[f"P_packing_{name}"] = pe(style, 36, 4.0)
+        out[f"P_packing_{name}"]["generics"]["SLOTS"] = 16
     for lanes in sorted({d["config"]["lanes"] for d in shortlist} - {9}):
         out[f"V2_chain_{lanes}"] = pe("chain", lanes, 4.0)
     for d in shortlist:
@@ -76,6 +80,12 @@ def call(command, log, **kwargs):
     log.parent.mkdir(parents=True, exist_ok=True)
     with log.open("w") as handle:
         return subprocess.run([shutil.which(command[0]) or str(command[0]), *map(str, command[1:])], stdout=handle, stderr=subprocess.STDOUT, check=False, **kwargs).returncode
+
+
+def retain(report, name):
+    """Copy a text report into the results without this machine's name and paths."""
+    text = re.sub(r"(?m)^\| Host .*\n", "", report.read_text().replace(f"{ROOT}/", ""))
+    (RESULTS / name / report.name).write_text(text)
 
 
 def make_vectors(out, kind, g, tiles):
@@ -116,6 +126,11 @@ def simulate_module(label, top, g, simulator):
         code = call(["verilator", "--binary", "--timing", "-Wno-fatal", "--top-module", bench, *(f"-G{k}={v}" for k, v in g.items()),
                      "--Mdir", folder / "obj", *sources], folder / "compile.log")
         command = [folder / f"obj/V{bench}"]
+    elif simulator == "xsim":
+        folder.mkdir(parents=True, exist_ok=True)
+        code = (call(["xvlog", "-sv", *sources], folder / "compile.log", cwd=folder)
+                or call(["xelab", "-relax", bench, *(a for k, v in g.items() for a in ("-generic_top", f"{k}={v}")), "-s", "rtl"], folder / "elaborate.log", cwd=folder))
+        command = ["xsim", "rtl", "-R"]
     else:
         code = call(["iverilog", "-g2012", "-Wall", "-Wno-timescale", "-s", bench, *(f"-P{bench}.{k}={v}" for k, v in g.items()),
                      "-o", folder / "sim.vvp", *sources], folder / "compile.log")
@@ -128,7 +143,7 @@ def simulate_module(label, top, g, simulator):
         if kind != "windows":
             make_vectors(folder, kind, g, 18)
         log = folder / f"{kind}.log"
-        code = call([*command, f"+DIR={folder}"], log)
+        code = call([*command, *(["-testplusarg", f"DIR={folder}"] if simulator == "xsim" else [f"+DIR={folder}"])], log, cwd=folder)
         detail = next((line for line in log.read_text().splitlines() if "PASS" in line or "FATAL" in line), "no result")
         ok = code == 0 and detail.startswith("PASS")
         results.append([label, kind, detail if ok else f"FAIL {detail}"])
@@ -184,14 +199,14 @@ def synth(selected):
             continue
         (RESULTS / name).mkdir(parents=True, exist_ok=True)
         for report in (*work.glob("*.rpt"), work / "facts.txt"):
-            shutil.copy(report, RESULTS / name)
+            retain(report, name)
     return failed
 
 
 def power(selected):
     failed = []
     for name, run in selected.items():
-        if not name.startswith("V4_") or (RESULTS / name / "power.rpt").is_file():
+        if not name.startswith(("V4_", "P_")) or (RESULTS / name / "power.rpt").is_file():
             continue
         work = BUILD / name
         if not (work / "post_route.dcp").is_file():
@@ -203,12 +218,14 @@ def power(selected):
         g = run["generics"]
         make_vectors(sim, "conv2", g, 256 // (g["SLOTS"] // 2 * g["COLS"]))  # every pixel of Conv2 once
         glbl = Path(shutil.which("vivado")).resolve().parents[1] / "data/verilog/src/glbl.v"
-        defines = [a for k in ("ROWS", "COLS", "LANES", "SLOTS", "DRAINS", "PIPE") for a in ("-generic_top", f"{k}={g[k]}")]
+        # xsim renames a top module with overridden parameters, and the activity is logged by path: set the defaults instead.
+        bench = re.sub(r"(parameter (?:int|bit) (\w+) = )\d+", lambda m, g=g: f"{m[1]}{g[m[2]]}", (HERE / "tb/tb_array_slice.sv").read_text())
+        (sim / "tb_array_slice.sv").write_text(bench)
         steps = [
             (["vivado", "-mode", "batch", "-nojournal", "-nolog", "-source", HERE / "tcl/netlist.tcl", "-tclargs", work], ROOT),
             (["xvlog", work / "funcsim.v", glbl], sim),
-            (["xvlog", "-sv", "-d", "NETLIST", HERE / "tb/tb_array_slice.sv"], sim),
-            (["xelab", "tb_array_slice", "glbl", "-L", "unisims_ver", "-L", "secureip", "-debug", "typical", *defines, "-s", "net"], sim),
+            (["xvlog", "-sv", "-d", "NETLIST", sim / "tb_array_slice.sv"], sim),
+            (["xelab", "tb_array_slice", "glbl", "-L", "unisims_ver", "-L", "secureip", "-debug", "typical", "-s", "net"], sim),
             (["env", f"SAIF={sim / 'net.saif'}", "xsim", "net", "-testplusarg", f"DIR={sim}", "-tclbatch", HERE / "tcl/saif.tcl"], sim),
             (["vivado", "-mode", "batch", "-nojournal", "-nolog", "-source", HERE / "tcl/power.tcl", "-tclargs", work, sim / "net.saif"], ROOT)]
         for i, (command, cwd) in enumerate(steps):
@@ -219,7 +236,7 @@ def power(selected):
                 break
         else:
             for report in work.glob("power*.rpt"):
-                shutil.copy(report, RESULTS / name)
+                retain(report, name)
     return failed
 
 
@@ -230,15 +247,15 @@ def expected_dsps(g):
         return d.cells * d.lanes, d.cells * (d.lanes - -(-d.lanes // d.plan["chain"]))
     if g["STYLE"] == 0:
         return 0, 0
-    groups = g["ROWS"] * g["COLS"] // 4
-    return groups * g["LANES"], groups * (g["LANES"] - -(-g["LANES"] // 9)) if g["STYLE"] == 2 else 0
+    groups = g["ROWS"] * g["COLS"] // 4 * (4 if g["STYLE"] == 3 else 1)
+    return groups * g["LANES"], groups * (g["LANES"] - -(-g["LANES"] // 9)) if g["STYLE"] >= 2 else 0
 
 
 def predicted_pe_luts(g):
     """The model's LUTs per PE (fpga_model.resources, explore.cascade_pe) without input skew, which sits at the array edge here."""
     lanes, slots = g["LANES"], g["SLOTS"] // 2
     store = 18 + 18 * -(-slots // 4) + 4
-    if g["STYLE"] == 2:
+    if g["STYLE"] >= 2:
         chains = -(-lanes // 9)
         return chains * 11 + (chains - 1) * 13 + store
     return lanes * (22 if g["STYLE"] == 0 else 6) + (lanes - 1) * 10 + store
@@ -344,7 +361,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("command", choices=["list", "simulate", "synth", "power", "collect", "package"])
     parser.add_argument("--only", default=".", help="regular expression on the run name")
-    parser.add_argument("--simulator", choices=["iverilog", "verilator"], default="iverilog")
+    parser.add_argument("--simulator", choices=["iverilog", "verilator", "xsim"], default="iverilog")
     parser.add_argument("--jobs", type=int, default=2, help="simulations at a time")
     parser.add_argument("--any-version", action="store_true", help=f"accept another Vivado version than {VIVADO}")
     args = parser.parse_args()

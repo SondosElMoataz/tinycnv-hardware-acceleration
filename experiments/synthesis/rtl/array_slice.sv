@@ -1,5 +1,6 @@
 // ROWS x COLS output-stationary PEs built from pe_group. Weights are broadcast along rows and activations along columns;
 // the chain skew sits once at the array edge. DRAINS outputs per row are read through column multiplexers.
+// STYLE 0 to 2 are those of pe_group; 3 is STYLE 2 with one DSP per product (pe_group_unpacked).
 // PIPE adds register stages to every broadcast and drain address, so placement can split long wires.
 module array_slice #(
     parameter int ROWS = 2,
@@ -44,11 +45,11 @@ module array_slice #(
     logic [ROWS*LANES*4-1:0] weight_s;
     logic [COLS*LANES*4-1:0] act_s;
     for (genvar r = 0; r < ROWS; r++) begin : g_weight
-        skew #(.LANES(LANES), .WIDTH(4), .ENABLE(STYLE == 2)) u_skew (
+        skew #(.LANES(LANES), .WIDTH(4), .ENABLE(STYLE >= 2)) u_skew (
             .clk_i(clk_i), .data_i(weight[r*LANES*4 +: LANES*4]), .data_o(weight_s[r*LANES*4 +: LANES*4]));
     end
     for (genvar c = 0; c < COLS; c++) begin : g_act
-        skew #(.LANES(LANES), .WIDTH(4), .ENABLE(STYLE == 2)) u_skew (
+        skew #(.LANES(LANES), .WIDTH(4), .ENABLE(STYLE >= 2)) u_skew (
             .clk_i(clk_i), .data_i(act[c*LANES*4 +: LANES*4]), .data_o(act_s[c*LANES*4 +: LANES*4]));
     end
 
@@ -57,10 +58,17 @@ module array_slice #(
     for (genvar r = 0; r < ROWS/2; r++) begin : g_row
         for (genvar c = 0; c < COLS/2; c++) begin : g_col
             logic [71:0] out;
-            pe_group #(.STYLE(STYLE), .LANES(LANES), .SLOTS(SLOTS), .GATE(GATE)) u_pe (
-                .clk_i(clk_i), .valid_i(valid), .first_i(first), .scale_i(1'b0), .slot_i(slot),
-                .weight_i(weight_s[r*2*LANES*4 +: 2*LANES*4]), .act_i(act_s[c*2*LANES*4 +: 2*LANES*4]),
-                .read_slot_i(read_slot), .valid_o(done[r*(COLS/2)+c]), .sum_o(out));
+            if (STYLE == 3) begin : g_unpacked
+                pe_group_unpacked #(.LANES(LANES), .SLOTS(SLOTS)) u_pe (
+                    .clk_i(clk_i), .valid_i(valid), .first_i(first), .scale_i(1'b0), .slot_i(slot),
+                    .weight_i(weight_s[r*2*LANES*4 +: 2*LANES*4]), .act_i(act_s[c*2*LANES*4 +: 2*LANES*4]),
+                    .read_slot_i(read_slot), .valid_o(done[r*(COLS/2)+c]), .sum_o(out));
+            end else begin : g_group
+                pe_group #(.STYLE(STYLE), .LANES(LANES), .SLOTS(SLOTS), .GATE(GATE)) u_pe (
+                    .clk_i(clk_i), .valid_i(valid), .first_i(first), .scale_i(1'b0), .slot_i(slot),
+                    .weight_i(weight_s[r*2*LANES*4 +: 2*LANES*4]), .act_i(act_s[c*2*LANES*4 +: 2*LANES*4]),
+                    .read_slot_i(read_slot), .valid_o(done[r*(COLS/2)+c]), .sum_o(out));
+            end
             assign sums[(2*r*COLS + 2*c)*18 +: 36] = out[35:0];
             assign sums[((2*r+1)*COLS + 2*c)*18 +: 36] = out[71:36];
         end
