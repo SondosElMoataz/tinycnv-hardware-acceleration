@@ -20,9 +20,6 @@
 \providecommand{\BIBdecl}{\relax}
 \BIBdecl
 
-\bibitem{krizhevsky2009cifar}
-A.~Krizhevsky, ``Learning multiple layers of features from tiny images,'' University of Toronto, Tech. Rep., 2009.
-
 \bibitem{amd2025ds891}
 \BIBentryALTinterwordspacing
 {AMD}, \emph{Zynq {UltraScale+} {MPSoC} Data Sheet: Overview}, AMD, {DS891}. [Online]. Available: \url{https://docs.amd.com/v/u/en-US/ds891-zynq-ultrascale-plus-overview}
@@ -66,16 +63,19 @@ Y.~Umuroglu, Y.~Akhauri, N.~J. Fraser, and M.~Blott, ``{LogicNets}: Co-designed 
 \bibitem{petrica2020memory}
 L.~Petrica \emph{et~al.}, ``Memory-efficient dataflow inference for deep {CNNs} on {FPGA},'' in \emph{Proc. Int. Conf. Field-Programmable Technology (FPT)}, 2020.
 
-\bibitem{amd2025ug907}
-\BIBentryALTinterwordspacing
-{AMD}, \emph{{Vivado} Design Suite User Guide: Power Analysis and Optimization}, AMD, {UG907}. [Online]. Available: \url{https://docs.amd.com/r/en-US/ug907-vivado-power-analysis-optimization}
-\BIBentrySTDinterwordspacing
-
 \bibitem{umuroglu2017finn}
 Y.~Umuroglu, N.~J. Fraser, G.~Gambardella, M.~Blott, P.~Leong \emph{et~al.}, ``{FINN}: A framework for fast, scalable binarized neural network inference,'' in \emph{Proc. ACM/SIGDA Int. Symp. Field-Programmable Gate Arrays (FPGA)}, 2017.
 
 \bibitem{blott2018finnr}
 M.~Blott, T.~B. Preu{\ss}er, N.~J. Fraser, G.~Gambardella, K.~O'Brien \emph{et~al.}, ``{FINN-R}: An end-to-end deep-learning framework for fast exploration of quantized neural networks,'' \emph{ACM Trans. Reconfigurable Technol. Syst.}, 2018.
+
+\bibitem{amd2025ug907}
+\BIBentryALTinterwordspacing
+{AMD}, \emph{{Vivado} Design Suite User Guide: Power Analysis and Optimization}, AMD, {UG907}. [Online]. Available: \url{https://docs.amd.com/r/en-US/ug907-vivado-power-analysis-optimization}
+\BIBentrySTDinterwordspacing
+
+\bibitem{krizhevsky2009cifar}
+A.~Krizhevsky, ``Learning multiple layers of features from tiny images,'' University of Toronto, Tech. Rep., 2009.
 
 \bibitem{brevitas}
 \BIBentryALTinterwordspacing

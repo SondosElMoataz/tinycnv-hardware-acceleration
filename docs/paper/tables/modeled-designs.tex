@@ -24,9 +24,9 @@
     07 & Several arrays per stage & A & 384 & 260.4k & 2,368 & -- & -- & Conv2, Conv3 limit & Conv1: 4 copies \\
     08 & $2{\times}2$ products per DSP & A & 384 & 260.4k & 2,368 & 110k\textsuperscript{a} & 269 & Fits a DSP48E2 & Built, chain of 9 \\
     09 & Fixed-weight layers in LUTs & S, A & 128 & 781.3k & 2,496 & 183k & 314 & LUT/MAC 6.2--12.4, not 35.1 & Built at 256 cycles \\
-    10 & Shared line buffers & A & 128 & 781.3k & 2,496 & 183k & 42 & Ping-pong needs 88 BRAM36 & Row ring built \\
+    10 & Shared line buffers & A & 128 & 781.3k & 2,496 & 183k & 42 & Ping-pong needs 88 BRAM36 & Line buffers built \\
     \midrule
-    11 & Layer-reused array (RTL V2) & R, P & 1,078 & 231.9k & 1,152 & 33.0k & 72 & 250\,MHz, latency 1,584 & Built \\
+    11 & Layer-reused array & R, P & 1,078 & 231.9k & 1,152 & 33.0k & 72 & 250\,MHz, latency 1,584 & Built \\
     12 & Layer pipeline & R, P & 256 & 976.6k & 1,152 & 153.7k & 14.5 & 250\,MHz, latency 640 & Built \\
     13 & FINN, resource match & R, P & 3,142 & 79.6k & 255 & 24.7k & 17.5 & 250\,MHz, latency 6,822 & Built \\
        & FINN, throughput match & R, P & 1,157 & 288.1k & 770 & 59.2k & 11 & 333\,MHz, latency 2,231 & Built \\

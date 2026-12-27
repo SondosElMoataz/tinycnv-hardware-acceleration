@@ -1,0 +1,25 @@
+# AI-written: Claude Opus 5.5 (claude-opus-5-5). Prompt: "yes start new experiment with AXI DMA, FIFO ... make sure AXI DMA and fifo simulated as same as chip"
+# Experiment 12's layer pipeline fed from DDR: Zynq PS (HP0 port, DDR) -> AXI DMA MM2S -> AXIS data FIFO -> 128-to-96 bit
+# framer -> pipeline -> 2 beats of logits -> AXIS data FIFO -> AXI DMA S2MM -> DDR. The DMA, FIFOs, SmartConnects and
+# PS are AMD IP (the same RTL as on the chip); in simulation the PS is its VIP (DDR model with latency profiles).
+#   uv run --locked --extra cpu python experiments/14-memory-interface/run.py experiments/14-memory-interface/config.yaml generate sim
+#   uv run --locked --extra cpu python experiments/14-memory-interface/run.py experiments/14-memory-interface/config.yaml implement
+clock_mhz: 250                  # PS pl_clk0, as experiment 12
+images: 16                      # artifacts/seed42-v1/hw/<i>_pixels.hex
+hw: artifacts/seed42-v1/hw
+exp12_build: build/exp12/pipeline   # net_pkg.sv, wired_tops.sv, fc1_rom.hex (run.py of experiment 12: pipeline_generate)
+pipeline_sim: standin          # xsim: standin = tb/pipeline_standin.sv (same ports and timing, checks the bytes);
+                                # netlist = exp 12 routed (with the AMD IP it needed more than 13 GB to elaborate)
+pipeline_netlist: build/exp12/pipeline/power/netlist.v
+build: build/exp14
+output: experiments/14-memory-interface/results
+dma:
+  burst_beats: 256              # MM2S / S2MM burst size (16..256 beats of 128 bits)
+  register_base: 0xA0000000     # AXI DMA registers on M_AXI_HPM0_FPD
+ddr:
+  images_addr: 0x00000000       # input images, HWC bytes, one image after another
+  logits_addr: 0x01000000       # 32 bytes per image: ten signed 24-bit logits, then 16 zero bits
+  latency: 3                    # VIP HP0 read/write latency profile: 0 best, 1 average, 2 worst, 3 random
+fifo:
+  in_depth: 512                 # 128-bit words; one image is 192
+  out_depth: 16

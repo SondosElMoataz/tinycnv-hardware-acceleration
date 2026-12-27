@@ -10,10 +10,10 @@
   \setlength{\tabcolsep}{5pt}
   \begin{tabular}{@{}l>{\raggedright\arraybackslash}p{0.17\textwidth}>{\raggedright\arraybackslash}p{0.2\textwidth}>{\raggedright\arraybackslash}p{0.17\textwidth}>{\raggedright\arraybackslash}p{0.17\textwidth}@{}}
     \toprule
-    & Layer-reused (RTL V2) & Layer pipeline (exp.~12) & FINN, resource & FINN, throughput \\
+    & Layer-reused array & Layer pipeline & FINN, resource & FINN, throughput \\
     \midrule
     Weight storage & 57 BRAM36 & Conv, FC2: logic; FC1: 14.5 BRAM36 & Conv: LUTRAM; FC: 8 BRAM36 & Conv, FC2: LUTRAM, registers; FC1: 7.5 BRAM36 \\
-    Feature storage & 30 banks, 15 BRAM36 & Row rings, two-image buffer; no BRAM & Stream FIFOs, windows & Stream FIFOs, windows \\
+    Feature storage & 30 banks, 15 BRAM36 & Line buffers, two-image buffer; no BRAM & Stream FIFOs, windows & Stream FIFOs, windows \\
     Peak weight read (bit/cycle) & 4,096 & 10,240\textsuperscript{a} & 3,780 & 9,472\textsuperscript{a} \\
     BRAM36 used & 72 & 14.5 & 17.5 & 11 \\
     BRAM power (W) & 0.385 & 0.082\prov & 0.055 & 0.072 \\

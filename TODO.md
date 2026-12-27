@@ -40,9 +40,10 @@
 - [x] RTL accuracy on the full 10,000 test images (experiment 12: 81.62 %, logits equal the reference)
 - [x] FINN SAIF power (e12_max: 5.71 W, 26.4 µJ/img)
 - [x] Fill the 3-way table (GPU / RTL / FINN)
-- [-] Plots for the paper (throughput vs energy not added)
+- [-] Supporting plots for the 3-way results table (spec asks for "supporting analysis and plots")
 
 ## Final deliverables
 - [-] IEEE paper, 6–8 pages (3 pages, text sections empty)
+  - [ ] Ablation section: zero-gating on/off, packing on/off
 - [ ] Clean, reproducible Git repo (commit FINN patch and Sondos's results)
 - [ ] Defense / demo

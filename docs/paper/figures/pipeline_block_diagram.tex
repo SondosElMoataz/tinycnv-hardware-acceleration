@@ -1,0 +1,34 @@
+% AI-written: Claude Opus 5.5 (claude-opus-5-5). Prompt: "can you set fig 5 ater 2.2.3 and draw another figure for 2.2.4 for Layer Pipeine"
+% Layer pipeline (experiment 12), same style as rtl_v2_block_diagram.tex. Sources: experiments/12-pipeline-rtl/rtl/pipeline_top.sv,
+% pipeline.sv; BRAM and DSP counts from experiments/12-pipeline-rtl/README.md. Arrows: bus width in bits.
+% Window widths: Conv1 4 x 27 x 8 = 864, Conv2 144 x 4 = 576, Conv3 2 columns x 36 lanes x 4 = 288; FC1 ROM word 1,024; logits 10 x 24.
+\begin{tikzpicture}[
+    font=\scriptsize, >=latex,
+    block/.style={draw=black!70, rounded corners=1pt, minimum height=0.85cm, align=center, inner sep=2pt},
+    mem/.style={block, fill=black!7},
+    lut/.style={block, fill=blue!10},
+    dsp/.style={block, fill=orange!22},
+    bits/.style={inner sep=1pt, text=black!60, align=center},
+]
+\node[mem, minimum width=1.3cm] (lb1) at (0,0) {\textbf{Line buffer}\\4 rows};
+\node[lut, minimum width=1.6cm] (c1) at (2.15,0) {\textbf{Conv1}\\4 wired copies};
+\node[mem, minimum width=1.3cm] (lb2) at (4.3,0) {\textbf{Line buffer}\\4 rows};
+\node[lut, minimum width=1.6cm] (c2) at (6.45,0) {\textbf{Conv2}\\1 wired copy};
+
+\node[mem, minimum width=1.6cm] (buf) at (6.45,-1.65) {\textbf{Two-image}\\\textbf{buffer}};
+\node[dsp, minimum width=1.6cm] (c3) at (4.3,-1.65) {\textbf{Conv3}\\$32\times$ 36 DSP};
+\node[lut, minimum width=1.6cm] (f1) at (2.15,-1.65) {\textbf{FC1}\\256 LUT MACs};
+\node[mem, minimum width=1.6cm] (w1) at (2.15,-3.1) {\textbf{FC1 weights}\\14.5 BRAM36};
+\node[lut, minimum width=1.3cm] (f2) at (0,-1.65) {\textbf{FC2}\\wired};
+
+\draw[<-] (lb1.north) -- ++(0,0.35) node[bits, above] {pixels, 96};
+\draw[->] (lb1) -- node[bits, above] {864} (c1);
+\draw[->] (c1) -- node[bits, above] {128} (lb2);
+\draw[->] (lb2) -- node[bits, above] {576} (c2);
+\draw[->] (c2) -- node[bits, right] {128} (buf);
+\draw[->] (buf) -- node[bits, above] {288} (c3);
+\draw[->] (c3) -- node[bits, above] {256} (f1);
+\draw[->] (w1) -- node[bits, right] {1,024} (f1);
+\draw[->] (f1) -- node[bits, above] {256} (f2);
+\draw[->] (f2.south) -- ++(0,-0.35) node[bits, below] {logits, 240};
+\end{tikzpicture}

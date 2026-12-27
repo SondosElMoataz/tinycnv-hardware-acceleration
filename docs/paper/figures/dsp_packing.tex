@@ -6,6 +6,7 @@
 % Corrected by Claude Opus 5.6 (claude-opus-5-6). Prompt: "Correct the DSP packing sign-extension representation." Bits 4-21 of A+D
 % extend the sign of w0, and a negative w0 borrows one from the w1 field; likewise between the fields of P, whose top bits extend
 % the sign of w1a1. The unpacking step returns each borrow as a carry.
+% Cascade row removed by Claude Opus 5.5 (claude-opus-5-5). Prompt: "for fig4 we can keep the top or the botton only diagrams not both".
 \begin{tikzpicture}[font=\scriptsize, >=latex]
 \def\u{0.152}   % cm per bit; bit b spans x = (47-b)*u .. (48-b)*u
 % \field{low bit}{high bit}{y}{label}{fill}
@@ -29,19 +30,4 @@
 \field{11}{21}{-1.25}{$w_0a_1$}{green!15} \field{0}{10}{-1.25}{$w_0a_0$}{green!15}
 \foreach \b in {0,11,22,33} \node[below, inner sep=1pt, text=black!60] at ({(48-\b)*\u},-1.25) {\b};
 
-% Cascade of nine lanes, unpacked once.
-\begin{scope}[yshift=-2.45cm,
-    dsp/.style={draw=black!70, fill=green!10, rounded corners=1pt, minimum width=0.78cm, minimum height=0.5cm,
-                align=center, inner sep=1pt}]
-  \node[dsp] (d1) at (0.45,0) {DSP 1};
-  \node[dsp] (d2) at (1.55,0) {DSP 2};
-  \node (dd) at (2.5,0) {$\cdots$};
-  \node[dsp] (d9) at (3.45,0) {DSP 9};
-  \draw[->] (d1) -- (d2); \draw[->] (d2) -- (dd); \draw[->] (dd) -- (d9);
-  \node[above=0pt of d1.north east, xshift=0.15cm, text=black!60] {cascade (PCOUT$\to$PCIN)};
-  \node[draw=black!70, rounded corners=1pt, align=center, inner sep=2pt] (un) at (5.05,0)
-    {unpack once\\4 fields + borrow};
-  \draw[->] (d9) -- (un);
-  \draw[->] (un) -- ++(1.05,0) node[right, align=left] {4 sums\\of 9 MACs};
-\end{scope}
 \end{tikzpicture}

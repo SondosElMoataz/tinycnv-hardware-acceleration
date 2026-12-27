@@ -1,10 +1,10 @@
 % AI-written: Claude Opus 5.6 (claude-opus-5-6). Prompt: "Before writing the manuscript, prepare all the required tables. [...] condensed
 % IEEE-ready LaTeX versions of the tables intended for publication. [...] Save the tables separately from the manuscript"
+% Caption shortened by Claude Opus 5.5 (claude-opus-5-5). Prompt: "same for table 3 ... move parts of description into paragraph".
 % Sources: evidence.md E9. New table.
 \begin{table}[!htb]
   \centering
-  \caption{Folding of the two FINN designs. Cycles are FINN's estimate per matrix unit; LUT, DSP and BRAM36 are post-route and include the
-  weight memory of the unit. Other: padding, window generators, thresholds, pooling, FIFOs and width converters.}
+  \caption{Folding of the two FINN designs. Other: padding, window generators, thresholds, pooling and FIFOs.}
   \label{tab:finn-folding}
   \footnotesize
   \setlength{\tabcolsep}{4pt}
@@ -27,12 +27,9 @@
     Conv3 & $32{\times}32$ & 1,152 & 19,524 & 256 & 0 \\
     FC1 & $8{\times}16$ & 512 & 2,397 & 32 & 7.5 \\
     FC2 & $2{\times}32$ & 10 & 1,347 & 32 & 0 \\
-    Other & & 1,158\textsuperscript{a} & 6,085 & 0 & 3.5 \\
+    Other & & 1,158 & 6,085 & 0 & 3.5 \\
     Total & & & 59,178 & 770 & 11 \\
     \bottomrule
   \end{tabular}
 
-  \vspace{2pt}
-  \raggedright\scriptsize
-  \textsuperscript{a}\,Window generator of Conv1: one pixel of the padded $34{\times}34$ image per cycle. It limits the design.
 \end{table}
