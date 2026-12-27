@@ -1,9 +1,11 @@
 % AI-written: Claude Opus 5.5 (claude-opus-5-5). Prompt: "make figure of idea B but dont add it let me see first"
-% Images/s against energy per image (both log). FPGA: on-chip power of the routed design from simulated activity.
-% GPU: Tesla T4 board power (NVML), results/gpu/nvml/results.json. FINN is added when its power run finishes.
+% Data corrected by Claude Opus 5.6 (claude-opus-5-6). Prompt: "Retain existing figures and prepare the agreed additional figures."
+% Images/s against energy per image (both log); values and sources: tables/evidence.md E12.
+% FPGA: on-chip power of the routed design. Filled: streaming (power x interval, 1/interval). Hollow: batch 1 (power x latency, 1/latency).
+% GPU: Tesla T4 board power x mean latency per image. The layer pipeline is provisional (issue I1 in tables/README.md).
 \begin{tikzpicture}
 \begin{axis}[
-    scale only axis, width=0.82\columnwidth, height=4.6cm,
+    scale only axis, width=0.81\columnwidth, height=4.6cm,
     xmode=log, ymode=log, xmin=4, xmax=1e6, ymin=40, ymax=4e6,
     x dir=reverse,
     xlabel={Energy per image ($\mu$J), lower is better $\to$}, ylabel={Images per second},
@@ -13,23 +15,33 @@
     clip=false,
     every node near coord/.append style={font=\scriptsize, text=black},
 ]
-% GPU, Tesla T4 (board power).
+% Batch 1 to streaming, per design.
+\addplot[black!45, thin] coordinates {(20.22,157828) (13.76,231911)};
+\addplot[black!45, thin] coordinates {(23.34,390625) (9.34,976563)};
+\addplot[black!45, thin] coordinates {(81.21,36646) (37.40,79567)};
+\addplot[black!45, thin] coordinates {(49.57,149410) (25.71,288101)};
+% GPU, Tesla T4.
 \addplot[only marks, mark=square*, mark size=1.8pt, black!45,
          nodes near coords, point meta=explicit symbolic, nodes near coords align={anchor=west}]
-    coordinates {(17810,1627)[GPU FP32, batch 1] (673,77853)[GPU FP32, batch 64]
-                 (318336,96.9)[GPU W4A4, batch 1] (5643,6157)[GPU W4A4, batch 64]};
-% FPGA designs built on the ZU9EG.
+    coordinates {(315868,96.9)[GPU W4A4, batch 1] (5570,6157)[GPU W4A4, batch 64]};
+\addplot[only marks, mark=square*, mark size=1.8pt, black!45,
+         nodes near coords, point meta=explicit symbolic, nodes near coords align={anchor=south}]
+    coordinates {(609,77853)[GPU FP32, batch 64] (16086,1627)[GPU FP32, batch 1]};
+% RTL designs.
 \addplot[only marks, mark=*, mark size=2pt, blue!70!black,
          nodes near coords, point meta=explicit symbolic, nodes near coords align={anchor=west}]
-    coordinates {(585,1235)[generic $8{\times}8$ array]};
+    coordinates {(607.7,1190)[generic $8{\times}8$] (13.76,231911)[RTL V2]};
 \addplot[only marks, mark=*, mark size=2pt, blue!70!black,
-         nodes near coords, point meta=explicit symbolic, nodes near coords align={anchor=east}]
-    coordinates {(13.8,231911)[single shared array]};
-% This work.
-\addplot[only marks, mark=star, mark size=4pt, very thick, orange!85!black,
-         nodes near coords, point meta=explicit symbolic, nodes near coords align={anchor=east}]
-    coordinates {(9.34,976563)[\textbf{layer pipeline}]};
-\draw[->, black!60] (axis cs:13.8,231911) -- (axis cs:9.8,880000)
-    node[midway, right, font=\scriptsize] {$4.2\times$};
+         nodes near coords, point meta=explicit symbolic, nodes near coords align={anchor=south}]
+    coordinates {(9.34,976563)[pipeline$^\dagger$]};
+\addplot[only marks, mark=o, mark size=2pt, thick, blue!70!black] coordinates {(20.22,157828) (23.34,390625)};
+% FINN designs.
+\addplot[only marks, mark=triangle*, mark size=2.4pt, orange!85!black,
+         nodes near coords, point meta=explicit symbolic, nodes near coords align={anchor=north west}]
+    coordinates {(37.40,79567)[FINN, resource]};
+\addplot[only marks, mark=triangle*, mark size=2.4pt, orange!85!black,
+         nodes near coords, point meta=explicit symbolic, nodes near coords align={anchor=south east}]
+    coordinates {(25.71,288101)[FINN, throughput]};
+\addplot[only marks, mark=triangle, mark size=2.4pt, thick, orange!85!black] coordinates {(81.21,36646) (49.57,149410)};
 \end{axis}
 \end{tikzpicture}

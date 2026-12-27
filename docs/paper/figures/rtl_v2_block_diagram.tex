@@ -1,0 +1,30 @@
+% AI-written: Claude Opus 5.6 (claude-opus-5-6). Prompt: "Retain existing figures and prepare the agreed additional figures."
+% Layer-reused array (RTL V2, experiment 11). Sources: rtl_v2/accelerator.sv, compute_array.sv, feature_memory.sv, write_back.sv;
+% block RAM and DSP counts from experiments/11-rtl-v2/results/rtl_v2/4ns/utilization_hierarchy.rpt. Arrows: bits per cycle.
+\begin{tikzpicture}[
+    font=\scriptsize, >=latex,
+    block/.style={draw=black!70, rounded corners=1pt, minimum height=0.85cm, align=center, inner sep=2pt},
+    mem/.style={block, fill=black!7},
+    lut/.style={block, fill=blue!10},
+    dsp/.style={block, fill=orange!22},
+    bits/.style={inner sep=1pt, text=black!60, align=center},
+]
+\node[mem, minimum width=1.75cm] (feat) at (0,0) {\textbf{Features}\\30 banks\\15 BRAM36};
+\node[lut, minimum width=1.2cm] (route) at (2.35,0) {\textbf{Operand}\\\textbf{routing}};
+\node[dsp, minimum width=2.1cm, minimum height=1.25cm] (array) at (4.75,0)
+  {\textbf{$16{\times}8$ PEs}\\36 MACs each\\1,152 DSP};
+\node[mem, minimum width=2.1cm] (weights) at (4.75,1.65) {\textbf{Weights}\\57 BRAM36};
+\node[lut, minimum width=1.2cm] (thr) at (7.2,0) {\textbf{64 thresh-}\\\textbf{olds}};
+\node[lut, minimum width=1.2cm] (pool) at (7.2,-1.65) {\textbf{Pooling}\\$2{\times}2$ max};
+\node[lut, minimum width=1.75cm] (wb) at (0,-1.65) {\textbf{Write-back}};
+
+\draw[->] (feat) -- node[bits, above] {480} (route);
+\draw[->] (route) -- (array);
+\draw[->] (weights) -- node[bits, right] {4,096} (array);
+\draw[->] (array) -- (thr);
+\draw[->] (thr) -- (pool);
+\draw[->] (pool) -- node[bits, above] {all layers run on the same array, one after the other} (wb);
+\draw[->] (wb) -- node[bits, left] {128} (feat);
+\draw[<-] (wb.south) -- ++(0,-0.35) node[bits, below] {pixels, 48};
+\draw[->] ([xshift=-0.15cm]array.south east) -- ++(0,-0.35) node[bits, below] {logits (FC2)};
+\end{tikzpicture}

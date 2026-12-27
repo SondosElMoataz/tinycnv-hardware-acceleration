@@ -1,10 +1,9 @@
 <!-- AI-written: Claude Opus 5.6 (claude-opus-5-6). Prompt: "Before writing the manuscript, prepare all the required tables. [...] Provide an inventory of the prepared tables, their sources, unresolved issues and recommended placement." -->
 # Paper tables
 
-[evidence.md](evidence.md) holds the full internal tables with sources and evidence levels. The `.tex` files are the condensed versions for the paper. `ieeeconf.tex` does not use them yet.
+[evidence.md](evidence.md) holds the full internal tables with sources and evidence levels. The `.tex` files are the condensed versions, used by `ieeeconf.tex`.
 
-To use them, put `\input{tables/macros}` in the preamble and `\input{tables/<name>}` in the text. No new package is needed. `modeled-designs` and `built-designs` keep the labels of the two tables
-in `ieeeconf.tex` and **replace** them.
+`modeled-designs` and `built-designs` replaced the two earlier tables of `ieeeconf.tex` and kept their labels.
 
 ## Inventory
 
@@ -21,7 +20,7 @@ in `ieeeconf.tex` and **replace** them.
 Internal only: model and training (E1), quantization (E2), implementation details, power by resource and stage (E10). Together the seven tables take about 1.4 pages. If space is short, shorten
 `workload.tex` (b) first, then the storage rows of `memory.tex`.
 
-## Corrections to the tables in `ieeeconf.tex`
+## Corrections to the earlier tables of `ieeeconf.tex`
 
 | Table | Was | Now | Reason |
 | --- | --- | --- | --- |
