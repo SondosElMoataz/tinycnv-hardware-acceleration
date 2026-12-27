@@ -1,0 +1,38 @@
+% AI-written: Claude Opus 5.6 (claude-opus-5-6). Prompt: "Before writing the manuscript, prepare all the required tables. [...] condensed
+% IEEE-ready LaTeX versions of the tables intended for publication. [...] Save the tables separately from the manuscript"
+% Sources: evidence.md E9. New table.
+\begin{table}[!htb]
+  \centering
+  \caption{Folding of the two FINN designs. Cycles are FINN's estimate per matrix unit; LUT, DSP and BRAM36 are post-route and include the
+  weight memory of the unit. Other: padding, window generators, thresholds, pooling, FIFOs and width converters.}
+  \label{tab:finn-folding}
+  \footnotesize
+  \setlength{\tabcolsep}{4pt}
+  \begin{tabular}{@{}lrrrrr@{}}
+    \toprule
+    Layer & PE$\times$SIMD & Cycles & LUT & DSP & BRAM36 \\
+    \midrule
+    \multicolumn{6}{@{}l}{\textit{Resource match, 250\,MHz: 3,142 cycles between images}} \\
+    Conv1 & $16{\times}9$ & 3,072 & 3,110 & 54 & 0 \\
+    Conv2 & $8{\times}48$ & 3,072 & 7,287 & 96 & 0 \\
+    Conv3 & $4{\times}96$ & 3,072 & 8,254 & 96 & 0 \\
+    FC1 & $4{\times}8$ & 2,048 & 760 & 8 & 7.5 \\
+    FC2 & $1{\times}1$ & 640 & 91 & 1 & 0.5 \\
+    Other & & & 5,188 & 0 & 9.5 \\
+    Total & & & 24,690 & 255 & 17.5 \\
+    \midrule
+    \multicolumn{6}{@{}l}{\textit{Throughput match, 333\,MHz: 1,157 cycles between images}} \\
+    Conv1 & $16{\times}27$ & 1,024 & 8,336 & 162 & 0 \\
+    Conv2 & $8{\times}144$ & 1,024 & 21,489 & 288 & 0 \\
+    Conv3 & $32{\times}32$ & 1,152 & 19,524 & 256 & 0 \\
+    FC1 & $8{\times}16$ & 512 & 2,397 & 32 & 7.5 \\
+    FC2 & $2{\times}32$ & 10 & 1,347 & 32 & 0 \\
+    Other & & 1,158\textsuperscript{a} & 6,085 & 0 & 3.5 \\
+    Total & & & 59,178 & 770 & 11 \\
+    \bottomrule
+  \end{tabular}
+
+  \vspace{2pt}
+  \raggedright\scriptsize
+  \textsuperscript{a}\,Window generator of Conv1: one pixel of the padded $34{\times}34$ image per cycle. It limits the design.
+\end{table}

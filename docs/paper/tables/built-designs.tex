@@ -1,0 +1,42 @@
+% AI-written: Claude Opus 5.6 (claude-opus-5-6). Prompt: "Before writing the manuscript, prepare all the required tables. [...] condensed
+% IEEE-ready LaTeX versions of the tables intended for publication. [...] Save the tables separately from the manuscript"
+% Sources: evidence.md E4, E10, E12. Corrected and extended version of tab:built-designs in ieeeconf.tex; replaces it.
+\begin{table*}[!tb]
+  \centering
+  \caption{Final comparison. FPGA: xczu9eg-ffvb1156-2-e, out of context; cycles from RTL simulation, resources and power post-route, power
+  from simulated activity of the routed netlist. GPU: Tesla~T4, measured board power. Batch-1 energy is power $\times$ latency from the first
+  pixel to the logits; streaming energy is power $\times$ the interval between images.}
+  \label{tab:built-designs}
+  \footnotesize
+  \setlength{\tabcolsep}{2.5pt}
+  \begin{tabular}{@{}lrrrrrrrrrrrrr@{}}
+    \toprule
+    & & \multicolumn{2}{c}{Cycles} & Latency & & \multicolumn{4}{c}{Resources (\% of device)} & Power & \multicolumn{2}{c}{Energy ($\mu$J/image)} & GOPS/W \\
+    \cmidrule(lr){3-4} \cmidrule(lr){7-10} \cmidrule(lr){12-13}
+    Design & MHz & Interval & Latency & $\mu$s & Images/s & LUT & FF & BRAM & DSP & W & Batch 1 & Streaming & streaming \\
+    \midrule
+    GPU FP32, batch 1 & \textsuperscript{a} & & & 561 & 1,627 & & & & & 28.7 & 16,086 & & 0.36\textsuperscript{b} \\
+    GPU FP32, batch 64 & \textsuperscript{a} & & & 755\textsuperscript{c} & 77,853 & & & & & 51.6 & & 609\textsuperscript{b} & 9.42\textsuperscript{b} \\
+    GPU W4A4\textsuperscript{e}, batch 1 & \textsuperscript{a} & & & 10,253 & 97 & & & & & 30.8 & 315,868 & & 0.018\textsuperscript{b} \\
+    GPU W4A4\textsuperscript{e}, batch 64 & \textsuperscript{a} & & & 10,275\textsuperscript{c} & 6,157 & & & & & 34.7 & & 5,570\textsuperscript{b} & 1.03\textsuperscript{b} \\
+    \midrule
+    Generic $8{\times}8$\textsuperscript{d} & 100 & 84,048 & 84,047 & 840 & 1,190 & 3.9 & 1.7 & 1.7 & 0 & 0.723 & 608 & 608 & 9.4 \\
+    Layer-reused (RTL V2) & 250 & 1,078 & 1,584 & 6.34 & 231,911 & 12.0 & 5.2 & 7.9 & 45.7 & 3.192 & \textbf{20.2} & 13.8 & 417 \\
+    Layer pipeline (12) & 250 & \textbf{256} & \textbf{640} & \textbf{2.56} & \textbf{976,563} & 56.1 & 22.8 & 1.6 & 45.7 & 9.118\prov & 23.3\prov & 9.34\prov & 614\prov \\
+    FINN, resource & 250 & 3,142 & 6,822 & 27.3 & 79,567 & 9.0 & 7.7 & 1.9 & 10.1 & 2.976 & 81.2 & 37.4 & 153 \\
+    FINN, throughput & 333 & 1,157 & 2,231 & 6.69 & 288,101 & 21.6 & 19.5 & 1.2 & 30.6 & 7.406 & 49.6 & 25.7 & 223 \\
+    \bottomrule
+  \end{tabular}
+
+  \vspace{2pt}
+  \raggedright\scriptsize
+  Top-1 accuracy on 10,000 images: GPU FP32 83.74\%; GPU W4A4 81.63\% (batch 1) and 81.53\% (batch 64); all FPGA designs 81.62\%, the result of
+  the integer model, which they matched on every image simulated.
+  \textsuperscript{a}\,Mean clock 585\,MHz, except 1,490\,MHz for FP32 at batch 64; maximum 1,590\,MHz.
+  \textsuperscript{b}\,Power $\times$ mean latency per image at this batch size.
+  \textsuperscript{c}\,Whole batch.
+  \textsuperscript{d}\,Includes loading the image.
+  \textsuperscript{e}\,Simulated in floating point.
+  \prov\,Provisional: in the routed netlist, six false output pulses follow reset. The ten images after them are correct, but the correction and
+  a new power run are outstanding.
+\end{table*}

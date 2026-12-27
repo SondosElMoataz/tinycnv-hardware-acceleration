@@ -1,0 +1,39 @@
+% AI-written: Claude Opus 5.6 (claude-opus-5-6). Prompt: "Before writing the manuscript, prepare all the required tables. [...] condensed
+% IEEE-ready LaTeX versions of the tables intended for publication. [...] Save the tables separately from the manuscript"
+% Sources: evidence.md E6. Corrected and extended version of tab:modeled-designs in ieeeconf.tex; replaces it.
+\begin{table*}[!tb]
+  \centering
+  \caption{All experiments. Evidence: A~analytical or Timeloop, S~synthesis only, R~RTL simulation, P~post-route. Cycles are between
+  images in steady state. Latencies are in cycles. Images/s assume 100\,MHz for modeled steps (A, S) and use the implemented clock for built designs.
+  Steps 01--10 lead to the layer pipeline (12); the layer-reused array (11) comes from the separate exploration of
+  \cref{tab:design-space}.}
+  \label{tab:modeled-designs}
+  \footnotesize
+  \setlength{\tabcolsep}{2pt}
+  \begin{tabular}{@{}llcrrrrrll@{}}
+    \toprule
+    \# & Step & Evid. & Cycles & Images/s & DSP & LUT & BRAM36 & Key result & Outcome \\
+    \midrule
+    00 & Generic $8{\times}8$ array, LUT MACs & R, P & 84,048 & 1.2k & 0 & 10.7k & 15.5 & Reference at 100\,MHz & Built \\
+    01 & ZU9EG memory limits & A & 54,848 & 1.8k & -- & -- & -- & Real memory shapes & Used by 02--10 \\
+    02 & Dataflow, array size (Conv1--3) & A & 4,032 & 24.8k & 1,024 & -- & -- & OS $32{\times}32$; RS $48{\times}32$ needs 4,608 & OS for Conv1 \\
+    03 & All on chip, batch 4 & A & 3,233 & 30.9k & 1,024 & -- & -- & 4,099 cycles at batch 1 & Weights kept \\
+    04 & One array per layer, pipelined & A & 1,728 & 57.9k & 2,304 & -- & -- & Latency 5,060 & Kept, new shapes \\
+    05 & $4{\times}1$ products per DSP & A & 432 & 231.5k & 2,112 & -- & -- & Does not fit a DSP48E2 & Rejected \\
+    06 & Start a layer after a few rows & A & 864 & 115.7k & 1,088 & -- & -- & Latency 2,660 $\rightarrow$ 1,358 & Conv1--Conv2 only \\
+    07 & Several arrays per stage & A & 384 & 260.4k & 2,368 & -- & -- & Conv2, Conv3 limit & Conv1: 4 copies \\
+    08 & $2{\times}2$ products per DSP & A & 384 & 260.4k & 2,368 & 110k\textsuperscript{a} & 269 & Fits a DSP48E2 & Built, chain of 9 \\
+    09 & Fixed-weight layers in LUTs & S, A & 128 & 781.3k & 2,496 & 183k & 314 & LUT/MAC 6.2--12.4, not 35.1 & Built at 256 cycles \\
+    10 & Shared line buffers & A & 128 & 781.3k & 2,496 & 183k & 42 & Ping-pong needs 88 BRAM36 & Row ring built \\
+    \midrule
+    11 & Layer-reused array (RTL V2) & R, P & 1,078 & 231.9k & 1,152 & 33.0k & 72 & 250\,MHz, latency 1,584 & Built \\
+    12 & Layer pipeline & R, P & 256 & 976.6k & 1,152 & 153.7k & 14.5 & 250\,MHz, latency 640 & Built \\
+    13 & FINN, resource match & R, P & 3,142 & 79.6k & 255 & 24.7k & 17.5 & 250\,MHz, latency 6,822 & Built \\
+       & FINN, throughput match & R, P & 1,157 & 288.1k & 770 & 59.2k & 11 & 333\,MHz, latency 2,231 & Built \\
+    \bottomrule
+  \end{tabular}
+
+  \vspace{2pt}
+  \raggedright\scriptsize
+  \textsuperscript{a}\,Thresholds and product unpacking only, not a complete design.
+\end{table*}

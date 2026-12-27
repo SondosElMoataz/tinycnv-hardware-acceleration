@@ -1,0 +1,36 @@
+% AI-written: Claude Opus 5.6 (claude-opus-5-6). Prompt: "Before writing the manuscript, prepare all the required tables. [...] condensed
+% IEEE-ready LaTeX versions of the tables intended for publication. [...] Save the tables separately from the manuscript"
+% Sources: evidence.md E3, E4, E5. New table.
+\begin{table}[!htb]
+  \centering
+  \caption{Workload and first analysis. (a) Work per layer; operational intensity (OI) for 4-bit weights and activations; Timeloop
+  cycles of the $8{\times}8$ array, weight (WS) and output stationary (OS), with 4-bit inputs in every layer. (b) Tesla~T4: share
+  of layer time in Conv and in Conv+FC, and the Amdahl limit if only that part is accelerated.}
+  \label{tab:workload}
+  \footnotesize
+  \setlength{\tabcolsep}{3.5pt}
+  \begin{tabular}{@{}lrrrrr@{}}
+    \toprule
+    (a) Layer & MACs & Weights & OI (op/B) & WS & OS \\
+    \midrule
+    Conv1 & 442,368 & 432 & 165.8 & 18,432 & \textbf{6,912} \\
+    Conv2 & 1,179,648 & 4,608 & 438.9 & 18,432 & 18,432 \\
+    Conv3 & 1,179,648 & 18,432 & 219.4 & 18,432 & 18,432 \\
+    FC1 & 65,536 & 65,536 & 3.9 & \textbf{4,352} & 8,192 \\
+    FC2 & 640 & 640 & 3.3 & \textbf{45} & 128 \\
+    Total & 2,867,840 & 89,648 & & 59,693 & \textbf{52,096} \\
+    \bottomrule
+  \end{tabular}
+
+  \vspace{4pt}
+  \begin{tabular}{@{}lrrrr@{}}
+    \toprule
+    (b) Run & Conv & Limit & Conv+FC & Limit \\
+    \midrule
+    FP32, batch 1 & 16.8\% & 1.20$\times$ & 26.3\% & 1.36$\times$ \\
+    FP32, batch 64 & 19.3\% & 1.24$\times$ & 28.6\% & 1.40$\times$ \\
+    W4A4 (simulated), batch 1 & 37.7\% & 1.61$\times$ & 62.9\% & 2.69$\times$ \\
+    W4A4 (simulated), batch 64 & 38.4\% & 1.62$\times$ & 63.3\% & 2.72$\times$ \\
+    \bottomrule
+  \end{tabular}
+\end{table}

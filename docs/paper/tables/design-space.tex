@@ -1,0 +1,29 @@
+% AI-written: Claude Opus 5.6 (claude-opus-5-6). Prompt: "Before writing the manuscript, prepare all the required tables. [...] condensed
+% IEEE-ready LaTeX versions of the tables intended for publication. [...] Save the tables separately from the manuscript"
+% Sources: evidence.md E7. Planned Table 3 (RTL V2 exploration); keep this table when space is short.
+\begin{table}[!htb]
+  \centering
+  \caption{Selection of the layer-reused array. Best candidates per dataflow out of 3,182,190 modeled designs, of which 2,128,425 fit
+  the vendor's utilization guideline. Arrays are rows$\times$columns$\times$multipliers per PE. Loss: expected distance to the best design under
+  400 random draws of the uncertain costs. Timeloop ran every layer of the five candidates; 43 of 64 planned runs finished, and the
+  other 21 belong to three designs outside the selection.}
+  \label{tab:design-space}
+  \footnotesize
+  \setlength{\tabcolsep}{3pt}
+  \begin{tabular}{@{}lrrrrrrr@{}}
+    \toprule
+    & & \multicolumn{4}{c}{Utilization (\%)} & & \\
+    \cmidrule(lr){3-6}
+    Design & Cycles & LUT & FF & BRAM & DSP & Banks & Loss \\
+    \midrule
+    \textbf{OS $\bm{16{\times}8{\times}36}$} & 1,066 & 26 & 17 & 13 & 46 & 30 & \textbf{13.6\%} \\
+    OS $32{\times}8{\times}27$ & \textbf{710} & 40 & 28 & 13 & 69 & 40 & 14.2\% \\
+    WS $128{\times}1{\times}48$ & 910 & 40 & 18 & 23 & 61 & 8 & 26.7\% \\
+    RS $24{\times}8{\times}24$ & 1,346 & 31 & 14 & 12 & 46 & 10 & 42.1\% \\
+    IS $64{\times}1{\times}72$ & 1,419 & 35 & 13 & 12 & 46 & 12 & 81.9\% \\
+    \midrule
+    $16{\times}8{\times}36$, built & 1,070 & 12.0 & 5.2 & 7.9 & 45.7 & 30 & \\
+    Built / modeled & 1.00 & 0.46 & 0.32 & 0.62 & 1.00 & 1.00 & \\
+    \bottomrule
+  \end{tabular}
+\end{table}
