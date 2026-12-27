@@ -1,0 +1,25 @@
+% AI-written: Claude Opus 5.5 (claude-opus-5-5). Prompt: "add DSP ablation yes and yes add Ablation with sub-sections".
+% Source: experiments/11-rtl-v2/README.md (DSP packing ablation), results/synthesis/P_packing_on, P_packing_off;
+% implementation f9104b3 on rtl-v2-accelerator. One pe_group of RTL V2, post-route out of context at 4 ns.
+\begin{table}[H]
+  \centering
+  \caption{DSP packing on one PE group of the layer-reused array (four PEs, 144 multipliers), post-route at
+  250\,MHz, out of context.}
+  \label{tab:dsp-packing-ablation}
+  \footnotesize
+  \setlength{\tabcolsep}{4pt}
+  \begin{tabular}{@{}lrrr@{}}
+    \toprule
+    DSP packing & Off & On & Change \\
+    \midrule
+    Products per DSP & 1 & 4 & \\
+    DSP48E2 & 144 & 36 & $-75\%$ \\
+    LUT & 768 & 824 & $+7.3\%$ \\
+    FF & 1,439 & 1,423 & $-1.1\%$ \\
+    WNS (ns) & +1.341 & +1.106 & \\
+    Latency (cycles) & 17 & 17 & 0\% \\
+    Dynamic power (W) & 0.173 & 0.083 & $-52\%$ \\
+    \quad of which DSPs (W) & 0.110 & 0.024 & $-78\%$ \\
+    \bottomrule
+  \end{tabular}
+\end{table}

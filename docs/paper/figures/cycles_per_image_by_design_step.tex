@@ -6,7 +6,9 @@
 % counts, distinguish modeled and implemented designs, and identify rejected configurations."
 % Cycles between images after each design step (log scale); values and sources: tables/evidence.md E6, E7, E10.
 % Path 1, layer reuse: experiment 00, RTL V2 exploration (1,066 modeled), 11 (1,078 built).
-% Path 2, layer pipeline: experiments 00, 03 (batch 4), 04, 05 (rejected), 08, 09 (model), 12 (built).
+% Path 2, layer pipeline: experiments 00, 03 (batch 4), 04, 08 (2x2 packing, 432 as in 05), 07/08 (several arrays), 09 (model), 12 (built).
+% Rejected 4x1 packing removed; ticks renamed to the steps of tab:modeled-designs, by Claude Opus 5.5 (claude-opus-5-5).
+% Prompt: "why writing a rejected idea or keep it in tables ..." then "yes apply three changes and check 2.2.1".
 % FINN: experiment 13, v2_resources and v2_throughput_optimized. Clocks: generic array 100 MHz, FINN 250 and 333 MHz, others 250 MHz.
 \begin{tikzpicture}
 \begin{axis}[
@@ -14,7 +16,7 @@
     ymode=log, ymin=60, ymax=3e5,
     xmin=-0.35, xmax=6.75,
     xtick={0,...,6},
-    xticklabels={{generic\\$8{\times}8$}, {network\\on chip}, {array\\per layer}, {$4{\times}1$\\packing}, {$2{\times}2$\\packing}, {LUT\\MACs}, {FINN}},
+    xticklabels={{generic\\$8{\times}8$}, {network\\on chip}, {array\\per layer}, {$2{\times}2$\\packing}, {several\\arrays}, {LUT\\MACs}, {FINN}},
     xticklabel style={align=center, font=\scriptsize},
     xlabel={Design step}, xlabel style={font=\footnotesize},
     ylabel={Cycles per image}, ylabel style={font=\footnotesize},
@@ -24,10 +26,9 @@
     clip=false,
     every node near coord/.append style={font=\scriptsize, text=black},
 ]
-% The two paths from the baseline; the rejected step is a side branch of path 2.
-\addplot[green!45!black, thin] coordinates {(0,84048) (4,1078)};
-\addplot[blue!70!black, thin] coordinates {(0,84048) (1,3233) (2,1728) (4,384) (5,128)};
-\addplot[black!45, thin, densely dashed] coordinates {(2,1728) (3,432)};
+% The two paths from the baseline.
+\addplot[green!45!black, thin] coordinates {(0,84048) (3,1078)};
+\addplot[blue!70!black, thin] coordinates {(0,84048) (1,3233) (2,1728) (3,432) (4,384) (5,128)};
 \addplot[blue!70!black, thin, densely dashed] coordinates {(5,128) (5,256)};
 \node[font=\scriptsize, green!45!black, anchor=south west, align=left] at (axis cs:1.55,13000) {path 1:\\layer-reused array};
 \node[font=\scriptsize, blue!70!black, anchor=north west, align=left] at (axis cs:-0.3,900) {path 2:\\layer pipeline};
@@ -38,12 +39,7 @@
     coordinates {(1,3233)[3{,}233] (2,1728)[1{,}728]};
 \addplot[blue!70!black, only marks, mark=o, mark size=2pt, thick, mark options={fill=white},
          nodes near coords, point meta=explicit symbolic, nodes near coords align={anchor=north, yshift=-1pt}]
-    coordinates {(4,384)[384] (5,128)[128]};
-
-% Rejected.
-\addplot[red!75!black, only marks, mark=x, mark size=3pt, very thick,
-         nodes near coords, point meta=explicit symbolic, nodes near coords align={anchor=north, align=center}]
-    coordinates {(3,432)[432\\rejected]};
+    coordinates {(3,432)[432] (4,384)[384] (5,128)[128]};
 
 % Built.
 \addplot[black!75, only marks, mark=*, mark size=2pt,
@@ -51,7 +47,7 @@
     coordinates {(0,84048)[84{,}048]};
 \addplot[green!45!black, only marks, mark=*, mark size=2pt,
          nodes near coords, point meta=explicit symbolic, nodes near coords align={anchor=south west, align=left}]
-    coordinates {(4,1078)[\textbf{1{,}078}\\(model 1{,}066)]};
+    coordinates {(3,1078)[\textbf{1{,}078}\\(model 1{,}066)]};
 \addplot[blue!70!black, only marks, mark=*, mark size=2pt,
          nodes near coords, point meta=explicit symbolic, nodes near coords align={anchor=south west}]
     coordinates {(5,256)[\textbf{256}]};

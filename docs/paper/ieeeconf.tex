@@ -370,7 +370,7 @@ FINN and 72$\times$ less than the T4. It is bit-exact, with 81.62\% top-1.
     GPU T4 FP32 & 64 & \textbf{83.74} & 11 & 77.9k & 51.6 & 670 \\
     GPU T4 W4A4 & 1 & 81.63 & 10.0k & 97 & 30.8 & 318k \\
     GPU T4 W4A4 & 64 & 81.53 & 158 & 6.2k & 34.7 & 5.6k \\
-    Baseline $8{\times}8$ RTL & 1 & 81.62 & 810 & 1.2k & 0.72 & 585 \\
+    Baseline $8{\times}8$ RTL & 1 & 81.62 & 840 & 1.2k & 0.72 & 608 \\
     FINN res., 250\,MHz & stream & 81.62 & 27.3 & 79.6k & \textbf{2.98} & 37.4 \\
     FINN thr., 250\,MHz & stream & 81.62 & 12.9 & 216k & 5.71 & 26.4 \\
     FINN thr., 333\,MHz & stream & 81.62 & 6.69 & 288k & 7.41 & 25.7 \\
@@ -388,18 +388,18 @@ FINN and 72$\times$ less than the T4. It is bit-exact, with 81.62\% top-1.
 % Sources: experiments/00-04 READMEs.
 
 Our baseline is a generic $8{\times}8$ output-stationary array of 64 PEs with 4-bit MACs in LUTs, which runs
-the layers in turn from a 16\,KiB global buffer over 64-bit ports. Built at 100\,MHz, it takes 80,974 cycles
+the layers in turn from a 16\,KiB global buffer over 64-bit ports. Built at 100\,MHz, it takes 84,048 cycles
 per image. The best single array is OS $32{\times}32$ at 4,032 cycles per image; OS also beats WS on the
 baseline. The convolutions are compute-bound, while FC1 is bandwidth-bound: it falls from 1,040 to 65 cycles
 from 4 to 64 BRAM banks. Batching four images reuses the FC1 weights and gives 3,237 cycles. One array per
 layer, each with its best dataflow, does better without batching: 1,728 cycles per image, $1.9\times$ the
 batched single array (\cref{tab:modeled-designs}).
 
-The design steps lower the cycles per image from 4,032 to 128 (\cref{tab:modeled-designs}). Four MACs per DSP give
-the largest drop, from 1,728 to 432 cycles. Three steps keep the cycles of the step above and change another cost:
-packing only what a DSP48E2 can build sets the LUTs, sharing line buffers cuts BRAM36 from 314 to 80, and
-passing rows between stages shortens latency. On the design it was modeled on, it halves the latency of one image (2,660 to 1,358
-cycles) and reduces each buffer between stages to under 1\,KiB.
+% Text by Claude Opus 5.5 (claude-opus-5-5). Prompt: "why writing a rejected idea or keep it in tables ..." then
+% "yes apply three changes and check 2.2.1". Sources: experiments/05, 06, 08, 09 READMEs.
+\Cref{tab:modeled-designs} lists the remaining steps. Four MACs per DSP give the largest drop, to 432 cycles;
+LUT MACs with wired weights then move Conv1 and Conv2 off the DSPs and reach 128 cycles, and passing rows
+between stages halves the latency of one image (2,660 to 1,358 cycles).
 
 \begin{table}[H]
   \centering
@@ -415,10 +415,9 @@ cycles) and reduces each buffer between stages to under 1\,KiB.
     Best single array ($32{\times}32$, OS) & 4,032 & 24.8k & -- & & \\
     Whole network on chip, batch 4 & 3,237 & 30.9k & -- & & \\
     One array per layer, pipelined & 1,728 & 57.9k & 2,304 & & \\
-    Four MACs per DSP & 432 & 231.5k & \textbf{2,112} & & \\
-    Rows between stages & 432 & 231.5k & \textbf{2,112} & & \\
-    Several arrays per stage & 384 & 260.4k & 2,368 & & \\
-    Packing a DSP48E2 can build & 384 & 260.4k & 2,368 & \textbf{110k} & 269 \\
+    Four MACs per DSP ($2{\times}2$) & 432 & 231.5k & 2,112 & & \\
+    Rows between stages & 432 & 231.5k & 2,112 & & \\
+    Several arrays per stage & 384 & 260.4k & 2,368 & \textbf{110k} & 269 \\
     LUT MACs, weights in logic & \textbf{128} & \textbf{781.3k} & 2,496 & 183k & 314 \\
     Shared line buffers & \textbf{128} & \textbf{781.3k} & 2,496 & 183k & \textbf{80} \\
     \bottomrule
@@ -453,7 +452,7 @@ The layer-reused array also needs 4.7$\times$ fewer LUTs than the pipeline.
     \toprule
     Design & MHz & Cycles & Images/s & DSP & LUT & W & $\mu$J/img \\
     \midrule
-    Generic $8{\times}8$ array & 100 & 80,974 & 1.2k & 0 & 10.7k & 0.72 & 585 \\
+    Generic $8{\times}8$ array & 100 & 84,048 & 1.2k & 0 & 10.7k & 0.72 & 608 \\
     FINN, resource match & 250 & 3,142 & 79.6k & \textbf{255} & \textbf{24.7k} & \textbf{2.98} & 37.4 \\
     FINN, throughput match & 250 & 1,157 & 216.1k & 755 & 60.1k & 5.71 & 26.4 \\
     Ours, layer-reused & 250 & 1,078 & 231.9k & 1,152 & 33.0k & 3.19 & 13.8 \\
@@ -465,8 +464,12 @@ The layer-reused array also needs 4.7$\times$ fewer LUTs than the pipeline.
 \subsection{Memory and I/O}
 \label{sec:memory}
 
-All weights stay on chip in every design, so only pixels cross the input port; the pipeline needs 3.0\,GB/s, 75\% of
-one 128-bit AXI port (\cref{tab:memory}).
+% Text by Claude Opus 5.5 (claude-opus-5-5). Prompt: "move table 6 description into paragraph". Source: evidence.md E11.
+All weights stay on chip in every design, so only pixels cross the input port (\cref{tab:memory}). The pipeline
+keeps only FC1 in BRAM and wires the other weights into logic; FINN keeps its convolution weights in LUTRAM and its
+FC weights in BRAM. The input column is the minimum bandwidth at full rate, 3,072 bytes per image, and its share of
+one 128-bit AXI port at the clock of each design. The pipeline needs 3.0\,GB/s, 75\% of the port, and runs on a
+fixed schedule that cannot stall. Only the pipeline was simulated with the processor system and DDR.
 
 \input{tables/memory}
 
@@ -488,16 +491,32 @@ take 512 to 1,152 cycles per image (\cref{tab:finn-folding}), while each of ours
   \label{fig:cycles-per-layer-finn-vs-layer-pipeline}
 \end{figure}
 
-\subsection{Zero-Gating Ablation}
+\subsection{Ablations}
+\label{sec:ablations}
+% Split into subsubsections by Claude Opus 5.5 (claude-opus-5-5). Prompt: "add DSP ablation yes and yes add Ablation with sub-sections".
+
+\subsubsection{Zero Gating}
 \label{sec:zero-gating}
 % Text by Claude Opus 5.5 (claude-opus-5-5). Prompt: "but we asked directly to do zero gating ablation that's why it
 % here can we move table 4 into another section", then "add subtion of zero gating in tex". Sources: results/rtl/gating0, gating1.
 
-Zero gating skips the accumulator update when an operand is zero. On the $8{\times}8$ baseline it removes
+Zero gating skips the accumulator update when an operand is zero. On the $8{\times}8$ baseline, counting computation only, it removes
 45.8\% of the updates but no cycles, because the schedule does not change (\cref{tab:ablations}). It adds
 22.3\% LUTs, and even dynamic power rises by 12.7\%, so total power and energy per image go up by 1.8\%.
 
 \input{tables/ablations}
+
+\subsubsection{DSP Packing}
+\label{sec:dsp-packing-ablation}
+% Text by Claude Opus 5.5 (claude-opus-5-5). Prompt: "add DSP ablation yes and yes add Ablation with sub-sections".
+% Source: experiments/11-rtl-v2/README.md (DSP packing ablation). Block-level only: do not scale power or slack to the array.
+
+We build one PE group of the layer-reused array, four PEs with 144 multipliers, with packing on and off
+(\cref{tab:dsp-packing-ablation}). Packing needs a quarter of the DSPs and halves dynamic power, for 56 more
+LUTs that separate the fields at the end of each cascade; both versions meet 250\,MHz with the same latency.
+Without packing, the 4,608 multipliers of the array would need 4,608 DSPs, 183\% of the chip.
+
+\input{tables/dsp-packing-ablation}
 
 \section{Conclusion}
 \label{sec:conclusion}

@@ -5,32 +5,25 @@
 % Sources: evidence.md E11. Bandwidth rows are theoretical; the last block waits for the memory interface and data movement study.
 % Caption: "only the pipeline was simulated with the processor system and DDR", by Claude Opus 5.5 (claude-opus-5-5). Prompt: "how to fill
 % paper with numbers ?" Source: experiments/14-memory-interface/results/sim.txt (burst 256).
-\begin{table*}[!tb]
+% Made single-column and transposed (designs as rows), keeping weight storage, BRAM36, BRAM power, required input bandwidth,
+% AXI share and stall; feature storage, peak weight read, port width and port peak dropped, by Claude Opus 5.5
+% (claude-opus-5-5). Prompt: "can we move table 6 down the page or do something with it".
+% Caption text moved into the paragraph of Sec. 3.4. Prompt: "move table 6 description into paragraph".
+\begin{table}[H]
   \centering
-  \caption{Memory hierarchy and data movement. All weights stay on chip, so only pixels cross the input port. Required input
-  bandwidth is the theoretical minimum at full rate (3,072 bytes per image); only the pipeline was simulated with the processor system and DDR.}
+  \caption{Memory and input traffic.}
   \label{tab:memory}
   \footnotesize
-  \setlength{\tabcolsep}{5pt}
-  \begin{tabular}{@{}l>{\raggedright\arraybackslash}p{0.17\textwidth}>{\raggedright\arraybackslash}p{0.2\textwidth}>{\raggedright\arraybackslash}p{0.17\textwidth}>{\raggedright\arraybackslash}p{0.17\textwidth}@{}}
+  \setlength{\tabcolsep}{2.2pt}
+  \begin{tabular}{@{}llrrrrl@{}}
     \toprule
-    & Layer-reused array & Layer pipeline & FINN, resource & FINN, throughput \\
+    & & & BRAM & Input & AXI & Can \\
+    Design & Weights & BRAM36 & W & GB/s & share & stall \\
     \midrule
-    Weight storage & 57 BRAM36 & Conv, FC2: logic; FC1: 14.5 BRAM36 & Conv: LUTRAM; FC: 8 BRAM36 & Conv, FC2: LUTRAM, registers; FC1: 7.5 BRAM36 \\
-    Feature storage & 30 banks, 15 BRAM36 & Line buffers, two-image buffer; no BRAM & Stream FIFOs, windows & Stream FIFOs, windows \\
-    Peak weight read (bit/cycle) & 4,096 & 10,240 + wired & 3,780 & 9,472 + wired \\
-    BRAM36 used & 72 & 14.5 & 17.5 & 11 \\
-    BRAM power (W) & 0.385 & 0.082 & 0.055 & 0.072 \\
-    \midrule
-    Input port (bit/cycle) & 48 & 96 & 24 & 24 \\
-    Port peak (GB/s) & 1.50 & 3.00 & 0.75 & 1.00 \\
-    Required at full rate (GB/s) & 0.71 & 3.00 & 0.24 & 0.89 \\
-    Share of 128-bit AXI port\textsuperscript{a} & 18\% & 75\% & 6\% & 17\% \\
-    Input can stall & yes & no, fixed schedule & yes & yes \\
+    Layer-reused & BRAM & 72 & 0.385 & 0.71 & 18\% & yes \\
+    Pipeline & logic + BRAM & 14.5 & 0.082 & 3.00 & 75\% & no \\
+    FINN, res. & LUTRAM + BRAM & 17.5 & 0.055 & 0.24 & 6\% & yes \\
+    FINN, thr. & LUTRAM + BRAM & 11 & 0.072 & 0.89 & 17\% & yes \\
     \bottomrule
   \end{tabular}
-
-  \vspace{2pt}
-  \raggedright\scriptsize
-  \textsuperscript{a}\,Theoretical peak at the clock of the design: 4.0\,GB/s at 250\,MHz, 5.3\,GB/s at 333\,MHz.
-\end{table*}
+\end{table}

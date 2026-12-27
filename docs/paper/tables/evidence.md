@@ -177,7 +177,7 @@ in LUTs 17% worse, LUT multipliers 71% worse. With the corrected costs of `calib
 | Track | Idea | State | Evidence |
 | --- | --- | --- | --- |
 | A | Zero gating of the accumulator | Built on the baseline; saves no power | Ablation below (P) |
-| C | Four W4A4 products per DSP48E2, sums in the cascade | Built in RTL V2 and experiment 12 | Bit-exact (R); ablation **pending** |
+| C | Four W4A4 products per DSP48E2, sums in the cascade | Built in RTL V2 and experiment 12 | Bit-exact (R); ablation below (P) |
 | - | Weights wired into LUTs | Built in experiment 12: Conv1, Conv2, FC2 | E6 row 09 (S), standalone copies (P) below |
 | - | Binary-search thresholds: 4 compares, not 15 | Built in RTL V2 | `V2:rtl_v2/README.md` |
 | - | Row ring between stages | Built in experiment 12, Conv1 to Conv2 | `e12/rtl/pipeline.sv` |
@@ -196,14 +196,21 @@ in LUTs 17% worse, LUT multipliers 71% worse. With the corrected costs of `calib
 **Track C.** Packing: (w0 + w1 2^22)(a0 + a1 2^11); fields of 11 bits; nine products of at most 105 give 945, below the limit of 1,023. Without packing the 4,608 multipliers
 of RTL V2 would need 4,608 DSPs, 183% of the device (D).
 
-| Run, four PEs with nine multipliers | LUT | FF | DSP | WNS | Level |
-| --- | --- | --- | --- | --- | --- |
-| `V1_lut_9` | *pending* | *pending* | *pending* | *pending* | P |
-| `V1_split_9` | *pending* | *pending* | *pending* | *pending* | P |
-| `V1_chain_9` | *pending* | *pending* | *pending* | *pending* | P |
+<!-- Pending V1_* table replaced with the finished ablation by Claude Opus 5.5 (claude-opus-5-5). Prompt: "add DSP ablation yes and yes add Ablation with sub-sections". -->
+Ablation (P, one `pe_group` of RTL V2: four PEs, 144 multipliers, cascades of nine; post-route out of context at 4 ns; `experiments/11-rtl-v2/README.md`,
+`results/synthesis/P_packing_on`, `P_packing_off`; implementation `f9104b3` on `rtl-v2-accelerator`)
 
-The three variants pass simulation (`V2:results/synthesis/simulation.csv`). No run uses one DSP per product, so the ablation will not measure the factor of four itself
-(`V2:experiments/synthesis/README.md`).
+| | Off | On | Change |
+| --- | ---: | ---: | ---: |
+| Products per DSP | 1 | 4 | |
+| DSP48E2 (in a cascade) | 144 (128) | 36 (32) | -75% |
+| LUT, whole block / PEs only | 768 / 320 | 824 / 392 | +56 / +72 |
+| FF | 1,439 | 1,423 | -1.1% |
+| WNS / WHS (ns) | +1.341 / +0.047 | +1.106 / +0.039 | |
+| Latency (cycles) | 17 | 17 | 0 |
+| Dynamic power, of which DSPs (W) | 0.173 / 0.110 | 0.083 / 0.024 | -52% / -78% |
+
+Block-level only: power and slack do not scale to the whole accelerator; the DSP count does.
 
 **Fixed-weight copies alone** (P, 250 MHz, `e12/results/conv1`, `conv2`)
 
