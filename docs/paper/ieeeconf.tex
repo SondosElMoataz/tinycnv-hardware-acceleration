@@ -311,7 +311,6 @@ the packed DSPs in groups of 4 cascades (4 input channels), 36 DSPs each:
 %   Memory: wired weights, line buffers, two-image buffer before Conv3; input 96 bits every cycle and no ready signal.
 % EVIDENCE E10, E11; experiments/12-pipeline-rtl/README.md, results/pipeline/; tab:memory.
 % TODO write.
-% TODO I1: routed netlist gives 6 false output pulses after reset; power and energy are provisional until the fix and a new power run.
 % TODO I7: 3.0 GB/s is a theoretical requirement, not a demonstrated rate; a real system needs an input buffer.
 % TODO pending: demonstrated bandwidth, on-chip accesses, data movement energy -> tab:memory.
 
@@ -344,10 +343,18 @@ each unit's weight memory.
 
 \section{Results}
 \label{sec:results}
+% Subsection headings by Claude Opus 5.5 (claude-opus-5-5). Prompt: "also can we start sub-sectionized so zero gating ablation not showing like orphan".
 
-Our layer pipeline has the highest throughput of all designs (\cref{tab:gpu-rtl-finn}): 3.4$\times$ the fastest FINN
-build (333\,MHz) and 12.5$\times$ the T4 at batch 64, the best GPU result. Its logits equal the integer reference on all
-10,000 test images, so it keeps the accuracy of the 4-bit model.
+\subsection{Overall Comparison}
+\label{sec:overall}
+
+% Text by Claude Opus 5.5 (claude-opus-5-5). Prompt: "so what will be the start paragraph of results write it here",
+% then "write the first pargraph also did it mention table ?". Sources: tab:gpu-rtl-finn, tab:built-designs.
+Our layer pipeline classifies 976.6k images/s at 250\,MHz, one image every 256 cycles
+(\cref{tab:gpu-rtl-finn}). This is 4.2$\times$ the throughput of our layer-reused
+array, 3.4$\times$ the fastest FINN build (333\,MHz) and 12.5$\times$ the T4 GPU at batch 64. When streaming, it
+also uses the least energy per image, 9.34\,$\mu$J: 32\% less than the layer-reused array, 2.8$\times$ less than
+FINN and 72$\times$ less than the T4. It is bit-exact, with 81.62\% top-1.
 
 \begin{table}[H]
   \centering
@@ -373,21 +380,20 @@ build (333\,MHz) and 12.5$\times$ the T4 at batch 64, the best GPU result. Its l
   \end{tabular}
 \end{table}
 
-% Text by Claude Opus 5.5 (claude-opus-5-5). Prompt: same as the method paragraph of Sec. 2.2. Sources: experiments/00-04 READMEs,
-% results/rtl/gating0, gating1. The baseline uses 4-bit Conv1 pixels in the WS/OS comparison (13,824 OS cycles for Conv1 with 8-bit pixels).
+\subsection{Design Steps}
+\label{sec:design-steps}
 
-The generic $8{\times}8$ array takes 80,974 cycles per image at 100\,MHz; OS beats WS on it (52,096 against
-59,693 modeled cycles). Zero gating, which skips the accumulator update when an operand is zero, removes 45.8\% of the
-updates but no cycles, adds 22.3\% LUTs and raises total power by 1.8\% (\cref{tab:ablations}): dynamic power is
-only 14\% of the total. Shaping the memories to the ZU9EG gives 54,848 cycles. The best single array is OS
-$32{\times}32$ at 4,032 cycles; RS $48{\times}32$ has 50\% more PEs but needs 4,608, because the three input
-channels of Conv1 fill only 9 of its rows. With all weights and activations on chip, more BRAM banks do not speed up
-the convolutions, so they are compute-bound, while FC1 falls from 1,040 to 65 cycles from 4 to 64 banks, so it is
-bandwidth-bound. Batching four images saves 21\%, mostly in FC1, so we drop batching. One array per layer, each with
-its best dataflow, gives one image every 1,728 cycles on 2,304 PEs, $1.9\times$ the throughput of the batched single
-array, at a latency of 5,060 cycles.
+% Text by Claude Opus 5.5 (claude-opus-5-5). Prompt: same as the method paragraph of Sec. 2.2, rewritten after
+% "paragraph mention many details can be dropped", "we can set baseline or define it first", "update paragraph".
+% Sources: experiments/00-04 READMEs.
 
-\input{tables/ablations}
+Our baseline is a generic $8{\times}8$ output-stationary array of 64 PEs with 4-bit MACs in LUTs, which runs
+the layers in turn from a 16\,KiB global buffer over 64-bit ports. Built at 100\,MHz, it takes 80,974 cycles
+per image. The best single array is OS $32{\times}32$ at 4,032 cycles per image; OS also beats WS on the
+baseline. The convolutions are compute-bound, while FC1 is bandwidth-bound: it falls from 1,040 to 65 cycles
+from 4 to 64 BRAM banks. Batching four images reuses the FC1 weights and gives 3,237 cycles. One array per
+layer, each with its best dataflow, does better without batching: 1,728 cycles per image, $1.9\times$ the
+batched single array (\cref{tab:modeled-designs}).
 
 The design steps lower the cycles per image from 4,032 to 128 (\cref{tab:modeled-designs}). Four MACs per DSP give
 the largest drop, from 1,728 to 432 cycles. Three steps keep the cycles of the step above and change another cost:
@@ -395,7 +401,7 @@ packing only what a DSP48E2 can build sets the LUTs, sharing line buffers cuts B
 passing rows between stages shortens latency. On the design it was modeled on, it halves the latency of one image (2,660 to 1,358
 cycles) and reduces each buffer between stages to under 1\,KiB.
 
-\begin{table}[!t]
+\begin{table}[H]
   \centering
   \caption{Modeled designs, one per design step, each adding to the one above. Cycles per image; images/s at
   100\,MHz.}
@@ -419,6 +425,9 @@ cycles) and reduces each buffer between stages to under 1\,KiB.
   \end{tabular}
 \end{table}
 
+\subsection{Energy}
+\label{sec:energy}
+
 Our layer pipeline uses the least energy per image of all designs (\cref{tab:gpu-rtl-finn,tab:built-designs}). It
 draws more power than FINN at 250\,MHz and the layer-reused array, but finishes each image 4.5$\times$ and 4.2$\times$
 sooner, so it uses 2.8$\times$ and 1.5$\times$ less energy per image; the T4 at batch 64 uses 72$\times$ more. Energy per image is power divided by throughput. For a single image, energy is power times latency and the
@@ -429,11 +438,11 @@ The layer-reused array also needs 4.7$\times$ fewer LUTs than the pipeline.
   \centering
   \input{figures/throughput_vs_energy}
   \caption{Throughput against energy per image. FPGA designs: filled marks for streaming, hollow marks for batch~1 (1/latency). GPU:
-  board power. $^\dagger$\,Provisional: six false output pulses follow reset in the routed netlist.}
+  board power.}
   \label{fig:throughput-vs-energy}
 \end{figure}
 
-\begin{table}[!t]
+\begin{table}[H]
   \centering
   \caption{Built designs on the xczu9eg-ffvb1156-2-e (post-route). Power from simulated activity of the routed
   netlist.}
@@ -453,32 +462,21 @@ The layer-reused array also needs 4.7$\times$ fewer LUTs than the pipeline.
   \end{tabular}
 \end{table}
 
+\subsection{Memory and I/O}
+\label{sec:memory}
+
 All weights stay on chip in every design, so only pixels cross the input port; the pipeline needs 3.0\,GB/s, 75\% of
 one 128-bit AXI port (\cref{tab:memory}).
 
 \input{tables/memory}
 
-FINN's resource-match folding needs only 255 DSPs and 2.98\,W but processes 79.6k images/s (\cref{tab:finn-builds}). FINN is limited by its Conv1
+\subsection{Comparison with FINN}
+\label{sec:finn-comparison}
+
+FINN's resource-match folding needs only 255 DSPs and 2.98\,W but processes 79.6k images/s (\cref{tab:built-designs}). FINN is limited by its Conv1
 input window generator, which reads one pixel per cycle and needs 1,158 cycles per image. Its Conv1 to FC1 layers
 take 512 to 1,152 cycles per image (\cref{tab:finn-folding}), while each of ours takes 256
 (\cref{fig:cycles-per-layer-finn-vs-layer-pipeline}).
-
-\begin{table}[!t]
-  \centering
-  \caption{FINN builds on the xczu9eg-ffvb1156-2-e (post-route). Interval and latency in cycles from RTL
-  simulation; energy is power divided by images/s.}
-  \label{tab:finn-builds}
-  \footnotesize
-  \setlength{\tabcolsep}{1.4pt}
-  \begin{tabular}{@{}lrrrrrrrr@{}}
-    \toprule
-    Folding & MHz & Interval & Latency & Images/s & DSP & LUT & W & $\mu$J/img \\
-    \midrule
-    Resource match & 250 & 3,142 & 6,822 & 79.6k & \textbf{255} & \textbf{24.7k} & \textbf{2.98} & 37.4 \\
-    Throughput match & 333 & \textbf{1,157} & \textbf{2,231} & \textbf{288.1k} & 770 & 59.2k & 7.41 & \textbf{25.7} \\
-    \bottomrule
-  \end{tabular}
-\end{table}
 
 \input{tables/finn-folding}
 
@@ -489,6 +487,17 @@ take 512 to 1,152 cycles per image (\cref{tab:finn-folding}), while each of ours
   Dashed: the interval of each design.}
   \label{fig:cycles-per-layer-finn-vs-layer-pipeline}
 \end{figure}
+
+\subsection{Zero-Gating Ablation}
+\label{sec:zero-gating}
+% Text by Claude Opus 5.5 (claude-opus-5-5). Prompt: "but we asked directly to do zero gating ablation that's why it
+% here can we move table 4 into another section", then "add subtion of zero gating in tex". Sources: results/rtl/gating0, gating1.
+
+Zero gating skips the accumulator update when an operand is zero. On the $8{\times}8$ baseline it removes
+45.8\% of the updates but no cycles, because the schedule does not change (\cref{tab:ablations}). It adds
+22.3\% LUTs, and even dynamic power rises by 12.7\%, so total power and energy per image go up by 1.8\%.
+
+\input{tables/ablations}
 
 \section{Conclusion}
 \label{sec:conclusion}

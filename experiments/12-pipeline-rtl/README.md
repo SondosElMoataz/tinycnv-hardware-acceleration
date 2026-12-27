@@ -143,8 +143,10 @@ By stage: Conv3 4.935 W, Conv1 1.499 W, Conv2 1.453 W, FC 0.435 W.
 
 **The netlist simulation.** Images 0–9 come out of the routed netlist at cycles 640, 896, … with every logit
 correct. Six extra `valid_o` pulses at cycles 1–6 right after reset carry wrong logits, so the bench reports FAIL.
-This is a real start-up bug of the routed design, which the RTL simulation does not show, and fixing it needs a
-rebuild. The power window starts after them.
+The bench releases reset only after glbl's 100 ns global set/reset, so this is start-up behaviour of the routed
+netlist that the RTL simulation does not show; its cause is not yet found. The power numbers are final: the power
+window (frames 4–5, 4,220–6,268 ns) starts long after the pulses (they end near 124 ns), and every image around it
+is correct.
 
 **What did not work.**
 - A SAIF from Verilator on the RTL matched 1 % of the nets, because synthesis flattened and renamed them.

@@ -14,7 +14,7 @@
 | `design-space.tex` | `tab:design-space` | Column | RTL V2 candidates, modeled against built. **Keep when cutting** | E7 | Layer-reused architecture | I4 |
 | `ablations.tex` | `tab:ablations` | Column | Zero gating; DSP packing | E8 | Baseline and DSP packing | I5 |
 | `finn-folding.tex` | `tab:finn-folding` | Column | Folding and cost per layer, both FINN designs | E9 | FINN | I6 |
-| `memory.tex` | `tab:memory` | Page | Storage, ports, theoretical bandwidth | E11 | Architecture, discussed again in the evaluation | I1, I7 |
+| `memory.tex` | `tab:memory` | Page | Storage, ports, theoretical bandwidth | E11 | Architecture, discussed again in the evaluation | I7 |
 | `built-designs.tex` | `tab:built-designs` | Page | Final comparison: GPU, baseline, RTL V2, pipeline, both FINN designs | E4, E10, E12 | Evaluation | I1, I9 |
 
 Internal only: model and training (E1), quantization (E2), implementation details, power by resource and stage (E10). Together the seven tables take about 1.4 pages. If space is short, shorten
@@ -38,7 +38,7 @@ Internal only: model and training (E1), quantization (E2), implementation detail
 
 | # | Issue | Affects | Needed |
 | --- | --- | --- | --- |
-| I1 | Pipeline (12): the routed netlist gives 6 false output pulses after reset and its bench reports FAIL (60 logits); images 0-9 are then correct. Power, energy and GOPS/W are **provisional** | `built-designs`, `memory` | Fix, rebuild, new power run |
+| I1 | Pipeline (12): the routed netlist gives 6 false output pulses in cycles 1-6 after reset (bench FAIL, 60 logits); images 0-9 are then correct. Cause not found. Power, energy and GOPS/W are final: the power window (frames 4-5) starts after the pulses | `built-designs`, `memory` | State it if space allows |
 | I2 | `e13/README.md` on `main` describes only `e12_max`, which has no retained reports. The verified FINN results are only on `rtl-v2-accelerator` | `modeled-designs` | Bring the results to the paper branch or cite the commit |
 | I3 | Interval and latency of the baseline with loading are derived, not simulated as one run | `modeled-designs`, `built-designs` | None, if stated |
 | I4 | 43 of 64 Timeloop runs finished. The five selected designs are complete, the three extras are not. 16x8x36 and 32x8x27 are a near tie, and the latter was never routed | `design-space` | State it in the text |

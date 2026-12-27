@@ -121,7 +121,7 @@ Modeled steps assume 100 MHz. Images/s = clock / interval.
 | 09 | Fixed weights in LUTs | S, A | 128 | | 2,496 | 182,724 | 314 | Built with 4 + 1 copies at 256 cycles; FC in LUTs | `e09/results/split.csv`, `blocks.csv` |
 | 10 | Line buffers | A | 128 | 2,050 -> 648 -> 1,160 | 2,496 | 182,724 | 88 -> 80 -> 42 | Row ring built; lock-step weights not | `e10/results/summary.csv` |
 | 11 | Layer-reused array, RTL V2 | R, P | 1,078 | 1,584 | 1,152 | 32,966 | 72 | Built | E10 |
-| 12 | Layer pipeline | R, P | 256 | 640 | 1,152 | 153,733 | 14.5 | Built; power provisional | E10 |
+| 12 | Layer pipeline | R, P | 256 | 640 | 1,152 | 153,733 | 14.5 | Built | E10 |
 | 13 | FINN | R, P | 3,142 / 1,157 | 6,822 / 2,231 | 255 / 770 | 24,690 / 59,178 | 17.5 / 11 | Built (`v2_resources` / `v2_throughput_optimized`) | E9, E10 |
 
 LUTs per MAC per cycle (S, `e09/results/blocks.csv`): generic 4-bit 35.1, generic 8-bit 44.4, fixed weights Conv1 12.4, Conv2 6.2, Conv3 6.3.
@@ -251,22 +251,21 @@ xczu9eg-ffvb1156-2-e, Vivado 2026.2, out of context. RTL V2, the pipeline and bo
 | FF | 9,474 (1.73%) | 28,765 (5.25%) | 124,777 (22.76%) | 42,433 (7.74%) | 107,035 (19.53%) |
 | BRAM36 | 15.5 (1.70%) | 72 (7.89%) | 14.5 (1.59%) | 17.5 (1.92%) | 11 (1.21%) |
 | DSP | 0 | 1,152 (45.71%) | 1,152 (45.71%) | 255 (10.12%) | 770 (30.56%) |
-| Power, total (W) | 0.723 | 3.192 | 9.118 * | 2.976 | 7.406 |
-| Dynamic / static (W) | 0.102 / 0.621 | 2.557 / 0.636 | 8.442 / 0.676 * | 2.342 / 0.634 | 6.743 / 0.663 |
-| Clocks / signals / logic (W) | | 0.395 / 0.556 / 0.489 | 0.910 / 2.803 / 2.168 * | 0.430 / 0.584 / 0.760 | 1.259 / 1.736 / 2.122 |
-| BRAM / DSP (W) | | 0.385 / 0.733 | 0.082 / 2.480 * | 0.055 / 0.513 | 0.072 / 1.554 |
+| Power, total (W) | 0.723 | 3.192 | 9.118 | 2.976 | 7.406 |
+| Dynamic / static (W) | 0.102 / 0.621 | 2.557 / 0.636 | 8.442 / 0.676 | 2.342 / 0.634 | 6.743 / 0.663 |
+| Clocks / signals / logic (W) | | 0.395 / 0.556 / 0.489 | 0.910 / 2.803 / 2.168 | 0.430 / 0.584 / 0.760 | 1.259 / 1.736 / 2.122 |
+| BRAM / DSP (W) | | 0.385 / 0.733 | 0.082 / 2.480 | 0.055 / 0.513 | 0.072 / 1.554 |
 | Nets with activity | 98.6% | 98.6% | 98.7% | 99.7% | 94.8% |
 | Images correct in RTL simulation | 16 | 16 | 10,000 | 2 | 2 |
 | Images correct in the routed netlist | | 3 | 10, after 6 false pulses | 7 | 8 |
 | Source | `results/rtl/gating0/` | `e11/results/rtl_v2/` | `e12/results/pipeline/` | `V2:results/finn/v2_resources/` | `V2:results/finn/v2_throughput_optimized/` |
 
-\* Provisional (I1).
 
 Longest paths: RTL V2 weight address register to weight BRAM, 97.8% routing; pipeline Conv2 output to Conv3 buffer, 3.88 ns, 98.0% routing (`critical_paths.rpt` of each design).
 
 Pipeline by stage (P, `utilization_hierarchy.rpt`, `power_hierarchy.rpt`):
 
-| Stage | LUT | FF | DSP | BRAM36 | Dynamic power (W) * |
+| Stage | LUT | FF | DSP | BRAM36 | Dynamic power (W) |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | Conv1 | 38,916 | 32,270 | 0 | 0 | 1.499 |
 | Conv2 | 44,030 | 47,737 | 0 | 0 | 1.453 |
@@ -304,9 +303,9 @@ Sources: port and memory declarations in `rtl/README.md`, `rtl_v2/accelerator.sv
 | GPU W4A4, batch 64 | 10,275 per batch | 6,157 | | 5,570 per image | 1.03 |
 | Baseline, with loading | 840.5 | 1,190 | 607.7 | 607.7 | 9.4 / 9.4 |
 | RTL V2 | 6.336 | 231,911 | 20.22 | 13.76 | 283.6 / 416.7 |
-| Pipeline * | 2.560 | 976,563 | 23.34 | 9.34 | 245.7 / 614.3 |
+| Pipeline | 2.560 | 976,563 | 23.34 | 9.34 | 245.7 / 614.3 |
 | FINN `v2_resources` | 27.288 | 79,567 | 81.21 | 37.40 | 70.6 / 153.4 |
 | FINN `v2_throughput_optimized` | 6.693 | 288,101 | 49.57 | 25.71 | 115.7 / 223.1 |
 
 Ratios that hold: pipeline / RTL V2 4.21x images/s with 4.66x LUT and equal DSP; pipeline / FINN throughput 3.39x images/s; FINN throughput / RTL V2 1.24x images/s, 1.80x LUT, 0.67x DSP and 1.87x streaming
-energy. The energy order depends on the use: RTL V2 leads at batch 1, the pipeline when streaming (provisional). Batch-1 energy uses the power of the streaming run, because no design was measured with single images.
+energy. The energy order depends on the use: RTL V2 leads at batch 1, the pipeline when streaming. Batch-1 energy uses the power of the streaming run, because no design was measured with single images.

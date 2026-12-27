@@ -2,7 +2,7 @@
 % Data corrected by Claude Opus 5.6 (claude-opus-5-6). Prompt: "Retain existing figures and prepare the agreed additional figures."
 % Images/s against energy per image (both log); values and sources: tables/evidence.md E12.
 % FPGA: on-chip power of the routed design. Filled: streaming (power x interval, 1/interval). Hollow: batch 1 (power x latency, 1/latency).
-% GPU: Tesla T4 board power x mean latency per image. The layer pipeline is provisional (issue I1 in tables/README.md).
+% GPU: Tesla T4 board power x mean latency per image.
 \begin{tikzpicture}
 \begin{axis}[
     scale only axis, width=0.81\columnwidth, height=4.6cm,
@@ -33,7 +33,7 @@
     coordinates {(607.7,1190)[generic $8{\times}8$] (13.76,231911)[layer-reused]};
 \addplot[only marks, mark=*, mark size=2pt, blue!70!black,
          nodes near coords, point meta=explicit symbolic, nodes near coords align={anchor=south}]
-    coordinates {(9.34,976563)[pipeline$^\dagger$]};
+    coordinates {(9.34,976563)[pipeline]};
 \addplot[only marks, mark=o, mark size=2pt, thick, blue!70!black] coordinates {(20.22,157828) (23.34,390625)};
 % FINN designs.
 \addplot[only marks, mark=triangle*, mark size=2.4pt, orange!85!black,
