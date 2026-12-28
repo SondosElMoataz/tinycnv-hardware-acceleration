@@ -1,0 +1,49 @@
+% AI-written: Claude Opus 5.6 (claude-opus-5-6). Prompt: "Complete the missing mandatory course requirements and our engineering
+% contributions in delivery. [...] Completing the mandatory three-way GPU vs Custom RTL vs FINN comparison table with all required metrics."
+% Replaces the ten-row table of the same label; its FPGA values are unchanged. GPU latency is now the mean, not the median.
+% Sources: results/gpu/nvml/results.json; results/rtl/gating0/results.json (+ 3,074 loading cycles); results/rtl_v2/;
+% experiments/12-pipeline-rtl/results/pipeline/; results/finn/<config>/results.json.
+% Energy = power x latency or power / images/s; GOPS/W = 5,735,680 operations / energy; Fmax = 1 / (period - WNS).
+\begin{table*}[!tb]
+  \centering
+  \caption{GPU, custom RTL and FINN. FPGA: xczu9eg-ffvb1156-2-e, core designs out of context; cycles from RTL simulation; clock, resources and power
+  post-route, power from simulated activity of the routed netlist. GPU: measured, board power. n/a: does not apply.}
+  \label{tab:gpu-rtl-finn}
+  \scriptsize
+  \setlength{\tabcolsep}{3.4pt}
+  \begin{tabular}{@{}lrrrrrrrrr@{}}
+    \toprule
+    & \multicolumn{4}{c}{GPU, Tesla T4 (batch)} & \multicolumn{3}{c}{Custom RTL} & \multicolumn{2}{c}{FINN} \\
+    \cmidrule(lr){2-5} \cmidrule(lr){6-8} \cmidrule(l){9-10}
+    & FP32 (1) & FP32 (64) & W4A4 (1) & W4A4 (64) & Generic $8{\times}8$ & Layer-reused & \textbf{Pipeline} & Resource match & Throughput match \\
+    \midrule
+    Precision & FP32 & FP32 & W4A4\textsuperscript{a} & W4A4\textsuperscript{a} & W4A4 & W4A4, packed & W4A4, packed & W4A4 & W4A4 \\
+    Top-1 accuracy (\%) & \textbf{83.74} & \textbf{83.74} & 81.63 & 81.53 & 81.62 & 81.62 & 81.62 & 81.62 & 81.62 \\
+    Clock (MHz) & 585\textsuperscript{b} & 1,490\textsuperscript{b} & 585\textsuperscript{b} & 585\textsuperscript{b} & 100 & 250 & 250 & 250 & 333 \\
+    Post-route Fmax (MHz) & n/a & n/a & n/a & n/a & 109 & 257 & 251 & 297 & 386 \\
+    Latency ($\mu$s/image) & 561 & 11.8\textsuperscript{c} & 10.3k & 161\textsuperscript{c} & 840 & 6.34 & \textbf{2.56} & 27.3 & 6.69 \\
+    Images/s, 1\,/\,latency & n/a & n/a & n/a & n/a & 1.2k & 158k & \textbf{391k} & 36.6k & 149k \\
+    Images/s, streaming & 1.6k & 77.9k & 97 & 6.2k & 1.2k & 232k & \textbf{977k} & 79.6k & 288k \\
+    \midrule
+    Power (W) & 28.7 & 51.6 & 30.8 & 34.7 & 0.72 & 3.19 & 9.12\textsuperscript{e} & 2.98 & 7.41 \\
+    Energy, power $\times$ latency ($\mu$J) & 16.1k & 609 & 316k & 5.57k & 608 & \textbf{20.2} & 23.3 & 81.2 & 49.6 \\
+    Energy, streaming ($\mu$J/image) & 17.8k\textsuperscript{d} & 673\textsuperscript{d} & 318k\textsuperscript{d} & 5.64k\textsuperscript{d} & 608 & 13.8 & \textbf{9.34} & 37.4 & 25.7 \\
+    GOPS/W, power $\times$ latency & 0.36 & 9.4 & 0.018 & 1.03 & 9.4 & \textbf{284} & 246 & 70.6 & 116 \\
+    GOPS/W, streaming & 0.32 & 8.5 & 0.018 & 1.02 & 9.4 & 417 & \textbf{614} & 153 & 223 \\
+    \midrule
+    LUT / FF (\%) & n/a & n/a & n/a & n/a & 3.9 / 1.7 & 12.0 / 5.2 & 56.1 / 22.8 & 9.0 / 7.7 & 21.6 / 19.5 \\
+    BRAM / DSP (\%) & n/a & n/a & n/a & n/a & 1.7 / 0 & 7.9 / 45.7 & 1.6 / 45.7 & 1.9 / 10.1 & 1.2 / 30.6 \\
+    GPU memory (MiB) / busy (\%)\textsuperscript{f} & 132 / 29 & 142 / 38 & 133 / 19 & 149 / 28 & n/a & n/a & n/a & n/a & n/a \\
+    \bottomrule
+  \end{tabular}
+
+  \vspace{2pt}
+  \raggedright\scriptsize
+  FPGA latency: first pixel to logits, times the clock period. FPGA accuracy: integer model on 10,000 images; only the pipeline RTL was simulated on all of them.
+  \textsuperscript{a}\,Simulated in floating point.
+  \textsuperscript{b}\,Mean measured during the run; the maximum (boost) clock is 1,590\,MHz.
+  \textsuperscript{c}\,Mean batch latency divided by 64.
+  \textsuperscript{d}\,Measured energy of the whole run per image.
+  \textsuperscript{e}\,Provisional, also in the energy and GOPS/W below, see \cref{sec:limitations}.
+  \textsuperscript{f}\,Share of time in which a kernel ran; occupancy of the compute units (SM) was not measured.
+\end{table*}

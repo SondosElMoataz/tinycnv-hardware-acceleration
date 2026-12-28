@@ -62,6 +62,38 @@ uv run --locked --extra cpu python -m demo.run_pipeline --images 10000   # all t
 uv run --locked --extra cpu python -m demo.run_reuse                     # ours, layer-reused
 ```
 
+## GPU benchmark
+
+On a machine with an NVIDIA GPU (the paper: Tesla T4). Settings: `configs/gpu_benchmark.yaml`; retained results: `results/gpu/nvml/`.
+
+```bash
+uv run --locked --extra gpu python -m gpu.benchmark --output build/gpu_benchmark
+```
+
+## Custom RTL and FINN
+
+| Design | How to simulate, implement and measure power |
+| --- | --- |
+| Generic 8×8 | [rtl/README.md](rtl/README.md) |
+| Layer-reused | [rtl_v2/README.md](rtl_v2/README.md); [memory interface and DSP packing](experiments/11-rtl-v2/README.md) |
+| Layer pipeline | [experiments/12-pipeline-rtl](experiments/12-pipeline-rtl/README.md) |
+| FINN, 250 and 333 MHz | [finn/README.md](finn/README.md) |
+
+### Code on the engineering branch
+
+Three implementations are not in this branch. They are commits of `rtl-v2-accelerator`; their results are here.
+
+| Implementation | Commit | Path there | Results and commands |
+| --- | --- | --- | --- |
+| Memory interface of the layer-reused array | `dca2e673c5f2c9d3022deb0227141160e325c167` | `rtl_v2/axi/` | [experiment 11](experiments/11-rtl-v2/README.md#memory-interface) |
+| DSP packing ablation | `f9104b3716236bdb8f704d7e0bcd4c1b8ad5df84` | `experiments/synthesis/` | [experiment 11](experiments/11-rtl-v2/README.md#dsp-packing-ablation) |
+| Both reported FINN designs | `12b063454e19bdc7ab3bda06fe7a43e7b931b083` | `finn/` | [finn/README.md](finn/README.md) |
+
+```bash
+git fetch origin rtl-v2-accelerator
+git worktree add ../tinycnv-engineering 12b0634      # contains all three commits
+```
+
 ## Experiments
 
 Each experiment is one folder, `experiments/NN-name/`, with a `README.md` (question, how to run, result) and usually a

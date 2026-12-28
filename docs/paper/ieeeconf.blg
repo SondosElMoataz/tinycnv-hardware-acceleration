@@ -1,49 +1,49 @@
-This is BibTeX, Version 0.99d (TeX Live 2023/Debian)
+This is BibTeX, Version 0.99e (TeX Live 2026)
 Capacity: max_strings=200000, hash_size=200000, hash_prime=170003
 The top-level auxiliary file: ieeeconf.aux
 The style file: ieee.bst
 Database file #1: refs.bib
 Warning--entry type for "brevitas" isn't style-file defined
---line 141 of file refs.bib
-You've used 21 entries,
+--line 150 of file refs.bib
+You've used 22 entries,
             2120 wiz_defined-function locations,
-            587 strings with 7173 characters,
-and the built_in function-call counts, 6008 in all, are:
-= -- 525
-> -- 361
+            590 strings with 7319 characters,
+and the built_in function-call counts, 6216 in all, are:
+= -- 547
+> -- 368
 < -- 0
-+ -- 143
-- -- 122
-* -- 352
-:= -- 1056
-add.period$ -- 65
-call.type$ -- 21
-change.case$ -- 115
++ -- 146
+- -- 124
+* -- 360
+:= -- 1094
+add.period$ -- 69
+call.type$ -- 22
+change.case$ -- 118
 chr.to.int$ -- 0
-cite$ -- 21
-duplicate$ -- 242
-empty$ -- 500
-format.name$ -- 122
-if$ -- 1235
+cite$ -- 22
+duplicate$ -- 251
+empty$ -- 518
+format.name$ -- 124
+if$ -- 1278
 int.to.chr$ -- 0
-int.to.str$ -- 21
+int.to.str$ -- 22
 missing$ -- 13
-newline$ -- 110
-num.names$ -- 42
-pop$ -- 177
+newline$ -- 116
+num.names$ -- 44
+pop$ -- 181
 preamble$ -- 1
-purify$ -- 98
+purify$ -- 101
 quote$ -- 0
-skip$ -- 140
+skip$ -- 145
 stack$ -- 0
-substring$ -- 124
-swap$ -- 36
+substring$ -- 129
+swap$ -- 38
 text.length$ -- 0
 text.prefix$ -- 0
 top$ -- 0
-type$ -- 84
+type$ -- 88
 warning$ -- 0
-while$ -- 44
-width$ -- 23
-write$ -- 215
+while$ -- 46
+width$ -- 24
+write$ -- 227
 (There was 1 warning)

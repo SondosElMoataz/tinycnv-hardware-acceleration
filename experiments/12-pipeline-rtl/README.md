@@ -144,8 +144,9 @@ By stage: Conv3 4.935 W, Conv1 1.499 W, Conv2 1.453 W, FC 0.435 W.
 **The netlist simulation.** Images 0–9 come out of the routed netlist at cycles 640, 896, … with every logit
 correct. Six extra `valid_o` pulses at cycles 1–6 right after reset carry wrong logits, so the bench reports FAIL.
 The bench releases reset only after glbl's 100 ns global set/reset, so this is start-up behaviour of the routed
-netlist that the RTL simulation does not show; its cause is not yet found. The power numbers are final: the power
-window (frames 4–5, 4,220–6,268 ns) starts long after the pulses (they end near 124 ns), and every image around it
+netlist that the RTL simulation does not show; its cause is not yet found. The power numbers are provisional, because
+`vcd2saif.py` can assign activity to the wrong bits of a bus and the effect here was not measured. The pulses do not
+affect them: the power window (frames 4–5, 4,220–6,268 ns) starts long after the pulses (they end near 124 ns), and every image around it
 is correct.
 
 **What did not work.**

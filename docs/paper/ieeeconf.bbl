@@ -23,6 +23,12 @@ M.~Alwani, H.~Chen, M.~Ferdman, and P.~Milder.
 \newblock AMD.
 \newblock {DS891}.
 
+\bibitem{amd2022ug1393}
+{AMD}.
+\newblock {\em {Vitis} Unified Software Platform Documentation: Application Acceleration Development}.
+\newblock AMD, 2022.
+\newblock {UG1393}, v2022.2, Timing Closure Considerations.
+
 \bibitem{xilinx2020wp521}
 {AMD/Xilinx}.
 \newblock Convolutional neural network with {INT4} optimization on {Xilinx} devices.
